@@ -4,16 +4,40 @@ __pycache__/
 .venv/
 venv/
 
-# Secrets
+# Secrets: .env holds DJANGO_SECRET_KEY, the Gemini API key and the Gmail App Password
 .env
-backend/.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+secrets/
+*.pem
+*.key
 
-# Local data — the database and uploads can contain personal health data
-backend/db.sqlite3
-backend/db.sqlite3-journal
+# Databases — real accounts and medical records
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# Uploads: profile photos and private medical documents
 backend/media/*
 !backend/media/.gitkeep
+backend/private_media/
+private_media/
+
+# Backups (database copies, encrypted backups, project archives)
+backups/
+*.mhb
+*.tgz
+
+# Build output
 backend/staticfiles/
+
+# Local test accounts (passwords)
+TEST_ACCOUNTS.local.md
 
 # Tooling
 .coverage
@@ -22,9 +46,3 @@ htmlcov/
 .vscode/
 .idea/
 .claude/
-
-backend/private_media/
-backups/
-
-# Local test accounts (passwords)
-TEST_ACCOUNTS.local.md

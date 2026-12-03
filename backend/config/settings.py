@@ -197,17 +197,24 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # Email: printed to the console in development; SMTP otherwise.
-# Real email as soon as EMAIL_HOST is set in .env (also in development); otherwise printed to the console.
+# Real email as soon as EMAIL_HOST and EMAIL_HOST_PASSWORD are set in .env; otherwise printed to the console.
 EMAIL_BACKEND = os.environ.get(
     'DJANGO_EMAIL_BACKEND',
-    'django.core.mail.backends.smtp.EmailBackend' if (os.environ.get('EMAIL_HOST') or not DEBUG)
+    'django.core.mail.backends.smtp.EmailBackend'
+    if ((os.environ.get('EMAIL_HOST') and os.environ.get('EMAIL_HOST_PASSWORD')) or not DEBUG)
     else 'django.core.mail.backends.console.EmailBackend',
 )
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '15'))
+# python.org builds on macOS do not see the system root certificates: verify TLS (SMTP) against certifi's bundle.
+try:
+    import certifi
+    os.environ.setdefault('SSL_CERT_FILE', certifi.where())
+except ImportError:
+    pass
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')   # Google shows app passwords with spaces
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'MY HEALTH <no-reply@localhost>')
 
