@@ -1,0 +1,19 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Who can see my data — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Who can see my data" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div><p class="eyebrow"><a href="{% url 'family:dashboard' %}">{% translate "Family Health" %}</a></p><h1>{% translate "Who can see my health data" %}</h1>
+  <p class="muted">{% translate "People you agreed to share your own records with. Revoking takes effect immediately." %}</p></div></section>
+<section class="card">
+  {% if shared %}<ul class="link-list">{% for a in shared %}<li><span><strong>{{ a.grantee.display_name }}</strong> · {% include 'family/_role.html' with role=a.role %} <span class="muted small">{{ a.get_status_display }}{% if a.status == 'granted' %} {% blocktranslate with granted_at=a.granted_at|date:"j M Y" trimmed %}since {{ granted_at }}{% endblocktranslate %}{% else %} {{ a.revoked_at|date:"j M Y" }}{% endif %}</span></span>
+    {% if a.status == 'granted' %}<form method="post">{% csrf_token %}<input type="hidden" name="access" value="{{ a.pk }}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Revoke" %}</button></form>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "Nobody else can see your health records." %}</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card__head"><h2>{% translate "Profiles shared with me" %}</h2></div>
+  {% if held %}<ul class="link-list">{% for a in held %}<li><span><strong>{{ a.member.full_name }}</strong> · {% include 'family/_role.html' with role=a.role %} <span class="muted small">{{ a.get_status_display }}</span></span>
+    {% if a.status == 'granted' %}<form method="post">{% csrf_token %}<input type="hidden" name="access" value="{{ a.pk }}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Leave" %}</button></form>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "None." %}</p>{% endif %}
+</section>
+{% endblock %}

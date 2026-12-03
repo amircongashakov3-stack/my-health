@@ -1,0 +1,46 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}AI Assistant — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "AI Assistant" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "AI Health Assistant" %}{% if acting_profile %} · {{ acting_profile.member.full_name }}{% endif %}</p>
+    <h1>{% translate "Understand your health records" %}</h1>
+    <p class="muted">{% translate "Ask about medical terms, your confirmed lab results and prescriptions, your medicine schedule, blood pressure readings, or questions to bring to a doctor." %}</p>
+  </div>
+</section>
+{% include 'ai_assistant/_status.html' %}
+{% include 'ai_assistant/_safety.html' %}
+
+<div class="assist-layout">
+  <div class="assist-side-wide assist-side-home">{% include 'ai_assistant/_sidebar.html' with conv=None %}</div>
+  <div class="assist-main">
+    {% if can_write %}
+    <section class="card">
+      <div class="card__head"><h2>{% translate "Start with a question" %}</h2></div>
+      <p class="muted small">{% translate "Choosing a question opens a new conversation with it filled in. Nothing is sent until you press Send." %}</p>
+      <ul class="assist-suggest">
+        {% for q in suggested %}
+          <li><form method="post" action="{% url 'assistant:new' %}">{% csrf_token %}<input type="hidden" name="question" value="{{ q }}"><button type="submit" class="chip-btn">{{ q }}</button></form></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% else %}
+      <section class="card empty-card"><h2>{% translate "Read-only access" %}</h2><p class="muted">{% translate "Your role for this profile does not allow using the AI assistant. You can open your own profile to use it." %}</p></section>
+    {% endif %}
+    <section class="card">
+      <div class="card__head"><h2>{% translate "How it works" %}</h2></div>
+      <ul class="explain-list small">
+        <li><strong>{% translate "You choose what is shared." %}</strong> {% translate "No record goes to the AI unless you select it for a message and agree. Names, contact details and file names are never sent." %}</li>
+        <li><strong>{% translate "Only confirmed records." %}</strong> {% translate "Draft or unchecked scans are never used." %}</li>
+        <li><strong>{% translate "Exact facts come from MY HEALTH." %}</strong> {% translate "Next doses, today's doses and blood pressure summaries are computed by the app, not the AI." %}</li>
+        <li><strong>{% translate "Private." %}</strong> {% translate "Only you can read your conversations — not family members or doctors. You can delete them at any time." %}</li>
+        <li><strong>{% translate "Limits:" %}</strong> {% blocktranslate count counter=usage.remaining with per_hour=usage.per_hour per_day=usage.per_day trimmed %}{{ counter }} AI request left now ({{ per_hour }} per hour, {{ per_day }} per day).{% plural %}{{ counter }} AI requests left now ({{ per_hour }} per hour, {{ per_day }} per day).{% endblocktranslate %}</li>
+      </ul>
+      {% if archived_count %}<p class="small"><a href="{% url 'assistant:archived' %}">{% blocktranslate count counter=archived_count trimmed %}{{ counter }} archived conversation{% plural %}{{ counter }} archived conversations{% endblocktranslate %}</a></p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

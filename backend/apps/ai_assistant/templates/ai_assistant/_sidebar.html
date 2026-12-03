@@ -1,0 +1,17 @@
+{% load i18n %}<aside class="assist-side card" aria-label="{% translate 'Conversations' %}">
+  {% if can_write %}
+  <form method="post" action="{% url 'assistant:new' %}">{% csrf_token %}
+    <button class="btn btn--primary btn--sm assist-side__new" type="submit">{% include 'includes/icon.html' with name='plus' %} {% translate "New conversation" %}</button>
+  </form>
+  {% endif %}
+  <nav aria-label="{% translate 'Your conversations' %}">
+    {% if conversations %}
+      <ul class="assist-convs">
+        {% for c in conversations %}
+          <li><a class="assist-conv{% if conv and c.pk == conv.pk %} is-active{% endif %}" href="{% url 'assistant:chat' c.pk %}"{% if conv and c.pk == conv.pk %} aria-current="page"{% endif %}><span>{{ c.title }}</span><span class="muted small">{{ c.updated_at|date:"j M, H:i" }}</span></a></li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="muted small">{% translate "No conversations yet." %}</p>{% endif %}
+  </nav>
+  <a class="link-arrow small" href="{% url 'assistant:archived' %}">{% translate "Archived conversations" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+</aside>

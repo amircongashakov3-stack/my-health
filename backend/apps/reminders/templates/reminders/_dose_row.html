@@ -1,0 +1,24 @@
+{% load i18n %}<li class="dose dose--{{ d.ui_state }}">
+  <span class="dose__time">{{ d.scheduled_for|time:"H:i" }}{% if d.snoozed_until and d.status == 'pending' %}<small>{% blocktranslate with snoozed_until=d.snoozed_until|time:"H:i" trimmed %}snoozed → {{ snoozed_until }}{% endblocktranslate %}</small>{% endif %}</span>
+  <div class="dose__main">
+    <a href="{% url 'medicines:detail' d.medication_id %}"><strong>{{ d.medication.display_name }}</strong></a>
+    <span class="muted small">{{ d.dose_amount|floatformat:"-2" }} {{ d.medication.unit_label }}{% if d.schedule.note %} · {{ d.schedule.note }}{% endif %}{% if d.medication.instructions %} · “{{ d.medication.instructions|truncatechars:50 }}”{% endif %}</span>
+    {% if d.status != 'pending' %}<span class="muted small">{% blocktranslate with recorded_at=d.recorded_at|date:"H:i" trimmed %}Recorded {{ recorded_at }}{% endblocktranslate %}{% if d.recorded_by_id and d.recorded_by_id != d.user_id %} {% blocktranslate with display_name=d.recorded_by.display_name trimmed %}by {{ display_name }}{% endblocktranslate %}{% endif %}</span>{% endif %}
+  </div>
+  <span class="dose-state dose-state--{{ d.ui_state }}">{% include 'reminders/_state_label.html' with state=d.ui_state %}</span>
+  <div class="dose__actions">
+    {% if d.status == 'pending' %}
+        <form method="post" action="{% url 'reminders:dose_action' d.pk 'taken' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--primary btn--sm" type="submit">{% include 'includes/icon.html' with name='check' %} {% translate "Taken" %}</button></form>
+        <form method="post" action="{% url 'reminders:dose_action' d.pk 'skipped' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Skip" %}</button></form>
+      {% if d.ui_state == 'due' %}
+        <form method="post" action="{% url 'reminders:dose_action' d.pk 'snooze' %}" class="snooze">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label class="sr-only" for="snooze-{{ d.pk }}">{% translate "Snooze for" %}</label>
+          <select class="input input--select input--sm" name="minutes" id="snooze-{{ d.pk }}">{% for m in snooze_choices %}<option value="{{ m }}">{% blocktranslate trimmed %}{{ m }} min{% endblocktranslate %}</option>{% endfor %}</select>
+          <button class="btn btn--ghost btn--sm" type="submit">{% include 'includes/icon.html' with name='clock' %} {% translate "Snooze" %}</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <form method="post" action="{% url 'reminders:dose_action' d.pk 'undo' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--link btn--sm" type="submit">{% translate "Undo" %}</button></form>
+    {% endif %}
+  </div>
+</li>

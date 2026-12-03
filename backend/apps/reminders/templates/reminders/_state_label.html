@@ -1,0 +1,1 @@
+{% load i18n %}{% if state == 'taken' %}{% translate "Taken" %}{% elif state == 'skipped' %}{% translate "Skipped" %}{% elif state == 'due' %}{% translate "Due now" %}{% elif state == 'upcoming' %}{% translate "Upcoming" %}{% else %}{% translate "Not recorded" %}{% endif %}

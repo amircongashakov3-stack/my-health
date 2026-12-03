@@ -1,0 +1,1 @@
+{% load i18n %}{% if m.tracks_stock %}<span class="stock{% if m.is_low_stock %} stock--low{% endif %}">{{ m.stock_quantity|floatformat:"-2" }} {{ m.unit_label }}{% if m.is_low_stock %} {% translate "· low" %}{% endif %}</span>{% else %}<span class="stock stock--none">{% translate "Stock not tracked" %}</span>{% endif %}

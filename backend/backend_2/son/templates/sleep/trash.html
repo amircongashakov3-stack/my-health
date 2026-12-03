@@ -1,0 +1,26 @@
+{% extends 'app_base.html' %}
+{% load i18n sleep_tags %}
+{% block title %}{% translate "Sleep trash" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Sleep & Recovery" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div>
+  <p class="eyebrow"><a href="{% url 'sleep:dashboard' %}">{% translate "Sleep & Recovery" %}</a></p>
+  <h1>{% translate "Sleep trash" %}</h1>
+  <p class="muted">{% translate "Deleted records are kept here and are not counted anywhere. Restore a record or delete it permanently." %}</p>
+</div></section>
+<section class="card">
+{% if zapisi %}
+<div class="table-wrap"><table class="data-table sleep-table">
+  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Fell asleep" %}</th><th scope="col">{% translate "Woke up" %}</th><th scope="col" class="num">{% translate "Duration" %}</th><th scope="col">{% translate "Deleted" %}</th><th scope="col"><span class="visually-hidden-file">{% translate "Actions" %}</span></th></tr></thead>
+  <tbody>{% for zapis in zapisi %}<tr>
+    <td>{{ zapis.local_date|date:"D j M Y" }}</td><td>{{ zapis.sleep_start|date:"j M, H:i" }}</td><td>{{ zapis.woke_at|date:"j M, H:i" }}</td>
+    <td class="num">{{ zapis.duration_minutes|duration }}</td><td>{{ zapis.udaleno_v|date:"j M Y, H:i" }}</td>
+    <td class="row-actions">
+      <form method="post" action="{% url 'sleep:record_restore' zapis.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Restore" %}</button></form>
+      <a class="btn btn--ghost btn--sm" href="{% url 'sleep:record_delete_forever' zapis.pk %}">{% translate "Delete permanently" %}</a>
+    </td></tr>{% endfor %}</tbody>
+</table></div>
+{% if page_obj.has_other_pages %}<nav class="pager">{% if page_obj.has_previous %}<a class="btn btn--ghost btn--sm" href="?page={{ page_obj.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn--ghost btn--sm" href="?page={{ page_obj.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="empty-card"><h3>{% translate "The trash is empty" %}</h3></div>{% endif %}
+</section>
+{% endblock %}

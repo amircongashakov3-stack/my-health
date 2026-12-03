@@ -1,0 +1,35 @@
+{% load i18n %}<fieldset class="card item{% if f.instance.recognition_issues %} item--issues{% endif %}" data-item>
+  {{ f.id }}
+  <legend class="item__head">
+    <span class="item__title">{% translate "Medicine" %} <span data-item-number>{{ index }}</span></span>
+    {% if f.instance.was_recognised %}<span class="pill pill--soft">{% translate "Recognised — check it" %}</span>{% endif %}
+  </legend>
+  <label class="item__remove">{{ f.DELETE }} <span>{% translate "Remove" %}</span></label>
+
+  {% if f.instance.source_text %}
+    <div class="item__source">
+      <span class="muted small">{% translate "Read from the document:" %}</span>
+      <code>{{ f.instance.source_text|linebreaksbr }}</code>
+      {% if f.instance.recognition_confidence is not None %}<span class="muted small">{% blocktranslate with recognition_confidence=f.instance.recognition_confidence|floatformat:2 trimmed %}Reading confidence {{ recognition_confidence }}{% endblocktranslate %}</span>{% endif %}
+    </div>
+  {% endif %}
+  {% if f.instance.recognition_issues %}
+    <ul class="item__issues">
+      {% for issue in f.instance.recognition_issues %}<li>{% include 'includes/icon.html' with name='info' %} {% translate issue %}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="form__row">
+    {% include 'includes/field.html' with field=f.medicine_name %}
+    {% include 'includes/field.html' with field=f.strength %}
+  </div>
+  <div class="form__row">
+    {% include 'includes/field.html' with field=f.form %}
+    {% include 'includes/field.html' with field=f.instructions %}
+  </div>
+  <div class="form__row">
+    {% include 'includes/field.html' with field=f.quantity %}
+    {% include 'includes/field.html' with field=f.duration %}
+  </div>
+  <label class="check verify{% if f.verified.errors %} field--error{% endif %}">{{ f.verified }} <span>{{ f.verified.label }}</span></label>
+</fieldset>

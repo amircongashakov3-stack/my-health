@@ -1,0 +1,12 @@
+{% load i18n sleep_tags %}<div class="sleep-ring-wrap">
+{% if s.progress is not None %}
+  <div class="sleep-ring" style="--p: {{ s.progress }}" role="img" aria-label="{% blocktranslate with p=s.progress trimmed %}Last recorded day: {{ p }}% of your planning target{% endblocktranslate %}"><span>{{ s.progress }}%</span></div>
+  <p class="sleep-ring__caption">{% translate "of planning target" %}</p>
+  {% if s.last_status == 'below' %}<p class="sleep-status sleep-status--below">▼ {% blocktranslate with d=s.last_diff|duration trimmed %}{{ d }} below the lower limit of the general recommendation (recorded sleep){% endblocktranslate %}</p>
+  {% elif s.last_status == 'above' %}<p class="sleep-status">▲ {% blocktranslate with d=s.last_diff|duration trimmed %}{{ d }} above the general range (recorded sleep){% endblocktranslate %}</p>
+  {% elif s.last_status == 'within' %}<p class="sleep-status sleep-status--ok">✓ {% translate "Within the general recommendation" %}</p>{% endif %}
+{% else %}
+  <div class="sleep-ring sleep-ring--empty" role="img" aria-label="{% translate 'No sleep recorded yet' %}"><span>—</span></div>
+  <p class="sleep-ring__caption">{% translate "No sleep recorded yet" %}</p>
+{% endif %}
+</div>

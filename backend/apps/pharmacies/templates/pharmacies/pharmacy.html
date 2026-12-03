@@ -1,0 +1,79 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load pharmacy_tags %}
+{% block title %}{{ pharmacy.name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Pharmacy" %}{% endblock %}
+{% block extra_head %}{{ block.super }}{% include 'pharmacies/_map_assets.html' %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'pharmacies:index' %}">{% translate "Pharmacy Finder" %}</a> · {{ pharmacy.city.label }}</p>
+    <h1>{{ pharmacy.name }}</h1>
+    <p class="muted">{% include 'pharmacies/_source.html' with obj=pharmacy %}</p>
+  </div>
+  <form method="post" action="{% url 'pharmacies:favorite' pharmacy.pk %}" class="page-head__actions">
+    {% csrf_token %}
+    <input type="hidden" name="on" value="{% if is_favorite %}0{% else %}1{% endif %}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn btn--{% if is_favorite %}primary{% else %}ghost{% endif %} btn--sm" type="submit">{% if is_favorite %}{% translate "★ Favourite" %}{% else %}{% translate "☆ Add to favourites" %}{% endif %}</button>
+  </form>
+</section>
+
+{% if pharmacy.is_demo %}{% include 'pharmacies/_demo_notice.html' %}{% endif %}
+
+<div class="pharmacy-layout">
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Contacts" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Address" %}</dt><dd>{{ pharmacy.address|default:_("Not provided by the source") }}</dd></div>
+      <div><dt>{% translate "Phone" %}</dt><dd>{% if pharmacy.phone %}<a href="tel:{{ pharmacy.phone|cut:' ' }}">{{ pharmacy.phone }}</a>{% else %}{% translate "Not provided" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Website" %}</dt><dd>{% if pharmacy.website %}<a href="{{ pharmacy.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ pharmacy.website|truncatechars:40 }}</a>{% else %}{% translate "Not provided" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Opening hours" %}</dt><dd>{{ pharmacy.opening_hours|default:_("Not provided") }}</dd></div>
+      <div><dt>{% translate "Source" %}</dt><dd>{{ pharmacy.source.name }}{% if pharmacy.source.license %} · {{ pharmacy.source.license }}{% endif %}</dd></div>
+    </dl>
+    <p class="muted small">{% translate "Opening hours are shown exactly as the source publishes them. Call the pharmacy to confirm before you go." %}</p>
+  </section>
+  <section class="card">
+    {% if pharmacy.has_location %}
+      {% include 'pharmacies/_map.html' with pharmacy_count=1 %}
+      <a class="link-arrow" href="https://www.openstreetmap.org/?mlat={{ pharmacy.latitude }}&mlon={{ pharmacy.longitude }}#map=17/{{ pharmacy.latitude }}/{{ pharmacy.longitude }}" target="_blank" rel="noopener noreferrer">{% translate "Open in OpenStreetMap" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    {% else %}
+      <div class="no-coords">{% include 'includes/icon.html' with name='pin' %}<p>{% translate "The source did not provide coordinates for this pharmacy, so it cannot be shown on the map. Use the address." %}</p></div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card__head">
+    <h2>{% translate "Medicines and prices" %}</h2>
+    <span class="muted small">{% blocktranslate with offers=offers|length trimmed %}{{ offers }} listed{% endblocktranslate %}</span>
+  </div>
+  {% if offers %}
+    <div class="table-wrap">
+      <table class="data-table price-table">
+        <thead><tr><th scope="col">{% translate "Medicine" %}</th><th scope="col">{% translate "Form" %}</th><th scope="col" class="num">{% translate "Price" %}</th><th scope="col">{% translate "Availability" %}</th><th scope="col">{% translate "Updated" %}</th><th scope="col">{% translate "History" %}</th></tr></thead>
+        <tbody>
+          {% for offer in offers %}
+            <tr class="{% if offer.is_stale %}is-stale{% endif %}">
+              <th scope="row"><a href="{% url 'pharmacies:medicine' offer.medicine_id %}">{{ offer.medicine.display_name }}</a><br><span class="muted small">{{ offer.medicine.manufacturer }}</span></th>
+              <td>{{ offer.medicine.get_form_display }}</td>
+              <td class="num"><strong>{{ offer.price|money:offer.currency }}</strong></td>
+              <td>{% include 'pharmacies/_availability.html' %}</td>
+              <td>{% include 'pharmacies/_source.html' with obj=offer %}</td>
+              <td>
+                <details class="history"><summary>{% blocktranslate count counter=offer.history.all|length trimmed %}{{ counter }} change{% plural %}{{ counter }} changes{% endblocktranslate %}</summary>
+                  <ul>{% for h in offer.history.all %}<li>{{ h.recorded_at|date:"j M Y" }} — {{ h.price|money:h.currency }} · {{ h.get_availability_display }}</li>{% endfor %}</ul>
+                </details>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">{% if pharmacy.source.provides_prices %}{% translate "No medicines listed yet." %}{% else %}{% blocktranslate with name=pharmacy.source.name trimmed %}{{ name }} provides locations only — no prices or stock. Call the pharmacy to ask about a medicine.{% endblocktranslate %}{% endif %}</p>
+  {% endif %}
+</section>
+{% include 'platform_admin/_report_form.html' with target_type='pharmacy' target_id=pharmacy.pk %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'app_base.html' %}{% load i18n %}{% load static %}
+{% block title %}{{ ticket.reference }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Support" %}{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
+{% block page %}
+<div class="page-head"><p class="eyebrow"><a href="{% url 'support:list' %}">{% translate "Support" %}</a> · {{ ticket.reference }}</p><h1>{{ ticket.subject }}</h1><p class="muted">{{ ticket.get_category_display }} · {{ ticket.get_status_display }}</p></div>
+<section class="card"><ul class="thread"><li><span class="small"><strong>{% translate "You" %}</strong> · {{ ticket.created_at|date:"j M Y, H:i" }}</span><p class="msg-body">{{ ticket.message }}</p></li>
+{% for m in replies %}<li class="{% if m.from_staff %}is-staff{% endif %}"><span class="small"><strong>{% if m.from_staff %}{% translate "MY HEALTH support" %}{% else %}{% translate "You" %}{% endif %}</strong> · {{ m.created_at|date:"j M Y, H:i" }}</span><p class="msg-body">{{ m.body }}</p></li>{% endfor %}</ul>
+{% if ticket.status != 'closed' %}<form method="post">{% csrf_token %}<div class="field"><label class="field__label" for="r-b">{% translate "Reply" %}</label><textarea class="input" id="r-b" name="body" rows="4" maxlength="4000" required></textarea></div><button class="btn btn--primary" type="submit">{% translate "Send" %}</button></form>{% else %}<p class="muted">{% translate "This support request is closed. Open a new one if you need more help." %}</p>{% endif %}</section>
+{% endblock %}

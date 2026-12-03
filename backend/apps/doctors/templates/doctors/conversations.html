@@ -1,0 +1,32 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Messages — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% if side == 'provider' %}{% translate "Provider" %}{% else %}{% translate "Appointments" %}{% endif %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% if side == 'provider' %}<a href="{% url 'provider:home' %}">{% translate "Provider dashboard" %}</a>{% else %}<a href="{% url 'appointments:list' %}">{% translate "Appointments" %}</a>{% endif %}</p>
+    <h1>{% translate "Messages" %}</h1>
+    <p class="muted">{% if side == 'provider' %}{% translate "Conversations with your patients." %}{% else %}{% translate "Start a conversation from an appointment." %}{% endif %} {% translate "Messages are not read in real time." %}</p>
+  </div>
+</section>
+{% include 'doctors/_emergency.html' %}
+<section class="card">
+  {% if rows %}
+    <ul class="conv-list">
+      {% for c, unread in rows %}
+        <li class="conv{% if unread %} conv--unread{% endif %}">
+          <a href="{% if side == 'provider' %}{% url 'provider:conversation' c.pk %}{% else %}{% url 'appointments:conversation' c.pk %}{% endif %}">
+            <strong>{% if side == 'provider' %}{{ c.patient.display_name }}{% else %}{{ c.doctor.full_name }}{% endif %}</strong>
+            {% if unread %}<span class="count-badge">{% blocktranslate trimmed %}{{ unread }} new{% endblocktranslate %}</span>{% endif %}
+            <span class="muted small">{% if c.status == 'closed' %}{% translate "Closed ·" %} {% endif %}{% if c.last_message_at %}{% blocktranslate with last_message_at=c.last_message_at|date:"j M, H:i" trimmed %}last message {{ last_message_at }}{% endblocktranslate %}{% else %}{% translate "no messages yet" %}{% endif %}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-inline empty-inline--center"><p class="muted">{% translate "No conversations yet." %}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

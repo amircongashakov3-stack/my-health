@@ -1,0 +1,46 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Medicines — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Medicines" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Medicines" %}</p>
+    <h1>{% translate "My medicines" %}</h1>
+    <p class="muted">{% translate "Medicines you take, their schedules and stock." %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'medicines:inventory' %}">{% include 'includes/icon.html' with name='box' %} {% translate "Inventory" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'reminders:history' %}">{% include 'includes/icon.html' with name='history' %} {% translate "History" %}</a>
+    <a class="btn btn--primary btn--sm" href="{% url 'medicines:add' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add medicine" %}</a>
+  </div>
+</section>
+
+{% include 'includes/med_disclaimer.html' %}
+
+{% if not total %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='pill' %}</span>
+    <h2>{% translate "No medicines yet" %}</h2>
+    <p class="muted">{% translate "Add a medicine yourself, or add one from a prescription you have confirmed. Then set the times you take it to get reminders." %}</p>
+    <div class="empty-card__actions">
+      <a class="btn btn--primary" href="{% url 'medicines:add' %}">{% translate "Add a medicine" %}</a>
+      <a class="btn btn--ghost" href="{% url 'prescriptions:list' %}">{% translate "From a prescription" %}</a>
+    </div>
+  </section>
+{% endif %}
+
+{% if active %}
+  <h2 class="section-title">{% translate "Active" %} <span class="count-badge count-badge--soft">{{ active|length }}</span></h2>
+  <div class="med-grid">{% for m in active %}{% include 'medicines/_card.html' %}{% endfor %}</div>
+{% endif %}
+{% if paused %}
+  <h2 class="section-title">{% translate "Paused" %}</h2>
+  <div class="med-grid">{% for m in paused %}{% include 'medicines/_card.html' %}{% endfor %}</div>
+{% endif %}
+{% if completed %}
+  <h2 class="section-title">{% translate "Completed" %}</h2>
+  <div class="med-grid">{% for m in completed %}{% include 'medicines/_card.html' %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

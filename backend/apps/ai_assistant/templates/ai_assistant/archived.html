@@ -1,0 +1,12 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Archived conversations — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "AI Assistant" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div><p class="eyebrow"><a href="{% url 'assistant:home' %}">{% translate "AI Assistant" %}</a></p><h1>{% translate "Archived conversations" %}</h1>
+<p class="muted">{% translate "Archived conversations are kept until you delete them." %}</p></div></section>
+<section class="card">
+  {% if conversations %}<ul class="assist-convs">{% for c in conversations %}<li><a class="assist-conv" href="{% url 'assistant:chat' c.pk %}"><span>{{ c.title }}</span><span class="muted small">{% blocktranslate with archived_at=c.archived_at|date:"j M Y" trimmed %}archived {{ archived_at }}{% endblocktranslate %}</span></a></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "No archived conversations." %}</p>{% endif %}
+</section>
+{% endblock %}

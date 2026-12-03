@@ -1,0 +1,7 @@
+{% extends 'app_base.html' %}{% load i18n %}
+{% block title %}{% translate "Recovery codes" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Recovery codes" %}{% endblock %}
+{% block page %}
+<div class="page-head"><h1>{% translate "Save your recovery codes" %}</h1><p class="muted">{% translate "Each code works once if you lose your authenticator. They are shown only now; MY HEALTH stores only a fingerprint of them." %}</p></div>
+<section class="card"><ul class="mfa-codes" style="columns:2;font-family:monospace;font-size:1.05rem;list-style:none;padding:0">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
+<a class="btn btn--primary" href="{{ next }}">{% translate "I saved them" %}</a></section>{% endblock %}

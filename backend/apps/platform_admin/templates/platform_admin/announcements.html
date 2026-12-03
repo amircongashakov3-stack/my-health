@@ -1,0 +1,9 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Announcements" %}{% endblock %}
+{% block page %}
+{% translate "Announcements" as heading %}{% translate "In-app system announcements in English, Russian and Tajik. Audiences use non-sensitive criteria only. E-mail is mocked and push is a placeholder." as intro %}
+{% include 'platform_admin/_head.html' %}
+<p><a class="btn btn--primary btn--sm" href="{% url 'management:announcement_new' %}">{% translate "New announcement" %}</a></p>
+<section class="card">{% if page.object_list %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Title" %}</th><th scope="col">{% translate "Audience" %}</th><th scope="col">{% translate "State" %}</th><th scope="col">{% translate "Publication" %}</th><th scope="col">{% translate "Expires" %}</th></tr></thead><tbody>
+{% for a in page %}<tr><td><a href="{% url 'management:announcement' a.pk %}"><strong>{{ a.title }}</strong></a></td><td>{{ a.get_audience_display }}</td><td><span class="pill{% if a.state == 'published' %} pill--ok{% elif a.state == 'scheduled' %} pill--warn{% endif %}">{% if a.state == 'draft' %}{% translate "Draft" %}{% elif a.state == 'scheduled' %}{% translate "Scheduled" %}{% elif a.state == 'published' %}{% translate "Published" %}{% else %}{% translate "Expired" %}{% endif %}</span></td><td>{{ a.published_at|default:a.publish_at|date:"j M Y, H:i"|default:"—" }}</td><td>{{ a.expires_at|date:"j M Y, H:i"|default:"—" }}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'platform_admin/_pagination.html' %}{% else %}{% include 'platform_admin/_empty.html' with title=_("No announcements yet") %}{% endif %}</section>{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Compare lab reports — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Compare lab reports" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reports:list' %}">{% translate "Lab Reports" %}</a></p>
+    <h1>{% translate "Compare two dates" %}</h1>
+    <p class="muted">{% translate "Confirmed results only, matched by test name and unit. A change is shown only when both values are plain numbers in the same unit." %}</p>
+  </div>
+</section>
+
+<form method="get" class="card filter-bar">
+  <div class="field"><label class="field__label" for="c-a">{% translate "Earlier report" %}</label>
+    <select class="input input--select" name="a" id="c-a"><option value="">{% translate "Choose…" %}</option>{% for r in reports %}<option value="{{ r.pk }}"{% if first and first.pk == r.pk %} selected{% endif %}>{{ r.display_title }}</option>{% endfor %}</select></div>
+  <div class="field"><label class="field__label" for="c-b">{% translate "Later report" %}</label>
+    <select class="input input--select" name="b" id="c-b"><option value="">{% translate "Choose…" %}</option>{% for r in reports %}<option value="{{ r.pk }}"{% if second and second.pk == r.pk %} selected{% endif %}>{{ r.display_title }}</option>{% endfor %}</select></div>
+  <div class="filter-bar__actions"><button class="btn btn--primary btn--sm" type="submit">{% translate "Compare" %}</button></div>
+</form>
+
+{% if same %}
+  <div class="alert alert--error">{% translate "Choose two different reports." %}</div>
+{% elif rows %}
+  <section class="card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">{% translate "Test" %}</th><th scope="col">{{ first.display_title }}</th><th scope="col">{{ second.display_title }}</th><th scope="col" class="num">{% translate "Change" %}</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row"><a href="{% url 'reports:analyte' row.analyte.pk %}">{{ row.analyte.name }}</a>{% if row.analyte.unit %} <span class="muted small">{{ row.analyte.unit }}</span>{% endif %}</th>
+              <td>{% if row.first %}<strong>{{ row.first.value_text }}</strong> {% include 'includes/lab_flag.html' with r=row.first %}<br><span class="muted small">{% blocktranslate with range_text=row.first.range_text|default:_("not printed") trimmed %}Lab range: {{ range_text }}{% endblocktranslate %}</span>{% else %}<span class="muted">{% translate "Not tested" %}</span>{% endif %}</td>
+              <td>{% if row.second %}<strong>{{ row.second.value_text }}</strong> {% include 'includes/lab_flag.html' with r=row.second %}<br><span class="muted small">{% blocktranslate with range_text=row.second.range_text|default:_("not printed") trimmed %}Lab range: {{ range_text }}{% endblocktranslate %}</span>{% else %}<span class="muted">{% translate "Not tested" %}</span>{% endif %}</td>
+              <td class="num">{% if row.change is not None %}{% if row.change > 0 %}+{% endif %}{{ row.change.normalize }}{% else %}—{% endif %}{% if row.range_differs %}<br><span class="muted small">{% translate "ranges differ" %}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% elif first and second %}
+  <section class="card empty-card"><h2>{% translate "Nothing in common" %}</h2><p class="muted">{% translate "These two reports have no test with the same name and unit. You can combine differently named tests on a test's page." %}</p></section>
+{% elif reports|length < 2 %}
+  <section class="card empty-card"><h2>{% translate "Need two confirmed reports" %}</h2><p class="muted">{% translate "Confirm at least two lab reports to compare them." %}</p></section>
+{% endif %}
+{% include 'includes/lab_disclaimer.html' %}
+{% endblock %}

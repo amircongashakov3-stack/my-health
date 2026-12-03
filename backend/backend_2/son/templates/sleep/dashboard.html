@@ -1,0 +1,127 @@
+{% extends 'app_base.html' %}
+{% load i18n static sleep_tags %}
+{% block title %}{% translate "Sleep & Recovery" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Sleep & Recovery" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Sleep & Recovery" %}{% if acting_profile %} · {{ acting_profile.member.full_name }}{% endif %}</p>
+    <h1>{% translate "Your sleep" %}</h1>
+    <p class="muted">{% translate "Recommendations follow public sleep-duration guidance for your age. Your diary shows only what you recorded." %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--primary" href="{% url 'sleep:record_add' %}?last_night=1">{% include 'includes/icon.html' with name='plus' %} {% translate "Record last night's sleep" %}</a>
+  </div>
+</section>
+
+{% if s.needs_birth_date %}
+  <a class="notice notice--warn notice--block notice--link" href="{% if acting_profile %}{% url 'family:edit' acting_profile.member.pk %}{% else %}{% url 'accounts:profile' %}{% endif %}">
+    {% include 'includes/icon.html' with name='user' %}
+    <p><strong>{% translate "Add a date of birth" %}</strong> — {% translate "sleep recommendations depend on age. Nothing is estimated without it." %}</p>
+  </a>
+{% endif %}
+
+<div class="sleep-hero-grid">
+  {# A — personalised recommendation #}
+  <section class="sleep-hero" aria-labelledby="sleep-rec-h">
+    <div class="sleep-hero__icon">{% include 'includes/icon.html' with name='moon-stars' %}</div>
+    <div class="sleep-hero__body">
+      <h2 id="sleep-rec-h">{% translate "Recommended sleep" %}</h2>
+      {% if s.rec %}
+        <p class="sleep-hero__big">{{ s.rec.range_label }}</p>
+        <p class="sleep-hero__meta">{{ s.rec.label }} · {% blocktranslate with age=s.age.label trimmed %}age {{ age }}{% endblocktranslate %}{% if s.rec.includes_naps %} · {% translate "including naps" %}{% endif %}</p>
+        <dl class="sleep-hero__facts">
+          <div><dt>{% translate "Planning target" %}</dt><dd>{{ s.target_minutes|duration }}</dd></div>
+          <div><dt>{% translate "Last recorded sleep" %}</dt><dd>{% if s.last_day_total is not None %}{{ s.last_day_total|duration }}{% else %}{% translate "No records yet" %}{% endif %}</dd></div>
+        </dl>
+        <p class="sleep-hero__note">{% translate "The planning target is your own choice within the range — it is not a medical requirement." %}{% for n in s.rec.notes %} {{ n }}{% endfor %}</p>
+      {% else %}
+        <p class="sleep-hero__big">—</p>
+        <p class="sleep-hero__meta">{% translate "Add a date of birth to see the recommendation for your age." %}</p>
+      {% endif %}
+    </div>
+    {% include 'sleep/_progress.html' with s=s %}
+  </section>
+
+  {# B — schedule #}
+  <div class="sleep-sched">
+    <section class="card sleep-sched__card" aria-labelledby="sleep-bed-h">
+      <span class="sleep-sched__icon sleep-sched__icon--moon">{% include 'includes/icon.html' with name='moon' %}</span>
+      <h2 id="sleep-bed-h">{% if s.schedule.daytime %}{% translate "Start of main sleep" %}{% else %}{% translate "Suggested bedtime" %}{% endif %}</h2>
+      {% if s.schedule %}
+        <p class="sleep-sched__time">{{ s.schedule.bedtime|time:"H:i" }}</p>
+        <p class="muted small">{% blocktranslate with onset=s.schedule.onset|time:"H:i" mins=s.plan.fall_asleep_minutes trimmed %}Estimated sleep onset {{ onset }} (bedtime + {{ mins }} min to fall asleep).{% endblocktranslate %}</p>
+        <p class="muted small">{% blocktranslate with a=s.schedule.onset_earliest|time:"H:i" b=s.schedule.onset_latest|time:"H:i" trimmed %}Sleep onset range for your age: {{ a }}–{{ b }}.{% endblocktranslate %}</p>
+      {% elif s.rec and not s.rec.schedule_supported %}
+        <p class="muted small">{% translate "For babies and young children the recommendation is total sleep in 24 hours, including naps. A bedtime calculator is not used for this age — follow your paediatrician's advice." %}</p>
+      {% else %}
+        <p class="sleep-sched__time">—</p>
+        <p class="muted small">{% translate "Set a preferred wake-up time to get a suggested bedtime." %}</p>
+      {% endif %}
+    </section>
+    <section class="card sleep-sched__card" aria-labelledby="sleep-wake-h">
+      <span class="sleep-sched__icon sleep-sched__icon--sun">{% include 'includes/icon.html' with name='sun' %}</span>
+      <h2 id="sleep-wake-h">{% translate "Wake-up" %}</h2>
+      <p class="sleep-sched__time">{% if s.plan.wake_time %}{{ s.plan.wake_time|time:"H:i" }}{% else %}—{% endif %}</p>
+      <p class="muted small">{% if s.plan.wake_time %}{% translate "Your preferred wake-up time." %}{% else %}{% translate "Not set yet." %}{% endif %} {% translate "No bedtime is optimal for everyone." %}</p>
+      <a class="btn btn--ghost btn--sm" href="{% url 'sleep:settings' %}">{% include 'includes/icon.html' with name='gear' %} {% translate "Configure schedule" %}</a>
+    </section>
+  </div>
+</div>
+
+{# C — statistics #}
+<section class="card" aria-labelledby="sleep-stats-h">
+  <div class="card__head"><h2 id="sleep-stats-h">{% translate "Last 30 days" %}</h2><span class="muted small">{% translate "Recorded sleep only" %}</span></div>
+  <div class="sleep-stats">
+    <div class="sleep-stat"><span class="sleep-stat__label">{% translate "Average recorded sleep" %}</span><strong>{{ stats.avg_minutes|duration }}</strong></div>
+    <div class="sleep-stat"><span class="sleep-stat__label">{% translate "Average quality" %}</span><strong>{% if stats.quality_avg is not None %}{{ stats.quality_avg }} / 5{% else %}—{% endif %}</strong></div>
+    <div class="sleep-stat"><span class="sleep-stat__label">{% translate "Recorded days" %}</span><strong>{{ stats.recorded_days }} / {{ stats.period_days }}</strong></div>
+    <div class="sleep-stat sleep-stat--ok"><span class="sleep-stat__label">{% include 'includes/icon.html' with name='check' %} {% translate "Within the recommended range" %}</span><strong>{{ stats.within_days }}</strong></div>
+    <div class="sleep-stat sleep-stat--warn"><span class="sleep-stat__label">▼ {% translate "Below the recommended range" %}</span><strong>{{ stats.below_days }}</strong></div>
+    <div class="sleep-stat"><span class="sleep-stat__label">{% translate "Days not recorded" %}</span><strong>{{ stats.missing_days }}</strong></div>
+  </div>
+  <p class="muted small">{% translate "Days without a record are “not recorded” — they are not counted as zero hours or as short sleep. A day may contain only part of your sleep if not every period was recorded." %}</p>
+</section>
+
+{# D — charts #}
+{% if stats.records %}
+<div class="chart-grid sleep-charts">
+  <figure class="card chart-card" data-sleep-chart="daily"><figcaption class="chart-card__head"><h3>{% translate "Daily recorded sleep" %}</h3><span class="muted small">{% translate "hours; band = recommended range" %}</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-sleep-chart="weekly"><figcaption class="chart-card__head"><h3>{% translate "Weekly average" %}</h3><span class="muted small">{% translate "hours" %}</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-sleep-chart="quality"><figcaption class="chart-card__head"><h3>{% translate "Sleep quality" %}</h3><span class="muted small">1–5</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-sleep-chart="times"><figcaption class="chart-card__head"><h3>{% translate "Bedtime and wake-up consistency" %}</h3><span class="muted small">{% translate "main sleep" %}</span></figcaption><div class="chart" data-chart-body></div></figure>
+</div>
+{{ chart_payload|json_script:"sleep-chart-data" }}
+{% endif %}
+
+<div class="sleep-two">
+  {# E — quick actions #}
+  <section class="card" aria-labelledby="sleep-actions-h">
+    <div class="card__head"><h2 id="sleep-actions-h">{% translate "Quick actions" %}</h2></div>
+    <div class="sleep-actions">
+      <a class="sleep-action" href="{% url 'sleep:record_add' %}">{% include 'includes/icon.html' with name='plus' %}<span>{% translate "Add sleep record" %}</span></a>
+      <a class="sleep-action" href="{% url 'sleep:record_add' %}?last_night=1">{% include 'includes/icon.html' with name='moon' %}<span>{% translate "Record last night's sleep" %}</span></a>
+      <a class="sleep-action" href="{% url 'sleep:settings' %}">{% include 'includes/icon.html' with name='clock' %}<span>{% translate "Configure sleep schedule" %}</span></a>
+      <a class="sleep-action" href="{% url 'sleep:records' %}">{% include 'includes/icon.html' with name='history' %}<span>{% translate "View sleep history" %}</span></a>
+      <a class="sleep-action" href="{% url 'sleep:settings' %}#reminders">{% include 'includes/icon.html' with name='bell' %}<span>{% translate "Configure reminders" %}</span></a>
+      <a class="sleep-action" href="{% url 'analytics:sleep' %}">{% include 'includes/icon.html' with name='gauge' %}<span>{% translate "View analytics" %}</span></a>
+    </div>
+  </section>
+
+  {# F — guidance #}
+  <section class="card" aria-labelledby="sleep-tips-h">
+    <div class="card__head"><h2 id="sleep-tips-h">{% translate "General guidance" %}</h2></div>
+    <ul class="sleep-tips">{% for t in tips %}<li class="{% if t.key == 'see_doctor' %}sleep-tips__doctor{% endif %}">{{ t.text }}</li>{% endfor %}</ul>
+    <p class="muted small">{{ disclaimer }}</p>
+    {% if sources %}<p class="muted small">{% translate "Sources:" %} {{ sources|join:"; " }}.</p>{% endif %}
+  </section>
+</div>
+
+{# G — recent records #}
+<section class="card" aria-labelledby="sleep-recent-h">
+  <div class="card__head"><h2 id="sleep-recent-h">{% translate "Recent sleep records" %}</h2><a class="link-arrow" href="{% url 'sleep:records' %}">{% translate "All records" %} {% include 'includes/icon.html' with name='arrow' %}</a></div>
+  {% include 'sleep/_records_table.html' with records=recent next_url=request.get_full_path %}
+</section>
+{% endblock %}
+{% block extra_js %}{{ block.super }}{% if stats.records %}<script src="{% static 'js/sleep-charts.js' %}?v=171c" defer></script>{% endif %}{% endblock %}

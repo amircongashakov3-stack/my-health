@@ -1,0 +1,19 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate with full_name=member.full_name trimmed %}Archive {{ full_name }} — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Archive profile" %}{% endblock %}
+{% block page %}
+<section class="card confirm-card">
+  <h1>{% blocktranslate with full_name=member.full_name trimmed %}Archive {{ full_name }}?{% endblocktranslate %}</h1>
+  {% if member.is_linked %}
+    <p class="muted">{% blocktranslate with full_name=member.full_name trimmed %}{{ full_name }} disappears from your family list and you can no longer open their records here. Their own account and records are not affected.{% endblocktranslate %}</p>
+  {% else %}
+    <p class="muted">{% translate "Nobody — including people it was shared with — can open this medical profile while it is archived. Nothing is deleted; you can restore it from “Archived profiles”." %}</p>
+  {% endif %}
+  <form method="post" class="confirm-card__actions">
+    {% csrf_token %}
+    <a class="btn btn--ghost" href="{% url 'family:member' member.pk %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--danger">{% translate "Archive" %}</button>
+  </form>
+</section>
+{% endblock %}

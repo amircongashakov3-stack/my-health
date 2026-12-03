@@ -1,0 +1,16 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Open notification — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Notifications" %}{% endblock %}
+{% block page %}
+<section class="card confirm-card">
+  <span class="confirm-card__icon">{% include 'includes/icon.html' with name='family' %}</span>
+  <h1>{% if own %}{% translate "Open your own profile?" %}{% else %}{% blocktranslate with display_name=item.profile.display_name trimmed %}Open {{ display_name }}'s profile?{% endblocktranslate %}{% endif %}</h1>
+  <p><strong>{{ item.title }}</strong></p>
+  <p class="muted">{% if own %}{% translate "This notification is about your own medical records. Medical pages will show your records until you switch back." %}{% else %}{% blocktranslate with name=item.profile.display_name trimmed %}This notification is about the medical profile of <strong>{{ name }}</strong>. Medical pages will show their records until you switch back.{% endblocktranslate %}{% endif %}</p>
+  <form method="post" class="confirm-card__actions">{% csrf_token %}
+    <a class="btn btn--ghost" href="{% url 'notifications:list' %}">{% translate "Cancel" %}</a>
+    <button class="btn btn--primary" type="submit">{% if own %}{% translate "Open my profile" %}{% else %}{% translate "Open their profile" %}{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Delete conversation — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "AI Assistant" %}{% endblock %}
+{% block page %}
+<section class="card confirm-card">
+  <span class="confirm-card__icon">{% include 'includes/icon.html' with name='trash' %}</span>
+  <h1>{% translate "Delete this conversation?" %}</h1>
+  <p><strong>{{ conv.title }}</strong> {% blocktranslate count counter=message_count trimmed %}— {{ counter }} message.{% plural %}— {{ counter }} messages.{% endblocktranslate %}</p>
+  <p class="muted">{% translate "The messages and the list of records you shared are deleted permanently. This cannot be undone. Your medical records themselves are not changed." %}</p>
+  <form method="post" class="confirm-card__actions">{% csrf_token %}
+    <a class="btn btn--ghost" href="{% url 'assistant:chat' conv.pk %}">{% translate "Cancel" %}</a>
+    <button class="btn btn--danger" type="submit">{% translate "Delete permanently" %}</button>
+  </form>
+</section>
+{% endblock %}

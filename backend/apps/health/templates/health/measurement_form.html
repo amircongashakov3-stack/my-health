@@ -1,0 +1,71 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% if is_edit %}{% translate "Edit measurement" %}{% else %}{% translate "Add measurement" %}{% endif %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% if is_edit %}{% translate "Edit measurement" %}{% else %}{% translate "Add measurement" %}{% endif %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'health:overview' %}">{% translate "My Health" %}</a></p>
+    <h1>{% if is_edit %}{% blocktranslate with get_kind_display=measurement.get_kind_display|lower trimmed %}Edit {{ get_kind_display }}{% endblocktranslate %}{% else %}{% translate "Add a measurement" %}{% endif %}</h1>
+    <p class="muted">{% if is_edit %}{% translate "The previous values stay in this record's history." %}{% else %}{% blocktranslate with timezone=user.timezone trimmed %}Enter the value exactly as measured. Times use your time zone ({{ timezone }}).{% endblocktranslate %}{% endif %}</p>
+  </div>
+</section>
+
+<form method="post" class="card form measurement-form" novalidate data-measurement-form>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  {% if is_edit %}
+    <div class="field">
+      <span class="field__label">{% translate "Measurement" %}</span>
+      <p class="kind-fixed"><span class="metric__icon metric__icon--{{ measurement.kind }}">{% include 'includes/kind_icon.html' with kind=measurement.kind %}</span>{{ measurement.get_kind_display }}</p>
+      <input type="hidden" id="id_kind" value="{{ measurement.kind }}">
+    </div>
+  {% else %}
+    {% include 'includes/field.html' with field=form.kind %}
+  {% endif %}
+
+  <div class="form__row">
+    <div class="field{% if form.value.errors %} field--error{% endif %}">
+      <label class="field__label" for="id_value"><span data-value-label>{% translate "Value" %}</span> <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-unit">
+        {{ form.value }}
+        <span class="input-unit__suffix" data-unit></span>
+      </div>
+      {% for error in form.value.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+    <div class="field{% if form.value2.errors %} field--error{% endif %}" data-only="blood_pressure">
+      <label class="field__label" for="id_value2">{% translate "Diastolic" %} <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-unit">
+        {{ form.value2 }}
+        <span class="input-unit__suffix">mmHg</span>
+      </div>
+      {% for error in form.value2.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+    <div data-only="activity">
+      {% include 'includes/field.html' with field=form.activity_type %}
+    </div>
+  </div>
+
+  {% include 'includes/field.html' with field=form.measured_at %}
+  {% include 'includes/field.html' with field=form.comment %}
+
+  <p class="muted small">{% translate "Values outside a plausible range (for example a weight of 700 kg) are rejected to catch typing mistakes. MY HEALTH does not judge whether a value is normal." %}</p>
+
+  <div class="form-actions form-actions--inline">
+    <a class="btn btn--ghost" href="{% if next %}{{ next }}{% else %}{% url 'health:overview' %}{% endif %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--primary">{% if is_edit %}{% translate "Save changes" %}{% else %}{% translate "Save measurement" %}{% endif %}</button>
+  </div>
+</form>
+
+{% include 'includes/health_disclaimer.html' %}
+{{ kind_meta|json_script:"kind-meta" }}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/health-form.js' %}" defer></script>
+{% endblock %}

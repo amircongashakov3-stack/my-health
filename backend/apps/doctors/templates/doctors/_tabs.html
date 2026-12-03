@@ -1,0 +1,6 @@
+{% load i18n %}<nav class="segmented doc-tabs" aria-label="{% translate 'Doctors and clinics' %}">
+  <a class="segmented__item{% if tab == 'doctors' %} is-active{% endif %}" href="{% url 'doctors:list' %}"{% if tab == 'doctors' %} aria-current="page"{% endif %}>{% translate "Doctors" %}</a>
+  <a class="segmented__item{% if tab == 'clinics' %} is-active{% endif %}" href="{% url 'doctors:clinics' %}"{% if tab == 'clinics' %} aria-current="page"{% endif %}>{% translate "Clinics" %}</a>
+  <a class="segmented__item{% if tab == 'map' %} is-active{% endif %}" href="{% url 'doctors:clinic_map' %}"{% if tab == 'map' %} aria-current="page"{% endif %}>{% translate "Map" %}</a>
+  <a class="segmented__item{% if tab == 'specialties' %} is-active{% endif %}" href="{% url 'doctors:specialties' %}"{% if tab == 'specialties' %} aria-current="page"{% endif %}>{% translate "Specialties" %}</a>
+</nav>

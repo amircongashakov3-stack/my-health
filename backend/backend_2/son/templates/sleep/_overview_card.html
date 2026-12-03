@@ -1,0 +1,26 @@
+{% load i18n sleep_tags %}<article class="card card--wide sleep-overview" aria-labelledby="ov-sleep-h">
+  <div class="card__head">
+    <h2 id="ov-sleep-h">{% include 'includes/icon.html' with name='moon-stars' %} {% translate "Your sleep today" %}</h2>
+    <a class="link-arrow" href="{% url 'sleep:dashboard' %}">{% translate "Sleep & Recovery" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+  </div>
+  {% if s.needs_birth_date %}
+    <p>{% translate "Sleep recommendations depend on age." %} <a class="btn btn--ghost btn--sm" href="{% url 'accounts:profile' %}">{% translate "Add a date of birth" %}</a></p>
+  {% else %}
+  <div class="sleep-overview__grid">
+    <dl>
+      <div><dt>{% translate "Age" %}</dt><dd>{{ s.age.label }}</dd></div>
+      <div><dt>{% translate "Recommended" %}</dt><dd>{{ s.rec.range_label }}</dd></div>
+      <div><dt>{% translate "Planning target" %}</dt><dd>{{ s.target_minutes|duration }}</dd></div>
+      <div><dt>{% if s.schedule.daytime %}{% translate "Start of main sleep" %}{% else %}{% translate "Suggested sleep onset" %}{% endif %}</dt><dd>{% if s.schedule %}{{ s.schedule.onset|time:"H:i" }}{% else %}—{% endif %}</dd></div>
+      <div><dt>{% translate "Wake-up time" %}</dt><dd>{% if s.plan.wake_time %}{{ s.plan.wake_time|time:"H:i" }}{% else %}<a href="{% url 'sleep:settings' %}">{% translate "Set" %}</a>{% endif %}</dd></div>
+      <div><dt>{% translate "Last recorded sleep" %}</dt><dd>{% if s.last_day_total is not None %}{{ s.last_day_total|duration }}{% else %}{% translate "No records yet" %}{% endif %}</dd></div>
+    </dl>
+    <div>
+      {% if s.progress is not None %}<div class="sleep-ring" style="--p: {{ s.progress }}" role="img" aria-label="{% blocktranslate with p=s.progress trimmed %}Last recorded day: {{ p }}% of your planning target{% endblocktranslate %}"><span>{{ s.progress }}%</span></div>{% endif %}
+    </div>
+  </div>
+  {% if s.last_status == 'below' %}<p class="sleep-status sleep-status--below">▼ {% blocktranslate with d=s.last_diff|duration trimmed %}{{ d }} below the lower limit of the general recommendation (recorded sleep){% endblocktranslate %}</p>
+  {% elif s.last_status == 'within' %}<p class="sleep-status sleep-status--ok">✓ {% translate "Within the general recommendation" %}</p>{% endif %}
+  {% endif %}
+  <p><a class="btn btn--ghost btn--sm" href="{% url 'sleep:record_add' %}?last_night=1">{% include 'includes/icon.html' with name='plus' %} {% translate "Record last night's sleep" %}</a></p>
+</article>

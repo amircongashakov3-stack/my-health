@@ -1,0 +1,26 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Provider access — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Provider" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Provider" %}</p>
+    <h1>{% translate "Provider access" %}</h1>
+    <p class="muted">{% translate "Doctors can manage appointment requests and messages after MY HEALTH staff approve their account. Applying does not give you access or a verified badge." %}</p>
+  </div>
+</section>
+{% if applications %}
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Your applications" %}</h2></div>
+    <ul class="mini-list">{% for a in applications %}<li>{{ a.full_name }} · {{ a.created_at|date:"j M Y" }} · <strong>{{ a.get_status_display }}</strong></li>{% endfor %}</ul>
+  </section>
+{% endif %}
+<form method="post" class="card form narrow-card">{% csrf_token %}
+  <div class="card__head"><h2>{% translate "Apply" %}</h2></div>
+  {% for field in form %}{% include 'includes/field.html' %}{% endfor %}
+  <p class="muted small">{% translate "Staff check the licence reference against an official registry before approving. Verification is a separate, documented step." %}</p>
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% translate "Send application" %}</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% load i18n %}{% load static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ SITE_NAME }} — {{ SITE_TAGLINE }}">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
+  {% block header %}{% endblock %}
+
+  {% if messages %}
+    <div class="toasts" role="status">
+      {% for message in messages %}
+        <div class="toast toast--{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  {% block footer %}
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="brand brand--small">
+        <img src="{% static 'images/logo.svg' %}" alt="" width="28" height="28">
+        <span>{{ SITE_NAME }}</span>
+      </div>
+      <p class="muted">
+        {% blocktranslate trimmed %}{{ SITE_NAME }} helps you organise health information. It does not provide diagnoses or replace advice from a doctor or pharmacist.{% endblocktranslate %}
+      </p>
+      {% include 'includes/language_selector.html' with place='footer' %}
+      <p class="muted small">v{{ APP_VERSION }}</p>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script src="{% url 'javascript-catalog' %}"></script>
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

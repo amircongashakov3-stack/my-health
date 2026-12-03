@@ -1,0 +1,16 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Countries & cities" %}{% endblock %}
+{% block page %}
+{% translate "Countries & cities" as heading %}{% translate "Deactivate instead of deleting. Users keep their saved location; language is never inferred from a country." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card"><div class="card__head"><h2>{% translate "Countries" %}</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Country" %}</th><th scope="col">{% translate "Code" %}</th><th scope="col">{% translate "Cities" %}</th><th scope="col">{% translate "Offered" %}</th></tr></thead><tbody>
+{% for c in countries %}<tr><td>{{ c.label }}<br><span class="muted small">{{ c.name }}</span></td><td>{{ c.code }}</td><td>{{ c.cities_n }}</td><td>{% include 'platform_admin/_geo_toggle.html' with kind='country' obj=c %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="card"><div class="card__head"><h2>{% translate "Cities and directory coverage" %}</h2></div>
+<form class="filters" method="get"><div class="field"><label class="field__label" for="f-q">{% translate "Search" %}</label><input class="input" id="f-q" name="q" value="{{ q }}" maxlength="80"></div><button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button></form>
+{% if page.object_list %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "City" %}</th><th scope="col">{% translate "Time zone" %}</th><th scope="col">{% translate "Accounts" %}</th><th scope="col">{% translate "Pharmacies" %}</th><th scope="col">{% translate "Clinics" %}</th><th scope="col">{% translate "Offered" %}</th></tr></thead><tbody>
+{% for c in page %}<tr><td>{{ c.label }}<br><span class="muted small">{{ c.country.label }}{% if c.location %} · {{ c.location.latitude }}, {{ c.location.longitude }}{% endif %}</span></td>
+<td><form class="stack" method="post">{% csrf_token %}<input type="hidden" name="kind" value="city"><input type="hidden" name="id" value="{{ c.pk }}"><input type="hidden" name="action" value="timezone"><label class="sr-only" for="tz{{ c.pk }}">{% translate "Time zone" %}</label><input class="input" id="tz{{ c.pk }}" name="timezone" value="{{ c.timezone }}" maxlength="64"><label class="sr-only" for="tzr{{ c.pk }}">{% translate "Reason" %}</label><input class="input" id="tzr{{ c.pk }}" name="reason" required minlength="5" maxlength="500" placeholder="{% translate 'Reason' %}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Save" %}</button></form></td>
+<td>{% if c.users_n and c.users_n < min_group %}&lt;{{ min_group }}{% else %}{{ c.users_n }}{% endif %}</td><td>{{ c.pharmacies_n }}</td><td>{{ c.clinics_n }}</td><td>{% include 'platform_admin/_geo_toggle.html' with kind='city' obj=c %}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'platform_admin/_pagination.html' %}{% else %}{% include 'platform_admin/_empty.html' %}{% endif %}</section>
+{% endblock %}

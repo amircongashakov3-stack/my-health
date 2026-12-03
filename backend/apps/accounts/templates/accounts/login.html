@@ -1,0 +1,23 @@
+{% extends 'auth_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Sign in — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+
+{% block auth_content %}
+<h1 class="auth__title">{% translate "Welcome back" %}</h1>
+<p class="muted">{% translate "Sign in with your email and password." %}</p>
+
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include 'includes/field.html' with field=form.username %}
+  {% include 'includes/field.html' with field=form.password %}
+  <div class="form__inline">
+    <label class="check">{{ form.remember_me }} <span>{{ form.remember_me.label }}</span></label>
+    <a href="{% url 'accounts:password_reset' %}">{% translate "Forgot password?" %}</a>
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn btn--primary btn--block">{% translate "Sign in" %}</button>
+</form>
+
+<p class="auth__switch">{% translate "New to MY HEALTH?" %} <a href="{% url 'accounts:register' %}">{% translate "Create an account" %}</a></p>
+{% endblock %}

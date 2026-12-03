@@ -1,0 +1,176 @@
+# MY HEALTH — container stack (Stage 17). Prepared, NOT deployed.
+#   Local container test (HTTP on 127.0.0.1:8080 only):   docker compose up -d --build
+#   Production (HTTPS, limits):  docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Secrets live in ./secrets/*.txt (chmod 600, never committed, never in the image) and .env.production.
+name: myhealth
+
+x-env: &env
+  DJANGO_PRODUCTION: "true"
+  DB_ENGINE: postgresql
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_PASSWORD_FILE: /run/secrets/db_password
+  DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
+  MFA_ENCRYPTION_KEYS_FILE: /run/secrets/mfa_encryption_keys
+  MALWARE_SCANNER: clamd
+  MALWARE_SCANNER_HOST: clamav
+  MALWARE_SCANNER_PORT: "3310"
+  STATIC_ROOT: /data/static
+  MEDIA_ROOT: /data/media
+  PRIVATE_MEDIA_ROOT: /data/private_media
+  FILE_UPLOAD_TEMP_DIR: /data/tmp
+  BACKUP_DIR: /data/backups
+  BACKUP_TEMP_DIR: /data/tmp
+  MYHEALTH_LOCK_DIR: /data/tmp
+  REPORT_FONT_REGULAR: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+  REPORT_FONT_BOLD: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+  OCR_PROVIDER: tesseract
+
+x-app: &app
+  build: .
+  image: myhealth:0.1.0
+  env_file: .env.production
+  environment: *env
+  secrets: [db_password, django_secret_key, mfa_encryption_keys]
+  read_only: true                       # writable only: the volumes below and /tmp
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: &logging
+    driver: json-file
+    options: {max-size: "10m", max-file: "5"}     # log rotation
+  restart: unless-stopped
+  depends_on:
+    db: {condition: service_healthy}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: myhealth
+      POSTGRES_USER: myhealth
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --data-checksums"
+    secrets: [db_password]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [backend]                  # no published port: never reachable from outside
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myhealth -d myhealth"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    restart: unless-stopped
+    shm_size: 256mb
+
+  clamav:
+    # Local virus scanner (clamd + freshclam signature updates). Files never leave this network.
+    image: clamav/clamav:1.4
+    volumes: ["clamav-db:/var/lib/clamav"]
+    networks: [backend, egress]          # egress only for signature updates (freshclam)
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      start_period: 300s                 # first signature download takes minutes
+    logging: *logging
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    command: ["web"]
+    environment:
+      <<: *env
+      DJANGO_BEHIND_TLS_PROXY: "true"
+      TRUSTED_PROXY_CIDRS: 172.30.10.0/24  # the frontend network: only Nginx can reach port 8000
+      GUNICORN_FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - static:/data/static
+      - media:/data/media
+      - private-media:/data/private_media
+      - backups:/data/backups:ro          # health page reads last_backup.json only
+      - app-tmp:/data/tmp
+    networks: [backend, frontend]
+    depends_on:
+      db: {condition: service_healthy}
+      clamav: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=5).status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  scheduler:
+    <<: *app
+    command: ["scheduler"]
+    volumes:
+      - media:/data/media:ro
+      - app-tmp:/data/tmp
+    networks: [backend]                  # e-mail stays mocked; add egress only when SMTP is approved
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "health_report", "--only", "scheduler"]
+      interval: 120s
+      timeout: 30s
+      start_period: 120s
+
+  backup:
+    <<: *app
+    command: ["backup"]
+    secrets: [db_password, django_secret_key, mfa_encryption_keys, backup_encryption_keys]
+    environment:
+      <<: *env
+      BACKUP_ENCRYPTION_KEYS_FILE: /run/secrets/backup_encryption_keys
+      MALWARE_SCANNER: "off"             # the backup job accepts no uploads
+    volumes:
+      - media:/data/media:ro
+      - private-media:/data/private_media:ro
+      - backups:/data/backups
+      - backup-tmp:/data/tmp
+    networks: [backend]
+
+  nginx:
+    image: nginx:1.27-alpine
+    environment:
+      DOMAIN: localhost
+    volumes:
+      - ./deploy/nginx/local.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/nginx/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
+      - static:/srv/static:ro
+      - media:/srv/media:ro               # profile photos only; private_media is NOT mounted here
+    ports: ["127.0.0.1:8080:80"]
+    networks: [frontend]
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+    logging: *logging
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp, /etc/nginx/conf.d]
+
+networks:
+  backend:
+    internal: true                       # database, scanner, app — no internet
+  frontend:
+    ipam:
+      config: [{subnet: 172.30.10.0/24}]  # = TRUSTED_PROXY_CIDRS
+  egress: {}
+
+volumes:
+  pgdata:
+  clamav-db:
+  static:
+  media:
+  private-media:
+  backups:
+  app-tmp:
+  backup-tmp:
+
+secrets:
+  db_password: {file: ./secrets/db_password.txt}
+  django_secret_key: {file: ./secrets/django_secret_key.txt}
+  mfa_encryption_keys: {file: ./secrets/mfa_encryption_keys.txt}
+  backup_encryption_keys: {file: ./secrets/backup_encryption_keys.txt}

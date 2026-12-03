@@ -1,0 +1,8 @@
+{% load i18n %}<li class="alt-row">
+  <div class="alt-row__main">
+    <a href="{% url 'alternatives:product' p.pk %}"><strong>{{ p.brand_name }}</strong></a> {% include 'alternatives/_badges.html' %}
+    <span class="muted small">{% for line in p.ingredients.all %}{{ line.ingredient.name }} {{ line.strength_text }}{% if not forloop.last %} + {% endif %}{% endfor %}</span>
+    <span class="muted small">{{ p.dose_form.name|default:_("Form not documented") }} · {% for r in p.routes.all %}{{ r.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "route not documented" %}{% endfor %} · {{ p.get_release_display }}{% if p.registration_country %} {% blocktranslate with name=p.registration_country.name trimmed %}· registered in {{ name }}{% endblocktranslate %}{% endif %}{% if p.package_text %} {% blocktranslate with package_text=p.package_text trimmed %}· pack: {{ package_text }}{% endblocktranslate %}{% endif %}</span>
+  </div>
+  {% if select %}<label class="check alt-row__select"><input type="checkbox" class="checkbox" name="ids" value="{{ p.pk }}" form="compare-form"> <span>{% translate "Compare" %}</span></label>{% endif %}
+</li>

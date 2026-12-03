@@ -1,0 +1,17 @@
+{% load i18n %}<a class="med-card med-card--{{ m.status }}" href="{% url 'medicines:detail' m.pk %}">
+  <div class="med-card__head">
+    <span class="med-card__icon">{% include 'includes/icon.html' with name='pill' %}</span>
+    <div class="med-card__title">
+      <strong>{{ m.display_name }}</strong>
+      <span class="muted small">{{ m.get_form_display|default:"" }}{% if m.instructions %}{% if m.form %} · {% endif %}{{ m.instructions|truncatechars:60 }}{% endif %}</span>
+    </div>
+    {% if m.status != 'active' %}<span class="status{% if m.status == 'paused' %} status--warn{% endif %}">{{ m.get_status_display }}</span>{% endif %}
+  </div>
+  <div class="med-card__times">
+    {% for s in m.schedules.all %}<span class="time-chip">{{ s.time_of_day|time:"H:i" }} · {{ s.dose_amount|floatformat:"-2" }}</span>{% empty %}<span class="muted small">{% translate "No reminder times yet" %}</span>{% endfor %}
+  </div>
+  <div class="med-card__foot">
+    {% include 'includes/stock_badge.html' %}
+    <span class="muted small">{% if m.end_date %}{% blocktranslate with end_date=m.end_date|date:"j M Y" trimmed %}Until {{ end_date }}{% endblocktranslate %}{% else %}{% translate "Ongoing" %}{% endif %}</span>
+  </div>
+</a>

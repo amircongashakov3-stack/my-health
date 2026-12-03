@@ -1,0 +1,41 @@
+# Production overrides: HTTPS Nginx on 80/443, Let's Encrypt webroot, resource limits.
+#   MYHEALTH_DOMAIN=health.example.org docker compose -f compose.yaml -f compose.prod.yaml up -d
+# Obtain the first certificate BEFORE enabling this file (docs/deployment.md → HTTPS).
+services:
+  nginx:
+    environment:
+      DOMAIN: ${MYHEALTH_DOMAIN:?set MYHEALTH_DOMAIN to the real host name}
+    volumes:
+      - ./deploy/nginx/myhealth.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/nginx/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
+      - static:/srv/static:ro
+      - media:/srv/media:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    ports: !override
+      - "80:80"
+      - "443:443"
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 256M}
+
+  web:
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 1536M}     # OCR (tesseract) needs memory; tune after load tests
+  scheduler:
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 384M}
+  backup:
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M}
+  db:
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 2G}
+  clamav:
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 3G}        # clamd keeps signatures in RAM (~1.5–2.5 GB)

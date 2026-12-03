@@ -1,0 +1,14 @@
+{% load i18n %}{% load pharmacy_tags %}
+<li class="offer{% if offer.is_stale %} offer--stale{% endif %}" data-place{% if offer.pharmacy.has_location %} data-lat="{{ offer.pharmacy.latitude }}" data-lng="{{ offer.pharmacy.longitude }}"{% endif %}>
+  <div class="offer__main">
+    {% if show_medicine %}<a href="{% url 'pharmacies:medicine' offer.medicine_id %}"><strong>{{ offer.medicine.display_name }}</strong></a>
+    <span class="muted small">{{ offer.medicine.get_form_display }}{% if offer.medicine.pack_size %} · {{ offer.medicine.pack_size }}{% endif %} · {{ offer.medicine.manufacturer|default:_("manufacturer unknown") }}</span>{% endif %}
+    {% if show_pharmacy %}<a href="{% url 'pharmacies:detail' offer.pharmacy_id %}" class="offer__pharmacy">{% include 'includes/icon.html' with name='pin' %} {{ offer.pharmacy.name }}</a>
+    <span class="muted small">{{ offer.pharmacy.address|default:_("Address not provided") }}<span class="distance" data-distance></span></span>{% endif %}
+    <span class="offer__meta">{% include 'pharmacies/_source.html' with obj=offer %}</span>
+  </div>
+  <div class="offer__side">
+    <span class="offer__price">{{ offer.price|money:offer.currency }}</span>
+    {% include 'pharmacies/_availability.html' %}
+  </div>
+</li>

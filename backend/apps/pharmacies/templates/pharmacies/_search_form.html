@@ -1,0 +1,22 @@
+{% load i18n %}<form method="get" action="{% url 'pharmacies:search' %}" class="card finder-form" role="search">
+  <div class="field finder-form__q">
+    <label class="field__label" for="f-q">{% translate "Medicine or active ingredient" %}</label>
+    <input class="input" type="search" name="q" id="f-q" value="{{ q }}" placeholder="{% translate 'e.g. Paracetamol' %}" maxlength="120" required>
+  </div>
+  <div class="field">
+    <label class="field__label" for="f-max">{% translate "Max price" %}{% if currency %} ({{ currency }}){% endif %}</label>
+    <input class="input" type="number" name="max_price" id="f-max" value="{{ max_price }}" min="0" step="any" inputmode="decimal"{% if currency %} aria-describedby="f-max-help"{% endif %}>
+    {% if currency %}<span class="field__help" id="f-max-help">{% blocktranslate trimmed %}Only {{ currency }} prices can be checked against this limit.{% endblocktranslate %}</span>{% endif %}
+  </div>
+  <div class="field">
+    <label class="field__label" for="f-sort">{% translate "Sort" %}</label>
+    <select class="input input--select" name="sort" id="f-sort">
+      <option value="price"{% if sort == 'price' %} selected{% endif %}>{% translate "Price: low to high" %}</option>
+      <option value="-price"{% if sort == '-price' %} selected{% endif %}>{% translate "Price: high to low" %}</option>
+      <option value="name"{% if sort == 'name' %} selected{% endif %}>{% translate "Medicine name" %}</option>
+      <option value="updated"{% if sort == 'updated' %} selected{% endif %}>{% translate "Recently updated" %}</option>
+    </select>
+  </div>
+  <label class="check finder-form__stock"><input type="checkbox" class="checkbox" name="in_stock" value="1"{% if in_stock %} checked{% endif %}> <span>{% translate "Available only" %}</span></label>
+  <button class="btn btn--primary" type="submit">{% include 'includes/icon.html' with name='scan' %} {% translate "Search" %}</button>
+</form>

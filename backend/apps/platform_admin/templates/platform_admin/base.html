@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load i18n %}{% load static %}
+{% block title %}{% block admin_title %}{% translate "Administration" %}{% endblock %} — {{ SITE_NAME }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% static 'css/admin.css' %}"><meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}page-app page-admin{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="app">
+  <aside class="sidebar" id="sidebar" data-sidebar aria-label="{% translate 'Administration navigation' %}">
+    <div class="sidebar__head">
+      <a class="brand" href="{% url 'management:dashboard' %}">
+        <img src="{% static 'images/logo.svg' %}" alt="" width="32" height="32">
+        <span>{{ SITE_NAME }}</span>
+      </a>
+      <button class="icon-btn sidebar__close" type="button" data-sidebar-close aria-label="{% translate 'Close menu' %}">{% include 'includes/icon.html' with name='close' %}</button>
+    </div>
+    <p class="sidebar__lang"><span class="admin-badge">{% translate "Administration" %}</span></p>
+    <nav class="sidebar__nav">
+      {% for item in nav %}
+        <a class="nav-item{% if item.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+          {% include 'includes/icon.html' with name=item.icon %}<span>{{ item.label }}</span>
+        </a>
+      {% endfor %}
+      <a class="nav-item" href="{% url 'core:dashboard' %}">{% include 'includes/icon.html' with name='arrow' %}<span>{% translate "Back to MY HEALTH" %}</span></a>
+    </nav>
+    <div class="sidebar__lang">{% include 'includes/language_selector.html' with place='sidebar' compact=True %}</div>
+    <div class="sidebar__user">
+      <span class="user-chip">
+        {% include 'includes/avatar.html' with u=user size='sm' %}
+        <span class="user-chip__text"><strong>{{ user.display_name }}</strong><small>{% for r in my_roles %}{{ r }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</small></span>
+      </span>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+        <button class="icon-btn" type="submit" title="{% translate 'Sign out' %}" aria-label="{% translate 'Sign out' %}">{% include 'includes/icon.html' with name='logout' %}</button>
+      </form>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+  <div class="app__main">
+    <header class="topbar">
+      <button class="icon-btn topbar__menu" type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false" aria-label="{% translate 'Open menu' %}">{% include 'includes/icon.html' with name='menu' %}</button>
+      <form class="admin-search" method="get" action="{% url 'management:search' %}" role="search">
+        <label class="sr-only" for="admin-q">{% translate "Search administration" %}</label>
+        <input class="input" id="admin-q" type="search" name="q" value="{{ q|default:'' }}" placeholder="{% translate 'Search users, providers, pharmacies, tickets…' %}" maxlength="80">
+      </form>
+      <div class="admin-indicators">
+        {% if 'handle_tickets' in caps %}<a class="indicator{% if indicators.tickets %} indicator--warn{% endif %}" href="{% url 'management:tickets' %}?status=open">{% blocktranslate with n=indicators.tickets trimmed %}{{ n }} open tickets{% endblocktranslate %}</a>{% endif %}
+        {% if 'manage_providers' in caps %}<a class="indicator{% if indicators.applications %} indicator--warn{% endif %}" href="{% url 'management:applications' %}">{% blocktranslate with n=indicators.applications trimmed %}{{ n }} applications{% endblocktranslate %}</a>{% endif %}
+      </div>
+    </header>
+    <div class="app__content">
+      <div class="privacy-note">{% include 'includes/icon.html' with name='lock' %}<span>{% translate "Administration shows operational data only. Patients' medical records, documents and conversations are not available here." %}</span></div>
+      {% block page %}{% endblock %}
+    </div>
+  </div>
+</div>
+<dialog class="confirm" id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">{% translate "Please confirm" %}</h2>
+  <p data-confirm-text></p>
+  <div class="confirm__actions"><button class="btn btn--ghost" type="button" data-confirm-cancel>{% translate "Cancel" %}</button><button class="btn btn--primary" type="button" data-confirm-ok>{% translate "Confirm" %}</button></div>
+</dialog>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/app.js' %}" defer></script><script src="{% static 'js/admin.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Medical report — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Medical report') intro=_('Choose what to include, check the preview, then download.') %}
+
+<form method="get" class="card form report-builder">
+  <input type="hidden" name="submitted" value="1">
+  <input type="hidden" name="period" value="{{ period.key }}">
+  {% if period.key == 'custom' %}<input type="hidden" name="start" value="{{ period.start|date:'Y-m-d' }}"><input type="hidden" name="end" value="{{ period.end|date:'Y-m-d' }}">{% endif %}
+  <div class="card__head"><h2>{% translate "1. Sections" %}</h2><span class="muted small">{% translate "Medical profile:" %} <strong>{% if acting_profile %}{{ acting_profile.member.full_name }}{% else %}{% blocktranslate with display_name=user.display_name trimmed %}{{ display_name }} (you){% endblocktranslate %}{% endif %}</strong> {% translate "— use the profile switcher to choose another person" %}</span></div>
+  <fieldset class="report-sections"><legend class="visually-hidden-file">{% translate "Sections" %}</legend>
+    {% for key, label in sections %}<label class="check"><input type="checkbox" class="checkbox" name="sections" value="{{ key }}"{% if key in selected %} checked{% endif %}> <span>{{ label }}{% if key == 'profile' %} {% translate "— birth date, blood group, allergies, conditions (off by default)" %}{% endif %}</span></label>{% endfor %}
+  </fieldset>
+  <p class="muted small">{% translate "One person per report — records of different family members are never combined." %}</p>
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% translate "2. Show preview" %}</button></div>
+</form>
+
+{% if report %}
+<section class="card report-preview" aria-label="{% translate 'Report preview' %}">
+  <div class="card__head"><h2>{% translate "Preview" %}</h2>
+    <details class="confirm-inline"><summary class="btn btn--primary btn--sm">{% translate "3. Download PDF…" %}</summary>
+      <div class="inline-form"><p class="small">{% translate "The PDF contains the medical information shown below. Store and share it carefully — a downloaded file cannot be revoked." %}</p>
+      <a class="btn btn--primary btn--sm" href="{% url 'analytics:report_pdf' %}?{{ request.GET.urlencode }}" download>{% translate "Yes, download PDF" %}</a></div>
+    </details>
+  </div>
+  <div class="report-doc">
+    <p class="report-doc__brand">{% translate "MY HEALTH · Health report" %}</p>
+    <dl class="facts">
+      <div><dt>{% translate "Medical profile" %}</dt><dd>{{ report.profile_name }}{% if report.is_family_profile %} {% translate "(family profile)" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Period" %}</dt><dd>{{ report.period.start|date:"j M Y" }} – {{ report.period.end|date:"j M Y" }} ({{ report.period.tz }})</dd></div>
+      <div><dt>{% translate "Generated" %}</dt><dd>{{ report.generated_at|date:"j M Y, H:i" }}</dd></div>
+    </dl>
+    <div class="notice notice--warn notice--block"><p>{% translate "Personal summary from MY HEALTH —" %} <strong>{% translate "not an official medical certificate" %}</strong>.</p></div>
+    {% if report.has_demo %}<div class="notice notice--warn notice--block"><p><span class="src src--demo">DEMO</span> {% translate "Some appointments involve fictional DEMO providers — simulated, not real medical visits." %}</p></div>{% endif %}
+
+    {% if report.profile %}<h3>{% translate "Profile information" %} <span class="muted small">{% translate "(entered by the user)" %}</span></h3>
+      <dl class="facts"><div><dt>{% translate "Date of birth" %}</dt><dd>{{ report.profile.birth_date|date:"j M Y"|default:_("Not entered") }}</dd></div><div><dt>{% translate "Blood group" %}</dt><dd>{{ report.profile.blood_type|default:_("Not entered") }}</dd></div><div><dt>{% translate "Allergies" %}</dt><dd>{{ report.profile.allergies|default:_("None entered") }}</dd></div><div><dt>{% translate "Chronic conditions" %}</dt><dd>{{ report.profile.chronic_conditions|default:_("None entered") }}</dd></div></dl>{% endif %}
+
+    {% if report.blood_pressure %}{% with bp=report.blood_pressure %}<h3>{% translate "Blood pressure and pulse" %} <span class="muted small">{% translate "(entered by the user; statistics calculated)" %}</span></h3>
+      {% if bp.count or bp.pulse.count %}<p class="small">{% blocktranslate count counter=bp.count trimmed %}{{ counter }} blood pressure reading{% plural %}{{ counter }} blood pressure readings{% endblocktranslate %}; {% blocktranslate with sys=bp.systolic.avg|default:"—" dia=bp.diastolic.avg|default:"—" smin=bp.systolic.min|default:"—" smax=bp.systolic.max|default:"—" dmin=bp.diastolic.min|default:"—" dmax=bp.diastolic.max|default:"—" trimmed %}average {{ sys }}/{{ dia }} mmHg; range {{ smin }}–{{ smax }} / {{ dmin }}–{{ dmax }} mmHg.{% endblocktranslate %} {% blocktranslate count counter=bp.pulse.count with avg=bp.pulse.avg|default:"—" trimmed %}Pulse: {{ counter }} reading, average {{ avg }} bpm.{% plural %}Pulse: {{ counter }} readings, average {{ avg }} bpm.{% endblocktranslate %}</p>
+      {% else %}<p class="muted small">{% translate "No readings in this period." %}</p>{% endif %}{% endwith %}{% endif %}
+
+    {% if 'sleep' in report.sections %}{% load sleep_tags %}<h3>{% translate "Sleep & Recovery" %} <span class="muted small">{% translate "(recorded by the user; days without records are not counted)" %}</span></h3>
+    <p class="small">{% translate "General recommendation:" %} {% if report.sleep_rec %}{{ report.sleep_rec.range_label }}{% else %}{% translate "not available (no date of birth)" %}{% endif %} · {% translate "Planning target:" %} {{ report.sleep_target|duration }} · {% blocktranslate with a=report.sleep.recorded_days b=report.sleep.period_days trimmed %}{{ a }} of {{ b }} days recorded{% endblocktranslate %} · {% translate "Average:" %} {{ report.sleep.avg_minutes|duration }} · {% translate "Min/max:" %} {{ report.sleep.min_day_minutes|duration }} / {{ report.sleep.max_day_minutes|duration }} · {% translate "Quality:" %} {{ report.sleep.quality_avg|default:"—" }}</p>
+    {% endif %}
+    {% if report.medications %}<h3>{% translate "Medication schedules" %}</h3><ul class="small">{% for m in report.medications %}<li><strong>{{ m.name }}</strong> — {{ m.status }}, {{ m.source }}{% if m.times %}: {{ m.times|join:"; " }}{% endif %}</li>{% endfor %}</ul>{% elif 'medications' in report.sections %}<h3>{% translate "Medication schedules" %}</h3><p class="muted small">{% translate "No medicines entered." %}</p>{% endif %}
+
+    {% if report.adherence %}{% with t=report.adherence.totals %}<h3>{% translate "Medication intake summary" %}</h3>
+      <p class="small">{% blocktranslate with scheduled=t.scheduled taken=t.taken skipped=t.skipped unrecorded=t.unrecorded open=t.open trimmed %}{{ scheduled }} scheduled · {{ taken }} taken · {{ skipped }} skipped · {{ unrecorded }} not recorded · {{ open }} upcoming. Taken share of past doses:{% endblocktranslate %} {% if t.taken_share_pct is not None %}{{ t.taken_share_pct }} %{% else %}—{% endif %}.</p>{% endwith %}{% endif %}
+
+    {% if 'intake' in report.sections %}<h3>{% translate "Intake history" %} <span class="muted small">{% blocktranslate count counter=report.intake|length trimmed %}({{ counter }} dose{% plural %}({{ counter }} doses{% endblocktranslate %}{% if report.intake_truncated %}{% translate ", newest 400" %}{% endif %})</span></h3>
+      {% if report.intake %}<div class="table-wrap"><table class="data-table data-table--compact"><thead><tr><th scope="col">{% translate "Planned" %}</th><th scope="col">{% translate "Medicine" %}</th><th scope="col">{% translate "Record" %}</th></tr></thead><tbody>{% for r in report.intake|slice:":30" %}<tr><td>{{ r.when|date:"j M Y H:i" }}</td><td>{{ r.medicine }}</td><td>{{ r.state }}</td></tr>{% endfor %}</tbody></table></div>{% if report.intake|length > 30 %}<p class="muted small">{% translate "Preview shows 30 rows; the PDF contains all listed doses." %}</p>{% endif %}{% else %}<p class="muted small">{% translate "No doses." %}</p>{% endif %}{% endif %}
+
+    {% if 'labs' in report.sections %}<h3>{% translate "Laboratory results" %} <span class="muted small">{% translate "(confirmed documents)" %}</span></h3>
+      {% if report.lab_rows %}<div class="table-wrap"><table class="data-table data-table--compact"><thead><tr><th scope="col">{% translate "Collected" %}</th><th scope="col">{% translate "Test" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Lab's range" %}</th></tr></thead><tbody>{% for r in report.lab_rows|slice:":30" %}<tr><td>{{ r.report.date|date:"j M Y"|default:"—" }}</td><td>{{ r.name }}</td><td>{{ r.value_text }} {{ r.unit }}</td><td>{{ r.range_text|default:_("Not printed") }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted small">{% translate "No confirmed lab results in this period." %}</p>{% endif %}{% endif %}
+
+    {% if report.prescriptions %}<h3>{% translate "Prescriptions" %} <span class="muted small">{% translate "(confirmed documents)" %}</span></h3><p class="small">{% blocktranslate with confirmed_count=report.prescriptions.confirmed_count trimmed %}{{ confirmed_count }} confirmed{% endblocktranslate %}{% if report.prescriptions.awaiting_review %}{% blocktranslate with awaiting_review=report.prescriptions.awaiting_review trimmed %}; {{ awaiting_review }} unconfirmed not included{% endblocktranslate %}{% endif %}.</p>
+      <ul class="small">{% for p in report.prescriptions.history %}<li>{{ p.created_at|date:"j M Y" }} — {{ p.title }}{% if p.items %}: {{ p.items|join:"; " }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+
+    {% if report.appointments %}<h3>{% translate "Appointments" %}</h3>
+      {% if report.appointments.history %}<ul class="small">{% for a in report.appointments.history %}<li>{{ a.starts_at|date:"j M Y H:i" }} — {% if a.demo %}<span class="src src--demo">DEMO</span> {% translate "simulated, not a real visit —" %} {% endif %}{{ a.doctor }} ({{ a.specialties|join:", "|default:"—" }}): {{ a.status_label }}</li>{% endfor %}</ul>{% else %}<p class="muted small">{% translate "No appointments in this period." %}</p>{% endif %}{% endif %}
+
+    <h3>{% translate "Limitations" %}</h3><ul class="small muted">{% for l in report.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+  </div>
+</section>
+{% endif %}
+
+<section class="card export-card"><h2>{% translate "CSV data" %}</h2><p class="muted small">{% translate "Structured records for spreadsheets (UTF-8, original units, no names or contact details)." %}</p>
+  <div class="inline-actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'blood-pressure' %}?{{ query }}" download>{% translate "Blood pressure & pulse" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'intake' %}?{{ query }}" download>{% translate "Medication intake" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'labs' %}?{{ query }}" download>{% translate "Confirmed lab results" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'sleep' %}?{{ query }}" download>{% translate "Sleep diary" %}</a>
+  </div>
+</section>
+{% endblock %}

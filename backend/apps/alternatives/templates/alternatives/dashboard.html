@@ -1,0 +1,72 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Medicine Alternatives — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Medicine Alternatives" %}{% endblock %}
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Medicine Alternatives" %}</p>
+    <h1>{% translate "Compare medicine products" %}</h1>
+    <p class="muted">{% translate "Find products by brand name, international name (INN) or active ingredient and see, characteristic by characteristic, how they differ — with the source of every fact. MY HEALTH never recommends a replacement." %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:saved' %}">{% include 'includes/icon.html' with name='history' %} {% translate "Saved comparisons" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:sources' %}">{% include 'includes/icon.html' with name='info' %} {% translate "Data sources" %}</a>
+  </div>
+</section>
+
+<form method="get" action="{% url 'alternatives:search' %}" class="card filter-bar" role="search">
+  <div class="field field--grow"><label class="field__label" for="alt-q">{% translate "Brand name, INN or active ingredient" %}</label>
+    <input class="input" type="search" id="alt-q" name="q" placeholder="{% translate 'e.g. paracetamol, amlodipine + valsartan' %}" maxlength="120"></div>
+  <div class="filter-bar__actions"><button class="btn btn--primary btn--sm" type="submit">{% translate "Search" %}</button></div>
+</form>
+<p class="muted small">{% blocktranslate count counter=product_count trimmed %}{{ counter }} active product in the catalogue{% plural %}{{ counter }} active products in the catalogue{% endblocktranslate %}{% if demo_only %} {% translate "— all of them DEMO (fictional). No verified medicine source is connected yet." %}{% endif %}</p>
+
+{% include 'alternatives/_notices.html' %}
+
+
+{% if attention %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Links that need your attention" %}</h2></div>
+  <ul class="link-list">
+    {% for l in attention %}
+      <li><span><strong>{{ l.target_label }}</strong> → <a href="{% url 'alternatives:product' l.product_id %}">{{ l.product.brand_name }}</a> {% include 'alternatives/_badges.html' with p=l.product %}<br>
+        <span class="muted small">{% if not l.product.is_active %}{% translate "This product is no longer active." %}{% else %}{% translate "The product's characteristics changed after you confirmed the link." %}{% endif %}</span></span>
+        <span class="inline-actions">
+          {% if l.product.is_active %}<form method="post" action="{% url 'alternatives:link_reconfirm' l.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Confirm again" %}</button></form>{% endif %}
+          <form method="post" action="{% url 'alternatives:link_delete' l.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Remove link" %}</button></form>
+        </span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "My medicines" %}</h2><span class="muted small">{% translate "Read only — nothing here changes your medicines" %}</span></div>
+  {% if medications or items %}
+    <ul class="link-list">
+      {% for m, links in medications %}
+        <li><span><strong>{{ m.display_name }}</strong> <span class="muted small">{% translate "my medicine" %}</span>
+          {% for l in links %}<br><span class="muted small">{% translate "Linked:" %} <a href="{% url 'alternatives:product' l.product_id %}">{{ l.product.brand_name }}</a></span>{% endfor %}</span>
+          <span class="inline-actions">{% for l in links %}<a class="btn btn--ghost btn--sm" href="{% url 'alternatives:matches' l.product_id %}">{% translate "Matching characteristics" %}</a>{% endfor %}
+          <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:link' %}?medication={{ m.pk }}">{% if links %}{% translate "Link another product" %}{% else %}{% translate "Find this product" %}{% endif %}</a></span></li>
+      {% endfor %}
+      {% for i, links in items %}
+        <li><span><strong>{{ i.medicine_name }} {{ i.strength }}</strong> <span class="muted small">{% blocktranslate with display_title=i.prescription.display_title trimmed %}confirmed prescription · {{ display_title }}{% endblocktranslate %}</span>
+          {% for l in links %}<br><span class="muted small">{% translate "Linked:" %} <a href="{% url 'alternatives:product' l.product_id %}">{{ l.product.brand_name }}</a></span>{% endfor %}</span>
+          <span class="inline-actions">{% for l in links %}<a class="btn btn--ghost btn--sm" href="{% url 'alternatives:matches' l.product_id %}">{% translate "Matching characteristics" %}</a>{% endfor %}
+          <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:link' %}?item={{ i.pk }}">{% if links %}{% translate "Link another product" %}{% else %}{% translate "Find this product" %}{% endif %}</a></span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{% translate "Add medicines or confirm a prescription to look them up here." %}</p>
+  {% endif %}
+</section>
+
+{% if saved %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Recent saved comparisons" %}</h2><a class="link-arrow" href="{% url 'alternatives:saved' %}">{% translate "All" %} {% include 'includes/icon.html' with name='arrow' %}</a></div>
+  <ul class="link-list">{% for s in saved %}<li><a href="{% url 'alternatives:saved_detail' s.pk %}">{{ s.title }}</a><span class="muted small">{{ s.created_at|date:"j M Y" }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

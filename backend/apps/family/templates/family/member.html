@@ -1,0 +1,54 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ member.full_name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{{ member.full_name }}{% endblock %}
+{% block page %}
+<section class="page-head page-head--actions">
+  <div class="member-card__head">
+    {% include 'family/_photo.html' with m=member lg=True %}
+    <div>
+      <p class="eyebrow"><a href="{% url 'family:dashboard' %}">{% translate "Family Health" %}</a></p>
+      <h1>{{ member.full_name }}</h1>
+      <p class="muted">{% blocktranslate with get_relationship_display=member.get_relationship_display age=member.age date_of_birth=member.date_of_birth|date:"j M Y" trimmed %}{{ get_relationship_display }} · {{ age }} years · born {{ date_of_birth }} ·{% endblocktranslate %} {% include 'family/_role.html' with role=access.role %}</p>
+    </div>
+  </div>
+  <div class="page-head__actions">
+    {% if can_edit %}<a class="btn btn--ghost btn--sm" href="{% url 'family:edit' member.pk %}">{% include 'includes/icon.html' with name='edit' %} {% translate "Edit" %}</a>{% endif %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'family:access' member.pk %}">{% include 'includes/icon.html' with name='lock' %} {% translate "Access" %}</a>
+    {% if is_owner or member.is_linked and member.owner_id == account.pk %}<a class="btn btn--ghost btn--sm" href="{% url 'family:archive' member.pk %}">{% translate "Archive" %}</a>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card__head"><h2>{% blocktranslate with full_name=member.full_name trimmed %}Open {{ full_name }}'s medical profile{% endblocktranslate %}</h2></div>
+  <p class="muted small">{% translate "Medical pages then show and change only this person's records" %}{% if access.role == 'viewer' %} {% translate "(read only for you)" %}{% elif access.role == 'caregiver' %} {% translate "(you can manage medicines and reminders)" %}{% endif %}{% translate ". A banner shows whose profile is open." %}</p>
+  {% include 'family/_open.html' with profile=member.pk %}
+</section>
+
+<div class="pharmacy-layout">
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Basic information" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Gender" %}</dt><dd>{{ health.get_sex_display|default:_("Not set") }}</dd></div>
+      <div><dt>{% translate "Blood group" %}</dt><dd>{{ health.blood_type|default:_("Unknown") }}{% if health.blood_type and not health.blood_type_confirmed %} <span class="muted small">{% translate "(not confirmed by a document)" %}</span>{% endif %}</dd></div>
+      <div><dt>{% translate "Height" %}</dt><dd>{% if height %}{{ height.display_value }} <span class="muted small">{{ height.measured_at|date:"j M Y" }}</span>{% else %}{% translate "Not recorded" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Weight" %}</dt><dd>{% if weight %}{{ weight.display_value }} <span class="muted small">{{ weight.measured_at|date:"j M Y" }}</span>{% else %}{% translate "Not recorded" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Allergies" %}</dt><dd>{{ health.allergies|default:_("None recorded")|linebreaksbr }}</dd></div>
+      <div><dt>{% translate "Chronic conditions" %}</dt><dd>{{ health.chronic_conditions|default:_("None recorded")|linebreaksbr }}</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Profile" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Type" %}</dt><dd>{{ member.get_kind_display }}</dd></div>
+      <div><dt>{% translate "Basis" %}</dt><dd>{{ member.get_authority_basis_display }}</dd></div>
+      <div><dt>{% translate "Recorded" %}</dt><dd>{{ member.authority_confirmed_at|date:"j M Y" }}</dd></div>
+    </dl>
+    {% if not member.is_linked %}<p class="declaration">{% translate "The basis is the owner's own declaration. MY HEALTH does not verify guardianship or consent." %}</p>{% endif %}
+  </section>
+</div>
+<section class="card">
+  <div class="card__head"><h2>{% translate "Recent records" %}</h2></div>
+  {% include 'family/_summary.html' with s=summary %}
+</section>
+{% endblock %}

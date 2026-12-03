@@ -1,0 +1,29 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Appointment analytics — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Appointments') intro=_('Appointment requests and visits in MY HEALTH.') %}
+{% with c=data.counts %}
+<div class="stat-grid stat-grid--small">
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Requested (not confirmed)" %}</span><strong class="stat-card__value">{{ c.requested }}</strong></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Confirmed" %}</span><strong class="stat-card__value">{{ c.confirmed }}</strong></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Completed" %}</span><strong class="stat-card__value">{{ c.completed }}</strong></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Cancelled" %}</span><strong class="stat-card__value">{{ c.cancelled }}</strong><span class="muted small">{% blocktranslate with rejected=c.rejected trimmed %}{{ rejected }} declined{% endblocktranslate %}</span></div>
+  {% if c.simulated %}<div class="card stat-card stat-card--demo"><span class="stat-card__label"><span class="src src--demo">DEMO</span> {% translate "simulated" %}</span><strong class="stat-card__value">{{ c.simulated }}</strong><span class="muted small">{% translate "fictional providers — not real visits, not counted above" %}</span></div>{% endif %}
+</div>
+{% endwith %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Specialties visited" %}</h2><span class="muted small">{% translate "Completed appointments with real providers" %}</span></div>
+  {% if data.specialties_visited %}<ul class="mini-list">{% for name, n in data.specialties_visited %}<li><span>{{ name }}</span><span class="muted">{{ n }}</span></li>{% endfor %}</ul>{% else %}<p class="muted small">{% translate "None in this period." %}</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card__head"><h2>{% translate "History" %}</h2></div>
+  {% if data.history %}
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Doctor" %}</th><th scope="col">{% translate "Specialty" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
+    <tbody>{% for a in data.history %}<tr><td>{{ a.starts_at|date:"j M Y, H:i" }}</td><td>{% if a.demo %}<span class="src src--demo">DEMO</span> {% endif %}<a href="{% url 'appointments:detail' a.id %}">{{ a.doctor }}</a>{% if a.demo %}<br><span class="muted small">{% translate "Simulated — not a real medical visit" %}</span>{% endif %}</td><td>{{ a.specialties|join:", "|default:"—" }}</td><td>{{ a.status_label }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">{% translate "No appointments in this period." %}</p>{% endif %}
+</section>
+{% endblock %}

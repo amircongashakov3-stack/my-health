@@ -1,0 +1,42 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Family Health — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Family Health" %}{% endblock %}
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Family Health" %}</p>
+    <h1>{% translate "Family" %}</h1>
+    <p class="muted">{% translate "Each person has a separate medical profile. Being family gives no access by itself: you see only profiles you manage or that someone shared with you, with their consent." %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--primary btn--sm" href="{% url 'family:add' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add family member" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'family:invitations' %}">{% translate "Invitations" %}{% if received %} ({{ received|length }}){% endif %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'family:sharing' %}">{% translate "Who can see my data" %}</a>
+  </div>
+</section>
+{% if received %}<a class="notice notice--info notice--link notice--block" href="{% url 'family:invitations' %}">{% include 'includes/icon.html' with name='mail' %}<span>{% blocktranslate count counter=received|length trimmed %}You have {{ counter }} invitation waiting for your answer.{% plural %}You have {{ counter }} invitations waiting for your answer.{% endblocktranslate %}</span></a>{% endif %}
+
+<div class="family-grid">
+  <section class="card member-card">
+    <div class="member-card__head">{% include 'includes/avatar.html' with u=account size='sm' %}<div><h2 class="member-card__name">{{ account.display_name }}</h2><span class="muted small">{% translate "You" %}</span></div></div>
+    {% include 'family/_summary.html' with s=me.summary %}
+    <form method="post" action="{% url 'family:switch' %}">{% csrf_token %}<input type="hidden" name="profile" value="self"><input type="hidden" name="next" value="/app/my-health/"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Open my medical profile" %}</button></form>
+  </section>
+  {% for c in cards %}
+  <section class="card member-card">
+    <div class="member-card__head">{% include 'family/_photo.html' with m=c.member %}
+      <div><h2 class="member-card__name"><a href="{% url 'family:member' c.member.pk %}">{{ c.member.full_name }}</a></h2>
+        <span class="muted small">{% blocktranslate with get_relationship_display=c.member.get_relationship_display age=c.member.age trimmed %}{{ get_relationship_display }} · {{ age }} years{% endblocktranslate %}</span> {% include 'family/_role.html' with role=c.access.role %}</div></div>
+    {% include 'family/_summary.html' with s=c.summary %}
+    <form method="post" action="{% url 'family:switch' %}">{% csrf_token %}<input type="hidden" name="profile" value="{{ c.member.pk }}"><input type="hidden" name="next" value="/app/my-health/"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Open medical profile" %}</button></form>
+  </section>
+  {% endfor %}
+</div>
+{% if not cards %}
+<section class="card empty-card"><h2>{% translate "No family members yet" %}</h2><p class="muted">{% translate "Add a child or another person you look after, or ask an adult with their own account to share their records with you." %}</p>
+  <p><a class="btn btn--primary btn--sm" href="{% url 'family:add' %}">{% translate "Add family member" %}</a> <a class="btn btn--ghost btn--sm" href="{% url 'family:invitations' %}">{% translate "Ask for access" %}</a></p></section>
+{% endif %}
+{% if archived_count %}<p class="muted small"><a href="{% url 'family:archived' %}">{% blocktranslate count counter=archived_count trimmed %}{{ counter }} archived profile{% plural %}{{ counter }} archived profiles{% endblocktranslate %}</a></p>{% endif %}
+<p class="muted small">{% translate "Only facts you or others entered are shown — no health scores or risk ratings. This is not a medical assessment." %}</p>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% if is_edit %}{% translate "Edit medicine" %}{% else %}{% translate "Add medicine" %}{% endif %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% if is_edit %}{% translate "Edit medicine" %}{% else %}{% translate "Add medicine" %}{% endif %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'medicines:list' %}">{% translate "Medicines" %}</a></p>
+    <h1>{% if is_edit %}{% blocktranslate with display_name=medication.display_name trimmed %}Edit {{ display_name }}{% endblocktranslate %}{% else %}{% translate "Add a medicine" %}{% endif %}</h1>
+    <p class="muted">{% if item %}{% translate "Details are copied from your confirmed prescription. Check them before saving." %}{% else %}{% translate "Enter the medicine exactly as prescribed or as written on the package." %}{% endif %}</p>
+  </div>
+</section>
+
+{% if item %}
+  <div class="notice notice--info notice--block">
+    {% include 'includes/icon.html' with name='scan' %}
+    <p>{% translate "From prescription" %} <a href="{% url 'prescriptions:detail' item.prescription.pk %}">{{ item.prescription.display_title }}</a>: “{{ item.medicine_name }} {{ item.strength }}{% if item.instructions %} — {{ item.instructions }}{% endif %}”. {% blocktranslate trimmed %}Reminder times are <strong>not</strong> created automatically — you set them on the next page.{% endblocktranslate %}</p>
+  </div>
+{% endif %}
+
+<form method="post" class="form profile-form" novalidate>
+  {% csrf_token %}
+  {% if item %}<input type="hidden" name="from_item" value="{{ item.pk }}">{% endif %}
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  <div class="card form-section">
+    <div class="form-section__intro">
+      <h2>{% translate "Medicine" %}</h2>
+      <p class="muted small">{% translate "Name and strength exactly as on your prescription or package." %}</p>
+    </div>
+    <div class="form-section__fields">
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.name %}
+        {% include 'includes/field.html' with field=form.strength %}
+      </div>
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.form %}
+        {% include 'includes/field.html' with field=form.unit %}
+      </div>
+      {% include 'includes/field.html' with field=form.instructions %}
+    </div>
+  </div>
+
+  <div class="card form-section">
+    <div class="form-section__intro">
+      <h2>{% translate "Course" %}</h2>
+      <p class="muted small">{% translate "After the end date the medicine is marked as completed and reminders stop." %}</p>
+    </div>
+    <div class="form-section__fields">
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.start_date %}
+        {% include 'includes/field.html' with field=form.end_date %}
+      </div>
+      {% include 'includes/field.html' with field=form.notes %}
+    </div>
+  </div>
+
+  <div class="card form-section">
+    <div class="form-section__intro">
+      <h2>{% translate "Stock" %}</h2>
+      <p class="muted small">{% if is_edit %}{% translate "Change the amount on the Inventory page so every change is recorded." %}{% else %}{% translate "Optional. Each dose you mark as taken is subtracted." %}{% endif %}</p>
+    </div>
+    <div class="form-section__fields">
+      <div class="form__row">
+        {% if form.stock_quantity %}{% include 'includes/field.html' with field=form.stock_quantity %}{% endif %}
+        {% include 'includes/field.html' with field=form.low_stock_threshold %}
+      </div>
+    </div>
+  </div>
+
+  {% if form.confirm_details %}
+    <label class="check verify verify--block{% if form.confirm_details.errors %} field--error{% endif %}">{{ form.confirm_details }} <span>{{ form.confirm_details.label }}</span></label>
+    {% for error in form.confirm_details.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+  {% endif %}
+
+  <div class="form-actions">
+    <a class="btn btn--ghost" href="{% if is_edit %}{% url 'medicines:detail' medication.pk %}{% else %}{% url 'medicines:list' %}{% endif %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--primary">{% if is_edit %}{% translate "Save changes" %}{% else %}{% translate "Save and set times" %}{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% if is_doctor %}{{ obj.full_name }}{% else %}{{ obj.name }}{% endif %}{% endblock %}
+{% block page %}
+{% if is_doctor %}{% url 'management:doctors' as crumb_url %}{% translate "Doctors" as crumb %}{% else %}{% url 'management:clinics' as crumb_url %}{% translate "Clinics" as crumb %}{% endif %}
+{% if is_doctor %}{% include 'platform_admin/_head.html' with heading=obj.full_name intro=obj.source.name %}{% else %}{% include 'platform_admin/_head.html' with heading=obj.name intro=obj.source.name %}{% endif %}
+{% if obj.source.kind == 'demo' %}<div class="alert">{% translate "DEMO entry: fictional, never verified, cannot become a real provider." %}</div>{% endif %}
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Directory information" %}</h2></div><dl class="kv">
+<dt>{% translate "Source" %}</dt><dd>{{ obj.source.name }} ({{ obj.source.get_kind_display }})</dd>
+<dt>{% translate "Verification" %}</dt><dd>{{ obj.get_verification_status_display }}</dd>
+<dt>{% translate "Visibility" %}</dt><dd>{% if obj.is_active %}{% translate "Visible" %}{% else %}{% translate "Hidden" %}{% endif %}</dd>
+{% if is_doctor %}<dt>{% translate "Specialties" %}</dt><dd>{% for s in obj.specialties.all %}{{ s.label }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+<dt>{% translate "Qualifications" %}</dt><dd>{{ obj.qualifications|default:"—"|linebreaksbr }}</dd>
+<dt>{% translate "Clinic affiliations" %}</dt><dd>{% for c in obj.clinics.all %}<a href="{% url 'management:clinic' c.pk %}">{{ c.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+<dt>{% translate "Provider account" %}</dt><dd>{% if obj.user_id %}{% translate "Linked" %}{% else %}—{% endif %}</dd>
+{% else %}<dt>{% translate "Address" %}</dt><dd>{{ obj.address|default:"—" }}, {{ obj.city }}</dd><dt>{% translate "Specialties" %}</dt><dd>{% for s in obj.specialties.all %}{{ s.label }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>{% endif %}
+<dt>{% translate "Reviews" %}</dt><dd>{% for r in reviews %}<span class="pill">{{ r.status }}: {{ r.n }}</span> {% empty %}—{% endfor %}</dd>
+</dl></section>
+<section class="card"><div class="card__head"><h2>{% translate "Actions" %}</h2></div>
+<form class="action-box" method="post" data-confirm="{% translate 'Change the visibility of this entry? Nothing is deleted.' %}">{% csrf_token %}<input type="hidden" name="action" value="{% if obj.is_active %}hide{% else %}show{% endif %}">
+<h3>{% if obj.is_active %}{% translate "Hide from the directory" %}{% else %}{% translate "Show in the directory" %}{% endif %}</h3>{% include 'platform_admin/_reason.html' with id='vis' %}<button class="btn btn--ghost btn--sm" type="submit">{% if obj.is_active %}{% translate "Hide" %}{% else %}{% translate "Show" %}{% endif %}</button></form>
+{% if obj.source.kind != 'demo' %}
+{% if obj.verification_status == 'verified' %}
+<form class="action-box" method="post" data-confirm="{% translate 'Revoke verification?' %}">{% csrf_token %}<input type="hidden" name="action" value="revoke"><h3>{% translate "Revoke verification" %}</h3>{% include 'platform_admin/_reason.html' with id='rev' %}<button class="btn btn--danger btn--sm" type="submit">{% translate "Revoke" %}</button></form>
+{% else %}
+<form class="action-box" method="post" data-confirm="{% translate 'Record a documented verification? Only do this after the documented check was really done.' %}">{% csrf_token %}<input type="hidden" name="action" value="verify"><h3>{% translate "Record verification" %}</h3>
+<div class="field"><label class="field__label" for="v-m">{% translate "Method" %}</label><select class="input" id="v-m" name="method" required>{% for v, l in methods %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="v-r">{% translate "Registry entry or document reference (no copies)." %}</label><input class="input" id="v-r" name="reference" required maxlength="200"></div>
+{% include 'platform_admin/_reason.html' with id='ver' %}<button class="btn btn--primary btn--sm" type="submit">{% translate "Record verification" %}</button></form>
+{% endif %}{% endif %}
+</section></div>
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Verification history" %}</h2></div>
+{% if records %}<ul class="mini-list">{% for r in records %}<li class="small"><strong>{{ r.get_method_display }}</strong> · {{ r.reference }} · {{ r.verified_by.email }} · {{ r.verified_at|date:"j M Y" }}{% if r.revoked_at %} · <span class="pill pill--bad">{% translate "Revoked" %} {{ r.revoked_at|date:"j M Y" }}</span>{% endif %}</li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No verification records") %}{% endif %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Reported information" %}</h2></div>
+{% if reports %}<ul class="mini-list">{% for r in reports %}<li class="small"><span class="pill">{{ r.get_status_display }}</span> {{ r.reason }} <span class="muted">· {{ r.created_at|date:"j M Y" }}</span></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No reports") %}{% endif %}</section>
+</div>{% endblock %}

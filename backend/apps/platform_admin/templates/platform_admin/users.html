@@ -1,0 +1,23 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Users" %}{% endblock %}
+{% block page %}
+{% translate "Users" as heading %}{% translate "Non-medical account information only. Family profiles are managed by their owners and are not listed." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card">
+<form class="filters" method="get">
+  <div class="field"><label class="field__label" for="f-q">{% translate "Search" %}</label><input class="input" id="f-q" name="q" value="{{ q }}" maxlength="80"></div>
+  <div class="field"><label class="field__label" for="f-status">{% translate "Status" %}</label><select class="input" id="f-status" name="status"><option value="">{% translate "All" %}</option><option value="active"{% if request.GET.status == 'active' %} selected{% endif %}>{% translate "Active" %}</option><option value="suspended"{% if request.GET.status == 'suspended' %} selected{% endif %}>{% translate "Suspended" %}</option></select></div>
+  <div class="field"><label class="field__label" for="f-role">{% translate "Role" %}</label><select class="input" id="f-role" name="role"><option value="">{% translate "All" %}</option>{% for key, label in roles %}<option value="{{ key }}"{% if request.GET.role == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label class="field__label" for="f-country">{% translate "Country" %}</label><select class="input" id="f-country" name="country"><option value="">{% translate "All" %}</option>{% for c in countries %}<option value="{{ c.pk }}"{% if request.GET.country == c.pk|stringformat:'s' %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select></div>
+  <div class="field"><label class="field__label" for="f-city">{% translate "City" %}</label><select class="input" id="f-city" name="city"><option value="">{% translate "All" %}</option>{% for c in cities %}<option value="{{ c.pk }}"{% if request.GET.city == c.pk|stringformat:'s' %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="field"><label class="field__label" for="f-from">{% translate "Joined from" %}</label><input class="input" id="f-from" type="date" name="joined_from" value="{{ request.GET.joined_from }}"></div>
+  <div class="field"><label class="field__label" for="f-to">{% translate "Joined until" %}</label><input class="input" id="f-to" type="date" name="joined_to" value="{{ request.GET.joined_to }}"></div>
+  <button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button><a class="btn btn--ghost btn--sm" href="{% url 'management:users' %}">{% translate "Reset" %}</a>
+</form>
+{% if page.object_list %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Account" %}</th><th scope="col">{% translate "Location" %}</th><th scope="col">{% translate "Joined" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Roles" %}</th></tr></thead><tbody>
+{% for u in page %}<tr><td><a href="{% url 'management:user' u.pk %}"><strong>{{ u.display_name }}</strong></a><br><span class="muted small">{{ u.email }}</span></td><td>{{ u.city|default:"—" }}</td><td>{{ u.date_joined|date:"j M Y" }}</td>
+<td>{% if u.is_active %}<span class="pill pill--ok">{% translate "Active" %}</span>{% else %}<span class="pill pill--bad">{% translate "Suspended" %}</span>{% endif %}</td>
+<td>{% for r in u.role_labels %}<span class="pill pill--warn">{{ r }}</span> {% empty %}—{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'platform_admin/_pagination.html' %}{% else %}{% include 'platform_admin/_empty.html' with title=_("No accounts match these filters") %}{% endif %}
+</section>
+{% endblock %}

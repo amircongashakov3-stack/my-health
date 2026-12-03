@@ -1,0 +1,16 @@
+{% extends 'app_base.html' %}{% load i18n %}
+{% block title %}{% translate "Two-step verification" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Two-step verification" %}{% endblock %}
+{% block page %}
+<div class="page-head"><h1>{% translate "Set up two-step verification" %}</h1><p class="muted">{% translate "Required for administrators; optional and recommended for everyone." %}</p></div>
+<div class="dash-grid">
+<section class="card"><div class="card__head"><h2>{% translate "1. Scan with an authenticator app" %}</h2></div>
+<p class="muted small">{% translate "For example a TOTP app on your phone. The QR code is generated on this server; it is not sent anywhere." %}</p>
+<div class="mfa-qr" style="max-width:220px">{{ qr|safe }}</div>
+<p class="small">{% translate "Or enter this key manually:" %}<br><code>{{ secret }}</code></p></section>
+<section class="card"><div class="card__head"><h2>{% translate "2. Enter the code" %}</h2></div>
+<form method="post" class="form" autocomplete="off">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+<div class="field"><label class="field__label" for="mfa-code">{% translate "6-digit code" %}</label><input class="input" id="mfa-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
+<button class="btn btn--primary" type="submit">{% translate "Turn on" %}</button></form>
+<p class="muted small">{% translate "Keep the key secret. Anyone who has it can create your codes." %}</p></section>
+</div>{% endblock %}

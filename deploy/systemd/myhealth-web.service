@@ -1,0 +1,28 @@
+# Non-Docker alternative. Install the app in /opt/myhealth (code owned by root), data in /var/lib/myhealth.
+# Secrets: /etc/myhealth/env (chmod 600, root) — see backend/.env.example.
+[Unit]
+Description=MY HEALTH web (Gunicorn)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=myhealth
+Group=myhealth
+WorkingDirectory=/opt/myhealth/backend
+EnvironmentFile=/etc/myhealth/env
+ExecStartPre=/opt/myhealth/.venv/bin/python manage.py check --deploy --fail-level ERROR
+ExecStart=/opt/myhealth/.venv/bin/gunicorn config.wsgi:application -c /opt/myhealth/deploy/gunicorn.conf.py
+ExecReload=/bin/kill -s HUP $MAINPID
+KillSignal=SIGTERM
+TimeoutStopSec=40
+Restart=on-failure
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/myhealth
+MemoryMax=1536M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+{
+ "AI limit reached ({n} requests per hour). Please try again later or enter the data yourself.": "Достигнут лимит ИИ ({n} запросов в час). Попробуйте позже или введите данные вручную.",
+ "Encrypted backups": "Зашифрованные резервные копии",
+ "Notification deliveries (24 h)": "Доставка уведомлений (24 ч)",
+ "Requests (this worker)": "Запросы (этот процесс)",
+ "The file could not be checked for viruses right now. Please try again later.": "Сейчас не удаётся проверить файл на вирусы. Попробуйте позже.",
+ "This file was rejected by the virus scanner.": "Этот файл отклонён антивирусной проверкой.",
+ "Upload rejected by virus scanner": "Загрузка отклонена антивирусом",
+ "Virus scanner": "Антивирусная проверка",
+ "last backup %(h)s h ago": "последняя копия %(h)s ч назад",
+ "last run %(m)s min ago": "последний запуск %(m)s мин назад"
+}

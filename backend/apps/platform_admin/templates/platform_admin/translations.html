@@ -1,0 +1,11 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Translations" %}{% endblock %}
+{% block page %}
+{% translate "Translations" as heading %}{% translate "Read-only status of the interface translation catalogs. Catalogs are edited in locale_src/ and built with “manage.py i18n_build” — never through the web. Medical source data is never translated." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Language" %}</th><th scope="col">{% translate "Translated" %}</th><th scope="col">{% translate "Missing" %}</th><th scope="col">{% translate "Fuzzy" %}</th><th scope="col">{% translate "Coverage" %}</th></tr></thead><tbody>
+{% for l in languages %}<tr><td>{{ l.name }} <code>{{ l.code }}</code></td><td>{% if l.total %}{{ l.translated }} / {{ l.total }}{% else %}{% translate "Source language" %}{% endif %}</td><td>{% if l.missing %}<a href="?missing={{ l.code }}">{{ l.missing }}</a>{% else %}0{% endif %}</td><td>{{ l.fuzzy }}</td><td><span class="pill{% if l.percent == 100 %} pill--ok{% else %} pill--warn{% endif %}">{{ l.percent }} %</span></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% if missing_lang %}<section class="card"><div class="card__head"><h2>{% blocktranslate with code=missing_lang trimmed %}Missing entries: {{ code }}{% endblocktranslate %}</h2></div>{% if missing %}<ul class="mini-list">{% for m in missing %}<li class="small">{{ m }}</li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No missing entries") %}{% endif %}</section>{% endif %}
+<section class="card"><div class="card__head"><h2>{% translate "Medical glossary" %}</h2></div><p class="muted small">{% translate "Russian and Tajik terms are not clinically validated; items marked ⚠ need professional review." %}</p><pre class="glossary">{{ glossary }}</pre></section>
+{% endblock %}

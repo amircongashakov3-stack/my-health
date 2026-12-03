@@ -1,0 +1,23 @@
+{% extends 'auth_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Create account — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+
+{% block auth_content %}
+<h1 class="auth__title">{% translate "Create your account" %}</h1>
+<p class="muted">{% translate "Free, private, and under your control." %}</p>
+
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form__row">
+    {% include 'includes/field.html' with field=form.first_name %}
+    {% include 'includes/field.html' with field=form.last_name %}
+  </div>
+  {% include 'includes/field.html' with field=form.email %}
+  {% include 'includes/field.html' with field=form.password1 %}
+  {% include 'includes/field.html' with field=form.password2 %}
+  <button type="submit" class="btn btn--primary btn--block">{% translate "Create account" %}</button>
+</form>
+
+<p class="auth__switch">{% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a></p>
+{% endblock %}

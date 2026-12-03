@@ -1,0 +1,35 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Find your product — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Find your product" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'alternatives:dashboard' %}">{% translate "Medicine Alternatives" %}</a></p>
+    <h1>{% blocktranslate trimmed %}Which product is “{{ target_name }}”?{% endblocktranslate %}</h1>
+    <p class="muted">{% if medication %}{% translate "Your medicine" %}{% else %}{% translate "From your confirmed prescription" %}{% endif %}{% translate ". Choose the product you have or were prescribed and confirm. MY HEALTH does not guess it for you." %}</p>
+  </div>
+</section>
+{% include 'alternatives/_notices.html' %}
+{% if existing %}<section class="card"><div class="card__head"><h2>{% translate "Already linked" %}</h2></div><ul class="link-list">{% for l in existing %}<li><a href="{% url 'alternatives:product' l.product_id %}">{{ l.product.brand_name }}</a><span class="muted small">{% blocktranslate with confirmed_at=l.confirmed_at|date:"j M Y" trimmed %}confirmed {{ confirmed_at }}{% endblocktranslate %}</span></li>{% endfor %}</ul></section>{% endif %}
+<form method="get" class="card filter-bar" role="search">
+  {% if medication %}<input type="hidden" name="medication" value="{{ medication.pk }}">{% else %}<input type="hidden" name="item" value="{{ item.pk }}">{% endif %}
+  <div class="field field--grow"><label class="field__label" for="link-q">{% translate "Search" %}</label><input class="input" id="link-q" name="q" value="{{ query }}" maxlength="120"></div>
+  <div class="filter-bar__actions"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Search" %}</button></div>
+</form>
+<section class="card">
+  {% if products %}
+  <form method="post">
+    {% csrf_token %}
+    {% if medication %}<input type="hidden" name="medication" value="{{ medication.pk }}">{% else %}<input type="hidden" name="item" value="{{ item.pk }}">{% endif %}
+    <fieldset class="choice-list"><legend class="field__label">{% translate "Products" %}</legend>
+      {% for p in products %}
+        <label class="choice"><input type="radio" name="product" value="{{ p.pk }}" required> <span><strong>{{ p.brand_name }}</strong> {% include 'alternatives/_badges.html' %}<br><span class="muted small">{% for line in p.ingredients.all %}{{ line.ingredient.name }} {{ line.strength_text }}{% if not forloop.last %} + {% endif %}{% endfor %} · {{ p.dose_form.name|default:_("form not documented") }} · {{ p.get_release_display }}{% if p.package_text %} · {{ p.package_text }}{% endif %}</span></span></label>
+      {% endfor %}
+    </fieldset>
+    <label class="check consent"><input type="checkbox" class="checkbox" name="confirm" value="yes" required> <span>{% translate "I confirm this is the product I have or was prescribed. This link is for my information only." %}</span></label>
+    <button class="btn btn--primary btn--sm" type="submit">{% translate "Link product" %}</button>
+  </form>
+  {% else %}<p class="muted">{% blocktranslate trimmed %}No active product found for “{{ query }}”. Try the international name (INN).{% endblocktranslate %}</p>{% endif %}
+</section>
+{% endblock %}

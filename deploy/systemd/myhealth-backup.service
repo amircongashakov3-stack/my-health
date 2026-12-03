@@ -1,0 +1,17 @@
+[Unit]
+Description=MY HEALTH encrypted backup (one run)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=myhealth
+Group=myhealth
+WorkingDirectory=/opt/myhealth/backend
+EnvironmentFile=/etc/myhealth/env
+ExecStart=/opt/myhealth/.venv/bin/python manage.py backup_create
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/myhealth /var/backups/myhealth

@@ -1,0 +1,18 @@
+{% extends 'app_base.html' %}{% load i18n %}{% load static %}
+{% block title %}{% translate "Support" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Support" %}{% endblock %}
+{% block page %}
+<div class="page-head"><h1>{% translate "Support" %}</h1><p class="muted">{% translate "Ask the MY HEALTH team about your account or the app." %}</p></div>
+<div class="disclaimer">{% include 'includes/icon.html' with name='info' %}<p>{% translate "Support is not a medical consultation or an emergency service. In an emergency contact your local emergency medical services. Do not include medical details that are not needed — your medical records are never attached." %}</p></div>
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "New request" %}</h2></div>
+{% if enabled %}<form method="post" class="stack">{% csrf_token %}
+<div class="field"><label class="field__label" for="s-c">{% translate "Category" %}</label><select class="input" id="s-c" name="category">{% for v, l in categories %}<option value="{{ v }}"{% if post.category == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="s-s">{% translate "Subject" %}</label><input class="input" id="s-s" name="subject" maxlength="140" required value="{{ post.subject|default:'' }}"></div>
+<div class="field"><label class="field__label" for="s-m">{% translate "Message" %}</label><textarea class="input" id="s-m" name="message" maxlength="4000" rows="6" required>{{ post.message|default:'' }}</textarea></div>
+<button class="btn btn--primary" type="submit">{% translate "Send" %}</button></form>
+{% else %}<p class="muted">{% translate "New support requests are temporarily disabled." %}</p>{% endif %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Your requests" %}</h2></div>
+{% if tickets %}<ul class="link-list">{% for t in tickets %}<li><a href="{% url 'support:detail' t.reference %}"><strong>{{ t.reference }}</strong> · {{ t.subject }} <span class="muted small">· {{ t.get_status_display }} · {{ t.updated_at|date:"j M Y" }}</span></a></li>{% endfor %}</ul>{% else %}<p class="muted">{% translate "You have no support requests." %}</p>{% endif %}</section>
+</div>{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}

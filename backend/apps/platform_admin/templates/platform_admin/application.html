@@ -1,0 +1,27 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{{ item.full_name }}{% endblock %}
+{% block page %}
+{% url 'management:applications' as crumb_url %}{% translate "Provider verification" as crumb %}
+{% include 'platform_admin/_head.html' with heading=item.full_name intro=item.get_status_display %}
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Application" %}</h2></div><dl class="kv">
+<dt>{% translate "Account" %}</dt><dd>{% if 'view_users' in caps %}<a href="{% url 'management:user' item.user_id %}">{{ item.user.email }}</a>{% else %}{{ item.user.email }}{% endif %}</dd>
+<dt>{% translate "Specialty" %}</dt><dd>{{ item.specialty.label|default:"—" }}</dd>
+<dt>{% translate "Licence or registry number" %}</dt><dd>{{ item.licence_reference }}</dd>
+<dt>{% translate "Directory entry" %}</dt><dd>{% if item.doctor %}<a href="{% url 'management:doctor' item.doctor_id %}">{{ item.doctor.full_name }}</a>{% else %}—{% endif %}</dd>
+<dt>{% translate "Message" %}</dt><dd>{{ item.message|default:"—"|linebreaksbr }}</dd>
+<dt>{% translate "Submitted" %}</dt><dd>{{ item.created_at|date:"j M Y, H:i" }}</dd>
+<dt>{% translate "Last decision" %}</dt><dd>{{ item.reviewed_by.email|default:"—" }} {{ item.reviewed_at|date:"j M Y, H:i" }}<br><span class="muted small">{{ item.decision_reason }}</span></dd>
+</dl>
+<p class="muted small">{% translate "MY HEALTH has no approved process for checking real-world identity or licences yet. Approving gives provider ACCESS only; it is not a licence verification." %}</p></section>
+<section class="card"><div class="card__head"><h2>{% translate "Decision" %}</h2></div>
+<form method="post" data-confirm="{% translate 'Record this decision?' %}">{% csrf_token %}
+<div class="field"><label class="field__label" for="d-dec">{% translate "Decision" %}</label><select class="input" id="d-dec" name="decision" required>
+{% if item.status == 'pending' %}<option value="under_review">{% translate "Start review" %}</option>{% endif %}
+{% if item.status == 'pending' or item.status == 'under_review' %}<option value="approve">{% translate "Approve provider access" %}</option><option value="reject">{% translate "Reject" %}</option><option value="expire">{% translate "Mark as expired" %}</option>{% endif %}
+{% if item.status == 'approved' %}<option value="suspend">{% translate "Suspend provider access" %}</option>{% endif %}
+{% if item.status == 'suspended' %}<option value="reinstate">{% translate "Reinstate provider access" %}</option>{% endif %}
+</select></div>
+{% include 'platform_admin/_reason.html' with id='decision' %}
+<button class="btn btn--primary btn--sm" type="submit"{% if item.status == 'rejected' or item.status == 'expired' %} disabled{% endif %}>{% translate "Save decision" %}</button></form></section>
+</div>{% endblock %}

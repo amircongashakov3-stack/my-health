@@ -1,0 +1,63 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Settings — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Settings" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Settings" %}</p>
+    <h1>{% translate "Account &amp; security" %}</h1>
+    <p class="muted">{% translate "Manage your password and review recent activity on your account." %}</p>
+  </div>
+</section>
+
+<div class="settings-grid">
+  <article class="card">
+    <div class="card__head"><h2>{% translate "Profile" %}</h2></div>
+    <div class="profile-summary">
+      {% include 'includes/avatar.html' with u=user size='md' %}
+      <div>
+        <strong>{{ user.display_name }}</strong>
+        <p class="muted small">{{ user.email }}</p>
+      </div>
+    </div>
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:profile' %}">{% translate "Edit profile" %}</a>
+  </article>
+
+  <article class="card" id="mfa">
+    <div class="card__head"><h2>{% translate "Two-step verification" %}</h2></div>
+    <p class="muted small">{% translate "Required for administrators; optional and recommended for everyone." %}</p>
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:mfa_setup' %}">{% translate "Set up two-step verification" %}</a>
+  </article>
+  <article class="card" id="language">
+    <div class="card__head"><h2>{% translate "Language" %}</h2></div>
+    <p class="muted small">{% translate "The language of menus, buttons and messages. It does not change your country, city, time zone or the medical profile you have open, and your medical records stay exactly as entered." %}</p>
+    {% include 'includes/language_selector.html' with place='settings' %}
+  </article>
+
+  <article class="card">
+    <div class="card__head"><h2>{% translate "Change password" %}</h2></div>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      {% include 'includes/field.html' with field=form.old_password %}
+      {% include 'includes/field.html' with field=form.new_password1 %}
+      {% include 'includes/field.html' with field=form.new_password2 %}
+      <button type="submit" class="btn btn--primary">{% translate "Update password" %}</button>
+    </form>
+  </article>
+
+  <article class="card card--wide" id="activity">
+    <div class="card__head">
+      <h2>{% translate "Recent activity" %}</h2>
+      <span class="muted small">{% blocktranslate with timezone=user.timezone trimmed %}Last 15 events · times in {{ timezone }}{% endblocktranslate %}</span>
+    </div>
+    {% include 'includes/activity_list.html' with entries=activity %}
+  </article>
+
+  <article class="card card--wide">
+    <div class="card__head"><h2>{% translate "Your data" %}</h2></div>
+    <p class="muted">{% translate "Data export and account deletion will be available here once your medical records can be stored (Stage 8). Until then, your account holds only the profile details shown above." %}</p>
+  </article>
+</div>
+{% endblock %}

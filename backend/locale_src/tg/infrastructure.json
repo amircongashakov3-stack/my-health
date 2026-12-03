@@ -1,0 +1,12 @@
+{
+ "AI limit reached ({n} requests per hour). Please try again later or enter the data yourself.": "Ҳадди ЗС ба охир расид ({n} дархост дар як соат). Баъдтар кӯшиш кунед ё маълумотро дастӣ ворид кунед.",
+ "Encrypted backups": "Нусхаҳои эҳтиётии рамзгузоришуда",
+ "Notification deliveries (24 h)": "Расонидани огоҳиномаҳо (24 соат)",
+ "Requests (this worker)": "Дархостҳо (ҳамин раванд)",
+ "The file could not be checked for viruses right now. Please try again later.": "Ҳоло файлро барои вирус санҷидан имконнопазир аст. Баъдтар бори дигар кӯшиш кунед.",
+ "This file was rejected by the virus scanner.": "Ин файл аз ҷониби санҷиши антивирусӣ рад карда шуд.",
+ "Upload rejected by virus scanner": "Боргузорӣ аз ҷониби антивирус рад шуд",
+ "Virus scanner": "Санҷиши антивирусӣ",
+ "last backup %(h)s h ago": "нусхаи охирин %(h)s соат пеш",
+ "last run %(m)s min ago": "иҷрои охирин %(m)s дақиқа пеш"
+}

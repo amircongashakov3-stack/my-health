@@ -1,0 +1,1 @@
+{% load i18n %}{% if p.is_demo %}<span class="src src--demo" title="{% translate 'Fictional DEMO data — not a real medicine' %}">DEMO</span>{% endif %}{% if p.status != 'active' %}<span class="state state--conflicting">{{ p.get_status_display }}</span>{% endif %}

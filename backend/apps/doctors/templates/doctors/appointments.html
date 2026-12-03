@@ -1,0 +1,31 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load tz %}
+{% block title %}{% blocktranslate trimmed %}Appointments — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Appointments" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Appointments" %}{% if acting_profile %} · {{ acting_profile.member.full_name }}{% endif %}</p>
+    <h1>{% translate "Appointments" %}</h1>
+    <p class="muted">{% blocktranslate trimmed %}A request is <strong>not</strong> an appointment until the provider confirms it.{% endblocktranslate %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if is_provider %}<a class="btn btn--ghost btn--sm" href="{% url 'provider:home' %}">{% translate "Provider dashboard" %}</a>{% endif %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'appointments:conversations' %}">{% translate "Messages" %}</a>
+    <a class="btn btn--primary btn--sm" href="{% url 'doctors:list' %}">{% translate "Find a doctor" %}</a>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Upcoming" %}</h2></div>
+  {% if upcoming %}{% include 'doctors/_appt_rows.html' with rows=upcoming %}
+  {% else %}<p class="muted">{% translate "No upcoming requests or appointments." %} <a href="{% url 'doctors:list' %}">{% translate "Find a doctor" %}</a>.</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card__head"><h2>{% translate "History" %}</h2></div>
+  {% if past %}{% include 'doctors/_appt_rows.html' with rows=past %}
+  {% else %}<p class="muted">{% translate "No past appointments." %}</p>{% endif %}
+</section>
+{% endblock %}

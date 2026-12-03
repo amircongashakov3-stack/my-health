@@ -1,0 +1,9 @@
+{% load i18n %}<a class="rx-card{% if not r.is_confirmed %} rx-card--draft{% endif %}" href="{% if r.is_confirmed %}{% url 'reports:detail' r.pk %}{% else %}{% url 'reports:review' r.pk %}{% endif %}">
+  <div class="rx-card__head">
+    <span class="status{% if r.is_confirmed %} status--done{% else %} status--warn{% endif %}">{{ r.get_status_display }}</span>
+    <span class="muted small">{{ r.get_source_display }}</span>
+  </div>
+  <strong class="rx-card__title">{{ r.display_title }}</strong>
+  <span class="rx-card__meta">{% with n=r.results.all|length %}{% blocktranslate count counter=n trimmed %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktranslate %}{% endwith %}{% if r.is_confirmed and r.out_of_range_count %} · <span class="flag flag--above flag--sm">{% blocktranslate with out_of_range_count=r.out_of_range_count trimmed %}{{ out_of_range_count }} outside lab range{% endblocktranslate %}</span>{% endif %}</span>
+  <span class="rx-card__meta">{% if r.collected_on %}{% blocktranslate with collected_on=r.collected_on|date:"j M Y" trimmed %}Collected {{ collected_on }}{% endblocktranslate %}{% else %}{% blocktranslate with created_at=r.created_at|date:"j M Y" trimmed %}Added {{ created_at }}{% endblocktranslate %}{% endif %}</span>
+</a>

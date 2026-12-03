@@ -1,0 +1,10 @@
+{% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}{% get_available_languages as AVAILABLE_LANGUAGES %}
+<form class="lang-select{% if compact %} lang-select--compact{% endif %}" method="post" action="{% url 'set_language' %}" data-lang-form>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label class="lang-select__label" for="lang-{{ place|default:'main' }}">{% include 'includes/icon.html' with name='globe' %}<span class="{% if compact %}visually-hidden-file{% endif %}">{% translate "Language" %}</span></label>
+  <select class="input input--select input--sm" id="lang-{{ place|default:'main' }}" name="language" data-lang-select>
+    {% for code, name in AVAILABLE_LANGUAGES %}<option value="{{ code }}" lang="{{ code }}"{% if code == CURRENT_LANGUAGE %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <button class="btn btn--ghost btn--sm lang-select__go" type="submit">{% translate "Change" %}</button>
+</form>

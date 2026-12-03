@@ -1,0 +1,1 @@
+{% load i18n %}{% load pharmacy_tags %}{% if d.consultation_price is not None %}{{ d.consultation_price|money:d.currency }}{% else %}<span class="unknown">{% translate "Price unknown" %}</span>{% endif %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/app.css' %}">{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="app">
+  <aside class="sidebar" id="sidebar" data-sidebar aria-label="{% translate 'Main navigation' %}">
+    <div class="sidebar__head">
+      <a class="brand" href="{% url 'core:dashboard' %}">
+        <img src="{% static 'images/logo.svg' %}" alt="" width="32" height="32">
+        <span>{{ SITE_NAME }}</span>
+      </a>
+      <div class="bell-wrap bell-wrap--sidebar" data-bell-menu>
+        <a class="bell bell--sidebar" href="{% url 'notifications:list' %}" data-bell-toggle aria-haspopup="true" aria-expanded="false" aria-label="Notifications{% if unread_notifications %}, {{ unread_notifications }} unread{% endif %}">
+          {% include 'includes/icon.html' with name='bell' %}<span class="bell__count" data-bell-count{% if not unread_notifications %} hidden{% endif %}>{{ unread_notifications }}</span>
+        </a>
+        <div class="bell-menu" data-bell-panel hidden role="dialog" aria-label="{% translate 'Latest notifications' %}">
+          <div class="bell-menu__head"><strong>{% translate "Notifications" %}</strong><a class="small" href="{% url 'notifications:settings' %}">{% translate "Settings" %}</a></div>
+          <ul class="bell-menu__list" data-bell-list><li class="muted small">{% translate "Loading…" %}</li></ul>
+          <a class="bell-menu__all" href="{% url 'notifications:list' %}">{% translate "Open the notification center" %}</a>
+        </div>
+      </div>
+      <button class="icon-btn sidebar__close" type="button" data-sidebar-close aria-label="{% translate 'Close menu' %}">
+        {% include 'includes/icon.html' with name='close' %}
+      </button>
+    </div>
+
+    <nav class="sidebar__nav">
+      {% for item in sidebar %}
+        <a class="nav-item{% if item.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+          {% include 'includes/icon.html' with name=item.icon %}
+          <span>{{ item.label }}</span>
+          {% if item.stage %}<span class="nav-item__badge">{% translate "Soon" %}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="sidebar__lang">{% include 'includes/language_selector.html' with place='sidebar' compact=True %}</div>
+    <div class="sidebar__user">
+      <a class="user-chip" href="{% url 'accounts:profile' %}">
+        {% include 'includes/avatar.html' with u=account|default:user size='sm' %}
+        <span class="user-chip__text">
+          <strong>{{ account.display_name|default:user.display_name }}</strong>
+          <small>{{ account.email|default:user.email }}</small>
+        </span>
+      </a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="icon-btn" type="submit" title="{% translate 'Sign out' %}" aria-label="{% translate 'Sign out' %}">
+          {% include 'includes/icon.html' with name='logout' %}
+        </button>
+      </form>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+
+  <div class="app__main">
+    <header class="topbar">
+      <button class="icon-btn topbar__menu" type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false" aria-label="{% translate 'Open menu' %}">
+        {% include 'includes/icon.html' with name='menu' %}
+      </button>
+      <div class="topbar__title">{% block page_title %}{% endblock %}</div>
+      <a class="bell" href="{% url 'notifications:list' %}" aria-label="Notifications{% if unread_notifications %}, {{ unread_notifications }} unread{% endif %}">
+        {% include 'includes/icon.html' with name='bell' %}<span class="bell__count" data-bell-count{% if not unread_notifications %} hidden{% endif %}>{{ unread_notifications }}</span>
+      </a>
+      <a class="topbar__profile" href="{% url 'accounts:profile' %}" aria-label="{% translate 'My profile' %}">
+        {% include 'includes/avatar.html' with u=account|default:user size='sm' %}
+      </a>
+    </header>
+
+    <div class="app__content">
+      <div hidden data-profile-context="{% if acting_profile %}{{ acting_profile.member.pk }}{% else %}self{% endif %}"></div>
+      {% include 'family/_profile_bar.html' %}
+      {% block page %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/app.js' %}" defer></script>
+<script src="{% static 'js/notifications.js' %}" defer data-poll-url="{% url 'reminders_api:notification-poll' %}" data-shown-url="/api/v1/notifications/0/shown/" data-center-url="{% url 'notifications_api:center-list' %}" data-count-url="{% url 'notifications_api:center-unread-count' %}"></script>{% endblock %}

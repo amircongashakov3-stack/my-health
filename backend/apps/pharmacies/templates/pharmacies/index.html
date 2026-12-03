@@ -1,0 +1,82 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load pharmacy_tags %}
+{% block title %}{% blocktranslate trimmed %}Pharmacy Finder — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Pharmacy Finder" %}{% endblock %}
+{% block extra_head %}{{ block.super }}{% include 'pharmacies/_map_assets.html' %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% blocktranslate with name=user.city.label trimmed %}Pharmacy Finder · {{ name }}{% endblocktranslate %}</p>
+    <h1>{% blocktranslate with name=user.city.label trimmed %}Find a medicine in {{ name }}{% endblocktranslate %}</h1>
+    <p class="muted">{% translate "Only pharmacies in the city from" %} <a href="{% url 'accounts:profile' %}#location">{% translate "your profile" %}</a> {% translate "are shown. Prices are in the currency the source reports" %}{% if currency %} {% blocktranslate trimmed %}(usually {{ currency }}){% endblocktranslate %}{% endif %}.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'pharmacies:compare' %}">{% include 'includes/icon.html' with name='swap' %} {% translate "Compare medicines" %}</a>
+  </div>
+</section>
+
+{% include 'pharmacies/_search_form.html' %}
+{% if has_demo %}{% include 'pharmacies/_demo_notice.html' %}{% endif %}
+
+{% if not pharmacies %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='pin' %}</span>
+    <h2>{% blocktranslate with name=user.city.label trimmed %}No pharmacy data for {{ name }} yet{% endblocktranslate %}</h2>
+    <p class="muted">{% translate "No source has provided pharmacies for your city. MY HEALTH does not invent pharmacies. An administrator can import real locations from OpenStreetMap or load clearly labelled DEMO data." %}</p>
+  </section>
+{% else %}
+  <div class="finder-dash">
+    <section class="card finder-dash__map">
+      <div class="card__head">
+        <h2>{% blocktranslate with name=user.city.label trimmed %}Pharmacies in {{ name }}{% endblocktranslate %} <span class="count-badge count-badge--soft">{{ pharmacies|length }}</span></h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-locate>{% include 'includes/icon.html' with name='pin' %} {% translate "Sort by distance" %}</button>
+      </div>
+      <p class="muted small locate-note" data-locate-note>{% translate "Distance uses your device location only after you press the button and allow it. Your location stays in your browser — it is not sent to MY HEALTH." %}</p>
+      {% include 'pharmacies/_map.html' with pharmacy_count=pharmacies|length %}
+      <ul class="place-list" data-place-list>
+        {% for p in pharmacies %}
+          <li class="place" data-place{% if p.has_location %} data-lat="{{ p.latitude }}" data-lng="{{ p.longitude }}"{% endif %}>
+            <a href="{% url 'pharmacies:detail' p.pk %}" class="place__name"><strong>{{ p.name }}</strong>{% if p.pk in favorite_ids %} <span class="fav-star" title="{% translate 'Favourite' %}">★</span>{% endif %}</a>
+            <span class="muted small">{{ p.address|default:_("Address not provided") }}{% if not p.has_location %} {% translate "· not on the map (no coordinates)" %}{% endif %}<span class="distance" data-distance></span></span>
+            <span>{% include 'pharmacies/_source.html' with obj=p %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <div class="finder-dash__side">
+      <section class="card">
+        <div class="card__head"><h2>{% translate "Favourite pharmacies" %}</h2></div>
+        {% if favorites %}
+          <ul class="mini-list">{% for f in favorites %}<li>{% if f.pharmacy.city_id == user.city_id %}<a href="{% url 'pharmacies:detail' f.pharmacy_id %}">{{ f.pharmacy.name }}</a>{% else %}<span>{{ f.pharmacy.name }}</span> <span class="muted small">{% blocktranslate with name=f.pharmacy.city.label trimmed %}· in {{ name }} (not your current city){% endblocktranslate %}</span>{% endif %}</li>{% endfor %}</ul>
+        {% else %}<p class="muted small">{% translate "No favourites yet. Open a pharmacy and tap ☆ to keep it here." %}</p>{% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2>{% translate "Recent searches" %}</h2></div>
+        {% if recent_searches %}
+          <ul class="mini-list">{% for s in recent_searches %}<li><a href="{% url 'pharmacies:search' %}?q={{ s.text|urlencode }}">{{ s.text }}</a> <span class="muted small">{% blocktranslate count counter=s.results with created_at=s.created_at|date:"j M" trimmed %}· {{ counter }} result · {{ created_at }}{% plural %}· {{ counter }} results · {{ created_at }}{% endblocktranslate %}</span></li>{% endfor %}</ul>
+        {% else %}<p class="muted small">{% translate "Your searches will appear here." %}</p>{% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2>{% translate "Recently viewed" %}</h2></div>
+        {% if recent_views %}
+          <ul class="mini-list">{% for v in recent_views %}<li>{% if v.pharmacy.city_id == user.city_id %}<a href="{% url 'pharmacies:detail' v.pharmacy_id %}">{{ v.pharmacy.name }}</a>{% else %}{{ v.pharmacy.name }} <span class="muted small">{% translate "· another city" %}</span>{% endif %} <span class="muted small">· {{ v.last_viewed_at|date:"j M, H:i" }}</span></li>{% endfor %}</ul>
+        {% else %}<p class="muted small">{% translate "Pharmacies you open will appear here." %}</p>{% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2>{% translate "Latest price updates" %}</h2></div>
+        {% if latest_updates %}
+          <ul class="mini-list">{% for o in latest_updates %}<li><a href="{% url 'pharmacies:medicine' o.medicine_id %}">{{ o.medicine.display_name }}</a> <strong>{{ o.price|money:o.currency }}</strong> <span class="muted small">· {{ o.pharmacy.name }} · {% include 'pharmacies/_source.html' with obj=o %}</span></li>{% endfor %}</ul>
+        {% else %}<p class="muted small">{% blocktranslate with name=user.city.label trimmed %}No price data for {{ name }} yet.{% endblocktranslate %}</p>{% endif %}
+      </section>
+    </div>
+  </div>
+{% endif %}
+
+<p class="muted small sources-line">{% translate "Sources:" %} {% for s in sources %}{{ s.name }}{% if s.license %} ({{ s.license }}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}{% translate ". Map © OpenStreetMap contributors." %}</p>
+{% endblock %}

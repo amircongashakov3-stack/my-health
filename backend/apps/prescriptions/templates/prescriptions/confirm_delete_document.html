@@ -1,0 +1,18 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Delete document — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Delete document" %}{% endblock %}
+
+{% block page %}
+<section class="card confirm-card">
+  <span class="confirm-card__icon">{% include 'includes/icon.html' with name='trash' %}</span>
+  <h1>{% translate "Delete the uploaded document?" %}</h1>
+  <p class="muted">{% blocktranslate count counter=prescription.items.count trimmed %}The photo or PDF and the text read from it are removed from the server. The prescription and the {{ counter }} medicine you entered are kept.{% plural %}The photo or PDF and the text read from it are removed from the server. The prescription and the {{ counter }} medicines you entered are kept.{% endblocktranslate %}</p>
+  <p class="muted small">{% translate "This cannot be undone." %}</p>
+  <form method="post" class="confirm-card__actions">
+    {% csrf_token %}
+    <a class="btn btn--ghost" href="{% if prescription.is_confirmed %}{% url 'prescriptions:detail' prescription.pk %}{% else %}{% url 'prescriptions:review' prescription.pk %}{% endif %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--danger">{% translate "Delete document" %}</button>
+  </form>
+</section>
+{% endblock %}

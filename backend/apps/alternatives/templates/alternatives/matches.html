@@ -1,0 +1,39 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Matching characteristics — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Matching characteristics" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'alternatives:product' product.pk %}">{{ product.brand_name }}</a></p>
+    <h1>{% blocktranslate with brand_name=product.brand_name trimmed %}Products compared with {{ brand_name }}{% endblocktranslate %} {% include 'alternatives/_badges.html' with p=product %}</h1>
+    <p class="muted">{% translate "Only active products with exactly the same active moieties (" %}{% for line in product.ingredients.all %}{{ line.ingredient.active_moiety.name }}{% if not forloop.last %} + {% endif %}{% endfor %}){% if product.is_demo %} {% translate "from DEMO data" %}{% endif %}{% translate ". Grouped by what differs; listed by name, not by suitability or price." %}</p>
+  </div>
+</section>
+{% include 'alternatives/_notices.html' %}
+{% if not product.is_active %}
+  <div class="alert alert--error">{% blocktranslate with get_status_display=product.get_status_display|lower trimmed %}This product is {{ get_status_display }}; matching is not shown.{% endblocktranslate %}</div>
+{% elif not result.groups %}
+  <section class="card empty-card"><h2>{% translate "No other products with the same composition" %}</h2><p class="muted">{% translate "The catalogue has no other active product with these active ingredients." %}</p></section>
+{% endif %}
+{% for g in result.groups %}
+<section class="card match-group match-group--{{ g.key }}" aria-labelledby="g-{{ g.key }}">
+  <div class="card__head"><h2 id="g-{{ g.key }}">{{ g.label }} <span class="muted small">· {{ g.items|length }}</span></h2></div>
+  {% if g.description %}<p class="muted small">{{ g.description }}</p>{% endif %}
+  <ul class="alt-list">
+    {% for c in g.items %}
+      <li class="alt-row">
+        <div class="alt-row__main">
+          <a href="{% url 'alternatives:product' c.product.pk %}"><strong>{{ c.product.brand_name }}</strong></a> {% include 'alternatives/_badges.html' with p=c.product %}
+          <ul class="dim-list">
+            {% for d in c.dimensions %}{% if d.status != 'same' %}<li>{{ d.label }}: {% include 'alternatives/_dim.html' with status=d.status %} <span class="muted small">{{ d.other }}{% if d.reference and d.other and d.status == 'different' %} {% blocktranslate with reference=d.reference trimmed %}(vs {{ reference }}){% endblocktranslate %}{% endif %}{% if d.note %}{% if d.other %} — {% endif %}{{ d.note }}{% endif %}</span></li>{% endif %}{% endfor %}
+            {% if not c.differences %}<li>{% include 'alternatives/_dim.html' with status='same' %} <span class="muted small">{% translate "All compared characteristics are the same." %}</span></li>{% endif %}
+          </ul>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:compare' %}?ids={{ product.pk }}&ids={{ c.product.pk }}">{% translate "Side by side" %}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

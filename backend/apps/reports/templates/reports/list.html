@@ -1,0 +1,60 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Lab Reports — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Lab Reports" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Lab Reports" %}</p>
+    <h1>{% translate "Lab reports" %}</h1>
+    <p class="muted">{% translate "Upload a lab report, check the recognised results and follow how they change over time." %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if confirmed|length > 1 %}<a class="btn btn--ghost btn--sm" href="{% url 'reports:compare' %}">{% include 'includes/icon.html' with name='swap' %} {% translate "Compare dates" %}</a>{% endif %}
+    <form method="post" action="{% url 'reports:new' %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% include 'includes/icon.html' with name='edit' %} {% translate "Enter manually" %}</button></form>
+    <a class="btn btn--primary btn--sm" href="{% url 'reports:scan' %}">{% include 'includes/icon.html' with name='flask' %} {% translate "Upload report" %}</a>
+  </div>
+</section>
+
+{% include 'includes/lab_disclaimer.html' %}
+
+{% if not drafts and not confirmed %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='flask' %}</span>
+    <h2>{% translate "No lab reports yet" %}</h2>
+    <p class="muted">{% translate "Upload a photo or PDF of a lab report. The results are read as a draft — you check every row and confirm it. Only confirmed results appear in trends." %}</p>
+    <div class="empty-card__actions">
+      <a class="btn btn--primary" href="{% url 'reports:scan' %}">{% translate "Upload a lab report" %}</a>
+      <form method="post" action="{% url 'reports:new' %}">{% csrf_token %}<button class="btn btn--ghost" type="submit">{% translate "Enter manually" %}</button></form>
+    </div>
+  </section>
+{% endif %}
+
+{% if drafts %}
+  <h2 class="section-title">{% translate "Needs your review" %} <span class="count-badge">{{ drafts|length }}</span></h2>
+  <div class="rx-grid">{% for r in drafts %}{% include 'reports/_card.html' %}{% endfor %}</div>
+{% endif %}
+
+{% if confirmed %}
+  <h2 class="section-title">{% translate "Confirmed" %}</h2>
+  <div class="rx-grid">{% for r in confirmed %}{% include 'reports/_card.html' %}{% endfor %}</div>
+{% endif %}
+
+{% if analytes %}
+  <section class="card lab-tests">
+    <div class="card__head">
+      <h2>{% translate "Your tests over time" %}</h2>
+      <a class="link-arrow" href="{% url 'reports:analytes' %}">{% translate "All tests" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    <div class="module-list">
+      {% for row in analytes %}
+        <a class="module-tile" href="{% url 'reports:analyte' row.analyte.pk %}">
+          <span class="module-tile__icon">{% include 'includes/icon.html' with name='pulse' %}</span>
+          <span class="module-tile__text"><strong>{{ row.analyte.name }}</strong><small>{% blocktranslate count counter=row.count trimmed %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktranslate %}{% if row.analyte.unit %} · {{ row.analyte.unit }}{% endif %}</small></span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

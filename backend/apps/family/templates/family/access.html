@@ -1,0 +1,45 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate with full_name=member.full_name trimmed %}Access to {{ full_name }} — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Access" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div><p class="eyebrow"><a href="{% url 'family:member' member.pk %}">{{ member.full_name }}</a></p><h1>{% blocktranslate with full_name=member.full_name trimmed %}Who can open {{ full_name }}'s medical profile{% endblocktranslate %}</h1>
+  <p class="muted">{% translate "Access is given only through an invitation the other person accepts. Revoking ends access immediately." %}</p></div></section>
+{% if new_link %}
+<section class="card"><div class="card__head"><h2>{% translate "Invitation link" %}</h2></div>
+  <p class="muted small">{% translate "Shown only now. Send it yourself to the person; they must sign in with the invited email address. It expires in 7 days and works once." %}</p>
+  <div class="invite-link"><input class="input" readonly value="{{ new_link }}" aria-label="{% translate 'Invitation link' %}" onclick="this.select()"></div></section>
+{% endif %}
+<section class="card">
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">{% translate "Person" %}</th><th scope="col">{% translate "Role" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Consent" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><th scope="row">{{ r.grantee.display_name }}{% if r.grantee_id == account.pk %} {% translate "(you)" %}{% endif %}</th>
+        <td>{% include 'family/_role.html' with role=r.role %}{% if r.role == 'owner' or r.can_export %}<br><span class="muted small">{% translate "may export PDF/CSV" %}</span>{% endif %}</td>
+        <td>{{ r.get_status_display }}{% if r.revoked_at %} <span class="muted small">{{ r.revoked_at|date:"j M Y" }}</span>{% endif %}</td>
+        <td class="muted small">{% if r.consent_by %}{% blocktranslate with display_name=r.consent_by.display_name granted_at=r.granted_at|date:"j M Y" trimmed %}by {{ display_name }}, {{ granted_at }}{% endblocktranslate %}{% else %}—{% endif %}</td>
+        <td>{% if r.status == 'granted' %}
+          {% for key, ok in can_manage.items %}{% if key == r.pk and ok %}
+            <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="do" value="role"><input type="hidden" name="access" value="{{ r.pk }}">
+              <label class="sr-only" for="role-{{ r.pk }}">{% translate "Role" %}</label><select class="input input--select input--sm" name="role" id="role-{{ r.pk }}"><option value="viewer"{% if r.role == 'viewer' %} selected{% endif %}>{% translate "Viewer" %}</option><option value="caregiver"{% if r.role == 'caregiver' %} selected{% endif %}>{% translate "Caregiver" %}</option><option value="editor"{% if r.role == 'editor' %} selected{% endif %}>{% translate "Editor" %}</option></select>
+              <button class="btn btn--ghost btn--sm" type="submit">{% translate "Change" %}</button></form>
+            <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="do" value="export"><input type="hidden" name="access" value="{{ r.pk }}"><input type="hidden" name="allowed" value="{% if r.can_export %}0{% else %}1{% endif %}"><button class="btn btn--ghost btn--sm" type="submit">{% if r.can_export %}{% translate "Stop exports (PDF/CSV)" %}{% else %}{% translate "Allow exports (PDF/CSV)" %}{% endif %}</button></form>
+            <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="do" value="revoke"><input type="hidden" name="access" value="{{ r.pk }}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Revoke" %}</button></form>
+          {% endif %}{% endfor %}
+          {% if r.grantee_id == account.pk and r.role != 'owner' %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="do" value="revoke"><input type="hidden" name="access" value="{{ r.pk }}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Leave" %}</button></form>{% endif %}
+        {% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+</section>
+{% if is_owner and not member.is_linked %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Share with another person" %}</h2></div>
+  <p class="muted small">{% translate "Viewer: sees records. Caregiver: also manages medicines, reminder schedules and dose records. Editor: also changes other medical records (no deleting)." %}</p>
+  <form method="post" class="form" novalidate>{% csrf_token %}<input type="hidden" name="do" value="invite">
+    {% if share_form.non_field_errors %}<div class="alert alert--error">{{ share_form.non_field_errors|join:" " }}</div>{% endif %}
+    {% include 'includes/field.html' with field=share_form.email %}{% include 'includes/field.html' with field=share_form.role %}
+    <div class="form__actions"><button class="btn btn--primary btn--sm" type="submit">{% translate "Create invitation" %}</button></div></form>
+  {% if invitations %}<h3 class="small muted">{% translate "Waiting for an answer" %}</h3><ul class="link-list">{% for i in invitations %}<li><span>{% blocktranslate with recipient_email=i.recipient_email get_requested_role_display=i.get_requested_role_display expires_at=i.expires_at|date:"j M" trimmed %}{{ recipient_email }} · {{ get_requested_role_display }} · expires {{ expires_at }}{% endblocktranslate %}</span>
+    <form method="post">{% csrf_token %}<input type="hidden" name="do" value="cancel"><input type="hidden" name="invitation" value="{{ i.pk }}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Cancel" %}</button></form></li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% load i18n %}<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Health Analytics" %}{% if acting_profile %} · {{ acting_profile.member.full_name }}{% endif %}</p>
+    <h1>{{ heading }}</h1>
+    <p class="muted">{% blocktranslate trimmed %}{{ intro }} Period:{% endblocktranslate %} <strong>{{ period.label }}</strong> ({{ period.start|date:"j M Y" }} – {{ period.end|date:"j M Y" }}, {{ period.tz }}).</p>
+  </div>
+</section>
+<nav class="segmented doc-tabs analytics-tabs" aria-label="{% translate 'Health Analytics' %}">
+  <a class="segmented__item{% if active == 'overview' %} is-active{% endif %}" href="{% url 'analytics:dashboard' %}?{{ query }}">{% translate "Overview" %}</a>
+  <a class="segmented__item{% if active == 'blood_pressure' %} is-active{% endif %}" href="{% url 'analytics:blood_pressure' %}?{{ query }}">{% translate "Blood pressure" %}</a>
+  <a class="segmented__item{% if active == 'sleep' %} is-active{% endif %}" href="{% url 'analytics:sleep' %}?{{ query }}">{% translate "Sleep" %}</a>
+  <a class="segmented__item{% if active == 'medications' %} is-active{% endif %}" href="{% url 'analytics:medications' %}?{{ query }}">{% translate "Medicines" %}</a>
+  <a class="segmented__item{% if active == 'labs' %} is-active{% endif %}" href="{% url 'analytics:labs' %}?{{ query }}">{% translate "Lab results" %}</a>
+  <a class="segmented__item{% if active == 'prescriptions' %} is-active{% endif %}" href="{% url 'analytics:prescriptions' %}?{{ query }}">{% translate "Prescriptions" %}</a>
+  <a class="segmented__item{% if active == 'appointments' %} is-active{% endif %}" href="{% url 'analytics:appointments' %}?{{ query }}">{% translate "Appointments" %}</a>
+  <a class="segmented__item{% if active == 'report' %} is-active{% endif %}" href="{% url 'analytics:report' %}?{{ query }}">{% translate "Report" %}</a>
+</nav>
+<form method="get" class="card filter-bar filter-bar--wrap period-form" aria-label="{% translate 'Period' %}">
+  {% for k, v in request.GET.items %}{% if k not in 'period start end page submitted sections' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+  <div class="field">
+    <label class="field__label" for="p-period">{% translate "Period" %}</label>
+    <select class="input input--select" id="p-period" name="period">
+      {% for key, item in presets %}<option value="{{ key }}"{% if period.key == key %} selected{% endif %}>{{ item.0 }}</option>{% endfor %}
+      <option value="custom"{% if period.key == 'custom' %} selected{% endif %}>{% translate "Custom dates" %}</option>
+    </select>
+  </div>
+  <div class="field"><label class="field__label" for="p-start">{% translate "From (custom)" %}</label><input class="input" type="date" id="p-start" name="start" value="{{ start_value }}"></div>
+  <div class="field"><label class="field__label" for="p-end">{% translate "To (custom)" %}</label><input class="input" type="date" id="p-end" name="end" value="{{ end_value }}"></div>
+  <div class="filter-bar__actions"><button class="btn btn--primary btn--sm" type="submit">{% translate "Show" %}</button></div>
+  {% if period_error %}<p class="field__error" role="alert">{% blocktranslate trimmed %}{{ period_error }} Showing the last 30 days instead.{% endblocktranslate %}</p>{% endif %}
+</form>

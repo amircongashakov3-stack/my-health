@@ -1,0 +1,32 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Family invitation — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Invitation" %}{% endblock %}
+{% block page %}
+<section class="card confirm-card">
+{% if problem %}
+  <h1>{% translate "Invitation not available" %}</h1>
+  <p class="muted">{{ problem }}</p>
+  <p><a class="btn btn--ghost" href="{% url 'family:dashboard' %}">{% translate "Family Health" %}</a></p>
+{% else %}
+  {% if invitation.kind == 'share_profile' %}
+    <h1>{% blocktranslate with display_name=invitation.inviter.display_name full_name=invitation.member.full_name trimmed %}{{ display_name }} offers you access to {{ full_name }}'s medical profile{% endblocktranslate %}</h1>
+    <p>{% blocktranslate with role=invitation.get_requested_role_display|lower trimmed %}Your role: <strong>{{ role }}</strong>.{% endblocktranslate %} {% for key, text in role_help.items %}{% if key == invitation.requested_role %}{{ text }}{% endif %}{% endfor %}</p>
+    <p class="muted small">{% blocktranslate with display_name=invitation.inviter.display_name trimmed %}{{ display_name }} declared that they may share this profile. You can leave at any time.{% endblocktranslate %}</p>
+  {% else %}
+    <h1>{% blocktranslate with display_name=invitation.inviter.display_name trimmed %}{{ display_name }} asks for access to your health records{% endblocktranslate %}</h1>
+    <p>{% blocktranslate with display_name=invitation.inviter.display_name role=invitation.get_requested_role_display|lower trimmed %}If you accept, {{ display_name }} gets the role <strong>{{ role }}</strong> in your own medical profile (all your health records, medicines, reminders, prescriptions and lab reports).{% endblocktranslate %} {% for key, text in role_help.items %}{% if key == invitation.requested_role %}{{ text }}{% endif %}{% endfor %}</p>
+    <p class="muted small">{% translate "You keep full control: you can change or revoke this access at any time on “Who can see my data”." %}</p>
+  {% endif %}
+  <p class="muted small">{% blocktranslate with expires_at=invitation.expires_at|date:"j M Y, H:i" trimmed %}Expires {{ expires_at }}.{% endblocktranslate %}</p>
+  <form method="post" class="form">
+    {% csrf_token %}
+    <label class="check consent"><input type="checkbox" class="checkbox" name="consent" value="yes"> <span>{% if invitation.kind == 'share_profile' %}{% translate "I accept this access." %}{% else %}{% blocktranslate with display_name=invitation.inviter.display_name trimmed %}I agree to share my health records with {{ display_name }} as described.{% endblocktranslate %}{% endif %}</span></label>
+    <div class="confirm-card__actions">
+      <button class="btn btn--ghost" type="submit" name="answer" value="reject">{% translate "Decline" %}</button>
+      <button class="btn btn--primary" type="submit" name="answer" value="accept">{% translate "Accept" %}</button>
+    </div>
+  </form>
+{% endif %}
+</section>
+{% endblock %}

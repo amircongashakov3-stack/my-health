@@ -1,0 +1,7 @@
+{% load i18n %}<div class="page-head page-head--actions">
+  <div>
+    <p class="breadcrumbs"><a href="{% url 'management:dashboard' %}">{% translate "Administration" %}</a>{% if crumb %}<span aria-hidden="true">›</span>{% if crumb_url %}<a href="{{ crumb_url }}">{{ crumb }}</a>{% else %}<span>{{ crumb }}</span>{% endif %}{% endif %}</p>
+    <h1>{{ heading }}</h1>
+    {% if intro %}<p class="muted">{{ intro }}</p>{% endif %}
+  </div>
+</div>

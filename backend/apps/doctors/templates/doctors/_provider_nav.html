@@ -1,0 +1,6 @@
+{% load i18n %}<nav class="segmented doc-tabs" aria-label="{% translate 'Provider' %}">
+  <a class="segmented__item{% if tab == 'home' %} is-active{% endif %}" href="{% url 'provider:home' %}">{% translate "Appointments" %}</a>
+  <a class="segmented__item{% if tab == 'schedule' %} is-active{% endif %}" href="{% url 'provider:schedule' %}">{% translate "Schedule" %}</a>
+  <a class="segmented__item{% if tab == 'messages' %} is-active{% endif %}" href="{% url 'provider:conversations' %}">{% translate "Messages" %}</a>
+  <a class="segmented__item{% if tab == 'profile' %} is-active{% endif %}" href="{% url 'provider:profile' %}">{% translate "Profile" %}</a>
+</nav>

@@ -1,0 +1,39 @@
+{% extends 'app_base.html' %}
+{% load i18n sleep_tags %}
+{% block title %}{% translate "Sleep settings" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Sleep & Recovery" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div>
+  <p class="eyebrow"><a href="{% url 'sleep:dashboard' %}">{% translate "Sleep & Recovery" %}</a></p>
+  <h1>{% translate "Sleep schedule and reminders" %}</h1>
+  <p class="muted">{% translate "Only the wake-up time is needed for a suggested bedtime. Everything else is optional." %}</p>
+</div></section>
+<section class="card sleep-profile-facts">
+  <dl class="kv-grid">
+    <div><dt>{% translate "Age" %}</dt><dd>{% if age %}{{ age.label }}{% else %}<a href="{% if acting_profile %}{% url 'family:edit' acting_profile.member.pk %}{% else %}{% url 'accounts:profile' %}{% endif %}">{% translate "Add a date of birth" %}</a>{% endif %}</dd></div>
+    <div><dt>{% translate "Recommended" %}</dt><dd>{% if rec %}{{ rec.range_label }}{% else %}—{% endif %}</dd></div>
+    <div><dt>{% translate "Time zone" %}</dt><dd>{{ user.timezone }}</dd></div>
+    <div><dt>{% translate "Height" %}</dt><dd>{% if body.height %}{{ body.height.value|floatformat:"-1" }} cm{% else %}<a href="{% url 'health:measurement_add' %}?kind=height">{% translate "Add" %}</a>{% endif %}</dd></div>
+    <div><dt>{% translate "Weight" %}</dt><dd>{% if body.weight %}{{ body.weight.value|floatformat:"-1" }} kg{% else %}<a href="{% url 'health:measurement_add' %}?kind=weight">{% translate "Add" %}</a>{% endif %}</dd></div>
+  </dl>
+  <p class="muted small">{% translate "Height, weight, sex and activity level never change the sleep-duration numbers; they come from your My Health profile and are shown for completeness." %}</p>
+</section>
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <h2>{% translate "Schedule" %}</h2>
+  <div class="form__row">{% include 'includes/field.html' with field=form.wake_time %}{% include 'includes/field.html' with field=form.fall_asleep_minutes %}</div>
+  {% if rec %}{% include 'includes/field.html' with field=form.target %}
+  <p class="muted small">{% blocktranslate with a=rec.plan_min b=rec.plan_max trimmed %}Choose a personal planning target between {{ a }} and {{ b }} hours. It is a planning aid, not a medical requirement.{% endblocktranslate %}</p>{% endif %}
+  {% include 'includes/field.html' with field=form.usual_hours %}
+  <div class="form__row">{% include 'includes/field.html' with field=form.activity_level %}{% include 'includes/field.html' with field=form.work_schedule %}</div>
+  <h2 id="reminders">{% translate "Reminders" %}</h2>
+  <p class="muted small">{% translate "In-app notifications only, calculated from your wake-up time and target. They respect your quiet hours and notification settings. They are created by the MY HEALTH scheduler — not an alarm clock: nothing rings if the server or scheduler is off." %}</p>
+  <div class="form__row">{% include 'includes/field.html' with field=form.remind_prepare %}{% include 'includes/field.html' with field=form.prepare_lead_minutes %}</div>
+  {% include 'includes/field.html' with field=form.remind_bedtime %}
+  {% include 'includes/field.html' with field=form.remind_wake %}
+  {% include 'includes/field.html' with field=form.remind_record %}
+  {% include 'includes/field.html' with field=form.remind_weekly %}
+  <div class="form-actions form-actions--inline"><button class="btn btn--primary" type="submit">{% translate "Save" %}</button><a class="btn btn--ghost" href="{% url 'sleep:dashboard' %}">{% translate "Cancel" %}</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Family invitations — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Invitations" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div><p class="eyebrow"><a href="{% url 'family:dashboard' %}">{% translate "Family Health" %}</a></p><h1>{% translate "Invitations" %}</h1>
+  <p class="muted">{% translate "No emails are sent by MY HEALTH: copy the link and send it to the person yourself. Links expire after 7 days and work once." %}</p></div></section>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Waiting for your answer" %}</h2></div>
+  {% if received %}<ul class="link-list">{% for i in received %}<li><span><strong>{{ i.inviter.display_name }}</strong> — {% if i.kind == 'share_profile' %}{% blocktranslate with full_name=i.member.full_name trimmed %}offers you access to {{ full_name }}'s profile{% endblocktranslate %}{% else %}{% translate "asks for access to your health records" %}{% endif %} {% translate "as" %} <strong>{{ i.get_requested_role_display|lower }}</strong><br><span class="muted small">{% translate "Open the link you received from them to review and answer." %}</span></span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endif %}
+</section>
+
+{% if new_link %}
+<section class="card"><div class="card__head"><h2>{% translate "Request link" %}</h2></div>
+  <p class="muted small">{% translate "Shown only now. Send it to the person; they must sign in with that email address and agree." %}</p>
+  <div class="invite-link"><input class="input" readonly value="{{ new_link }}" aria-label="{% translate 'Request link' %}" onclick="this.select()"></div></section>
+{% endif %}
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Ask an adult to share their records with you" %}</h2></div>
+  <p class="muted small">{% translate "For a family member who has their own MY HEALTH account. Nothing is shared until they accept, and they can revoke it at any time." %}</p>
+  <form method="post" class="form" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% include 'includes/field.html' with field=form.email %}{% include 'includes/field.html' with field=form.relationship %}{% include 'includes/field.html' with field=form.role %}
+    <div class="form__actions"><button class="btn btn--primary btn--sm" type="submit">{% translate "Create request" %}</button></div></form>
+</section>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Sent" %}</h2></div>
+  {% if sent %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "To" %}</th><th scope="col">{% translate "What" %}</th><th scope="col">{% translate "Role" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead><tbody>
+    {% for i in sent %}<tr><td>{{ i.recipient_email }}</td><td>{% if i.kind == 'share_profile' %}{% blocktranslate with full_name=i.member.full_name trimmed %}Share {{ full_name }}{% endblocktranslate %}{% else %}{% translate "Access to their records" %}{% endif %}</td><td>{{ i.get_requested_role_display }}</td>
+      <td>{% if i.status == 'pending' and i.is_expired %}{% translate "Expired" %}{% else %}{{ i.get_status_display }}{% endif %}</td>
+      <td>{% if i.is_open %}<form method="post">{% csrf_token %}<input type="hidden" name="do" value="cancel"><input type="hidden" name="invitation" value="{{ i.pk }}"><button class="btn btn--ghost btn--sm" type="submit">{% translate "Cancel" %}</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="muted">{% translate "No invitations sent." %}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ clinic.name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Clinic" %}{% endblock %}
+{% block extra_head %}{{ block.super }}{% if clinic.has_location %}{% include 'pharmacies/_map_assets.html' %}{% endif %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'doctors:clinics' %}">{% translate "Clinics" %}</a> · {{ clinic.city.label }}</p>
+    <h1>{{ clinic.name }}</h1>
+    <p class="muted">{{ clinic.get_kind_display }}</p>
+    <p>{% include 'doctors/_source.html' with obj=clinic %}</p>
+  </div>
+</section>
+{% if clinic.is_demo %}{% include 'doctors/_demo_notice.html' %}{% endif %}
+
+<div class="pharmacy-layout">
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Details" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Address" %}</dt><dd>{{ clinic.address|default:_("Not provided by the source") }}</dd></div>
+      <div><dt>{% translate "Phone" %}</dt><dd>{% if clinic.phone %}<a href="tel:{{ clinic.phone|cut:' ' }}">{{ clinic.phone }}</a>{% else %}{% translate "Not provided" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Website" %}</dt><dd>{% if clinic.website %}<a href="{{ clinic.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ clinic.website|truncatechars:40 }}</a>{% else %}{% translate "Not provided" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Opening hours" %}</dt><dd>{{ clinic.opening_hours|default:_("Not provided") }}</dd></div>
+      <div><dt>{% translate "Specialties" %}</dt><dd>{% for s in clinic.specialties.all %}{{ s.label }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Not listed" %}{% endfor %}</dd></div>
+      <div><dt>{% translate "Services" %}</dt><dd>{{ clinic.services|join:", "|default:_("Not listed") }}</dd></div>
+      <div><dt>{% translate "Rating" %}</dt><dd>{% include 'doctors/_rating.html' with obj=clinic %}</dd></div>
+      <div><dt>{% translate "Source" %}</dt><dd>{% blocktranslate with data_updated_at=clinic.data_updated_at|date:"j M Y" trimmed %}{{ source_label }} · updated {{ data_updated_at }}{% endblocktranslate %}</dd></div>
+    </dl>
+    {% if clinic.description %}<p>{{ clinic.description|linebreaksbr }}</p>{% endif %}
+    <p class="muted small">{% translate "Call the clinic to confirm hours and services before you go." %}</p>
+  </section>
+  <section class="card">
+    {% if clinic.has_location %}
+      {% include 'doctors/_map.html' with clinic_count=1 %}
+      <a class="link-arrow" href="{{ directions }}" target="_blank" rel="noopener noreferrer">{% translate "Directions in OpenStreetMap" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    {% else %}
+      <div class="no-coords">{% include 'includes/icon.html' with name='pin' %}<p>{% translate "No coordinates are known for this clinic, so it cannot be shown on the map. Use the address." %}</p></div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Doctors" %}</h2></div>
+  {% if doctors %}<ul class="mini-list">{% for d in doctors %}<li><a href="{% url 'doctors:doctor' d.pk %}">{{ d.full_name }}</a> <span class="muted small">· {% for s in d.specialties.all %}{{ s.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "No doctors are listed for this clinic." %}</p>{% endif %}
+</section>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Reviews" %}</h2></div>
+  {% include 'doctors/_reviews.html' %}
+</section>
+{% include 'platform_admin/_report_form.html' with target_type='clinic' target_id=clinic.pk %}
+{% endblock %}

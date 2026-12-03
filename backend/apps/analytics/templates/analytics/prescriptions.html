@@ -1,0 +1,22 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Prescription analytics — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Prescriptions') intro=_('Prescriptions you checked and confirmed, by the date they were added.') %}
+<div class="stat-grid stat-grid--small">
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Confirmed prescriptions" %}</span><strong class="stat-card__value">{{ data.confirmed_count }}</strong></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Waiting for your review" %}</span><strong class="stat-card__value">{{ data.awaiting_review }}</strong><span class="muted small">{% translate "not counted — unconfirmed" %}</span></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Active schedules" %}</span><strong class="stat-card__value">{{ data.schedules.active }}</strong><span class="muted small">{% blocktranslate with paused=data.schedules.paused trimmed %}{{ paused }} paused{% endblocktranslate %}</span></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Completed schedules" %}</span><strong class="stat-card__value">{{ data.schedules.completed }}</strong><span class="muted small">{% blocktranslate with from_prescriptions=data.schedules.from_prescriptions trimmed %}{{ from_prescriptions }} from prescriptions in total{% endblocktranslate %}</span></div>
+</div>
+<section class="card">
+  <div class="card__head"><h2>{% translate "History" %}</h2></div>
+  {% if data.history %}
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">{% translate "Added" %}</th><th scope="col">{% translate "Issued" %}</th><th scope="col">{% translate "Prescription" %}</th><th scope="col" class="num">{% translate "Checked items" %}</th><th scope="col" class="num">{% translate "Linked medicines" %}</th></tr></thead>
+    <tbody>{% for p in data.history %}<tr><td>{{ p.created_at|date:"j M Y" }}</td><td>{{ p.issued_on|date:"j M Y"|default:"—" }}</td><td><a href="{% url 'prescriptions:detail' p.id %}">{{ p.title }}</a></td><td class="num">{{ p.items_checked }}</td><td class="num">{{ p.linked_medications }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">{% translate "No confirmed prescriptions in this period." %}</p>{% endif %}
+</section>
+{% endblock %}

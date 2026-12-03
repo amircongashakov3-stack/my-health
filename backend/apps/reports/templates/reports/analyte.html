@@ -1,0 +1,69 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{{ analyte.name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{{ analyte.name }}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reports:analytes' %}">{% translate "Tests over time" %}</a></p>
+    <h1>{{ analyte.name }}{% if analyte.unit %} <span class="muted">· {{ analyte.unit }}</span>{% endif %}</h1>
+    <p class="muted">{% blocktranslate count counter=points|length trimmed %}{{ counter }} confirmed result. Each point is compared with the range printed by the laboratory that day — ranges can differ between laboratories.{% plural %}{{ counter }} confirmed results. Each point is compared with the range printed by the laboratory that day — ranges can differ between laboratories.{% endblocktranslate %}</p>
+  </div>
+</section>
+
+<section class="card chart-card" data-lab-chart>
+  <figcaption class="chart-card__head"><h3>{% translate "Results by date" %}</h3><span class="muted small">{{ analyte.unit|default:_("no unit") }}</span></figcaption>
+  <div class="chart" data-chart-body></div>
+  <p class="muted small">{% translate "The shaded marks show each laboratory's own range for that result. Values written with &lt; or &gt; are shown in the table only." %}</p>
+</section>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "All results" %}</h2></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col" class="num">{% translate "Result" %}</th><th scope="col">{% translate "Lab's range" %}</th><th scope="col">{% translate "Compared with the lab's range" %}</th><th scope="col">{% translate "Laboratory" %}</th><th scope="col"><span class="sr-only">{% translate "Remove from this history" %}</span></th></tr></thead>
+      <tbody>
+        {% for p in points reversed %}
+          <tr><td><a href="{% url 'reports:detail' p.report_id %}">{{ p.date|default:"—" }}</a></td><td class="num"><strong>{{ p.value_text }}</strong> {{ p.unit }}</td>
+          <td>{{ p.range_text|default:_("Not printed") }}</td>
+          <td>{% if p.flag == 'above' %}<span class="flag flag--above">{% translate "▲ Above lab range" %}</span>{% elif p.flag == 'below' %}<span class="flag flag--below">{% translate "▼ Below lab range" %}</span>{% elif p.flag == 'within' %}<span class="flag flag--within">{% translate "● Within lab range" %}</span>{% elif p.flag == 'not_numeric' %}<span class="flag flag--text">{% translate "Text result" %}</span>{% else %}<span class="flag flag--unknown">{% translate "? Range unknown" %}</span>{% endif %}</td>
+          <td>{{ p.lab|default:"—" }}{% if p.name != analyte.name %}<br><span class="muted small">{% blocktranslate with name=p.name trimmed %}as “{{ name }}”{% endblocktranslate %}</span>{% endif %}</td>
+          <td><form method="post" action="{% url 'reports:ungroup' p.report_id p.result_id %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit" title="Take this result out of this test's history">{% translate "Remove" %}</button></form></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if merges %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Names shown together" %}</h2></div>
+  <p class="muted small">{% blocktranslate with name=analyte.name trimmed %}You combined these names with “{{ name }}”. New reports with these names are added here too.{% endblocktranslate %}</p>
+  <ul class="merge-list">
+    {% for m in merges %}
+      <li><span>{{ m.source_name }} <span class="muted small">({{ m.source_unit|default:_("no unit") }})</span></span>
+        <form method="post" action="{% url 'reports:analyte_unmerge' analyte.pk m.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Separate again" %}</button></form></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if candidates %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Same test under another name?" %}</h2></div>
+  <p class="muted small">{% translate "Laboratories name tests differently (e.g. “HGB” and “Hemoglobin”). If another of your tests is the same one, you can combine them after checking. Only tests with exactly the same unit can be combined; you can separate them again later." %}</p>
+  <form method="get" action="{% url 'reports:analyte_merge' analyte.pk %}" class="compare-inline">
+    <label class="field__label" for="merge-target">{% blocktranslate with name=analyte.name trimmed %}Show “{{ name }}” together with{% endblocktranslate %}</label>
+    <select class="input input--select input--sm" name="target" id="merge-target">{% for c in candidates %}<option value="{{ c.pk }}">{{ c.name }} ({{ c.unit|default:_("no unit") }})</option>{% endfor %}</select>
+    <button class="btn btn--ghost btn--sm" type="submit">{% translate "Review…" %}</button>
+  </form>
+</section>
+{% endif %}
+
+{% include 'includes/lab_disclaimer.html' %}
+{{ chart|json_script:"lab-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/lab-charts.js' %}" defer></script>{% endblock %}

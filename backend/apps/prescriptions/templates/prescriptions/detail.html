@@ -1,0 +1,66 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ prescription.display_title }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Prescription" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'prescriptions:list' %}">{% translate "Prescriptions" %}</a></p>
+    <h1>{{ prescription.display_title }}</h1>
+    <p class="muted"><span class="status status--done">{% translate "Confirmed" %}</span> {% blocktranslate with confirmed_at=prescription.confirmed_at|date:"j M Y, H:i" get_source_display=prescription.get_source_display trimmed %}by you on {{ confirmed_at }} · {{ get_source_display }}{% endblocktranslate %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'prescriptions:review' prescription.pk %}">{% include 'includes/icon.html' with name='edit' %} {% translate "Edit" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'prescriptions:delete' prescription.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete" %}</a>
+  </div>
+</section>
+
+<div class="review-layout{% if not prescription.document %} review-layout--single{% endif %}">
+  {% if prescription.document %}
+  <aside class="card doc-viewer" aria-label="{% translate 'Original document' %}">
+    <div class="card__head">
+      <h2>{% translate "Original" %}</h2>
+      <a class="link-arrow" href="{% url 'prescriptions:document' prescription.pk %}" target="_blank" rel="noopener">{% translate "Open full size" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    <a class="doc-viewer__delete" href="{% url 'prescriptions:document_delete' prescription.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete document only" %}</a>
+    <div class="doc-viewer__pages">
+      {% for page in pages %}<img src="{% url 'prescriptions:document_page' prescription.pk page %}" alt="Prescription page {{ page }}"{% if not forloop.first %} loading="lazy"{% endif %}>{% endfor %}
+    </div>
+  </aside>
+  {% endif %}
+
+  <div>
+    <section class="card">
+      <dl class="facts">
+        <div><dt>{% translate "Doctor" %}</dt><dd>{{ prescription.doctor_name|default:"—" }}</dd></div>
+        <div><dt>{% translate "Clinic" %}</dt><dd>{{ prescription.clinic_name|default:"—" }}</dd></div>
+        <div><dt>{% translate "Date issued" %}</dt><dd>{{ prescription.issued_on|date:"j M Y"|default:"—" }}</dd></div>
+      </dl>
+      {% if prescription.notes %}<p class="detail-notes">{{ prescription.notes|linebreaksbr }}</p>{% endif %}
+    </section>
+
+    <h2 class="section-title">{% translate "Medicines" %}</h2>
+    <div class="table-wrap card">
+      <table class="data-table rx-table">
+        <thead><tr><th scope="col">{% translate "Medicine" %}</th><th scope="col">{% translate "Strength" %}</th><th scope="col">{% translate "Form" %}</th><th scope="col">{% translate "How to take" %}</th><th scope="col">{% translate "Quantity" %}</th><th scope="col">{% translate "Duration" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
+        <tbody>
+          {% for item in prescription.items.all %}
+            <tr>
+              <th scope="row">{{ item.medicine_name }}</th>
+              <td>{{ item.strength|default:"—" }}</td>
+              <td>{{ item.get_form_display|default:"—" }}</td>
+              <td class="wrap">{{ item.instructions|default:"—" }}</td>
+              <td>{{ item.quantity|default:"—" }}</td>
+              <td>{{ item.duration|default:"—" }}</td>
+              <td>{% if item.verified %}<a class="btn btn--ghost btn--sm" href="{% url 'medicines:add' %}?from_item={{ item.pk }}">{% translate "Add to my medicines" %}</a>{% if prescription.status == 'confirmed' %} <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:link' %}?item={{ item.pk }}">{% translate "Product information" %}</a>{% endif %}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% include 'includes/rx_disclaimer.html' %}
+{% endblock %}

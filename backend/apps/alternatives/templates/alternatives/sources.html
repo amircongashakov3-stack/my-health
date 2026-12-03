@@ -1,0 +1,33 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Medicine data sources — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Data sources" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'alternatives:dashboard' %}">{% translate "Medicine Alternatives" %}</a></p>
+    <h1>{% translate "Where the medicine data comes from" %}</h1>
+    <p class="muted">{% translate "Each source states its country, licence and what it really provides. A source being official does not verify every characteristic: each fact carries its own verification status." %}</p>
+  </div>
+</section>
+{% include 'alternatives/_notices.html' %}
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">{% translate "Source" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Country" %}</th><th scope="col">{% translate "Provides" %}</th><th scope="col" class="num">{% translate "Active products" %}</th><th scope="col">{% translate "Last import" %}</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr><th scope="row">{{ r.source.name }}{% if r.source.is_demo %} <span class="src src--demo">DEMO</span>{% endif %}<br><span class="muted small">{{ r.source.license|default:"" }}{% if r.source.attribution %} · {{ r.source.attribution }}{% endif %}</span></th>
+            <td>{{ r.source.get_kind_display }}</td><td>{{ r.source.jurisdiction.name|default:"—" }}</td>
+            <td>{% translate "Product data" %}{% if r.source.provides_rx_status %}{% translate ", prescription status" %}{% endif %}</td>
+            <td class="num">{{ r.source.active_products }}</td>
+            <td>{% if r.last_run %}{{ r.last_run.finished_at|date:"j M Y, H:i" }} · {{ r.last_run.get_result_display }}{% if r.last_run.dry_run %} {% translate "(dry run)" %}{% endif %}{% else %}{% translate "Never" %}{% endif %}</td></tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">{% translate "No medicine data source is configured." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">{% translate "No real medicine registry is connected yet. Future official sources (starting with Tajikistan) will be added only with verified licence terms, through offline imports first." %}</p>
+</section>
+{% endblock %}

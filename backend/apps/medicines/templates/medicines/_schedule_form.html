@@ -1,0 +1,28 @@
+{% load i18n %}<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form__row">
+    {% include 'includes/field.html' with field=form.time_of_day %}
+    <div class="field{% if form.dose_amount.errors %} field--error{% endif %}">
+      <label class="field__label" for="id_dose_amount">{% translate "Dose" %} <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-unit">{{ form.dose_amount }}<span class="input-unit__suffix">{{ medication.unit_label }}</span></div>
+      {% for error in form.dose_amount.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+  </div>
+  <fieldset class="field days{% if form.days.errors %} field--error{% endif %}">
+    <legend class="field__label">{% translate "Days" %}</legend>
+    <div class="days__options">
+      {% for choice in form.days %}<label class="day-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+    </div>
+    {% for error in form.days.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+  </fieldset>
+  {% include 'includes/field.html' with field=form.note %}
+  {% if form.confirm_schedule %}
+    <label class="check verify{% if form.confirm_schedule.errors %} field--error{% endif %}">{{ form.confirm_schedule }} <span>{{ form.confirm_schedule.label }}</span></label>
+    {% for error in form.confirm_schedule.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+  {% endif %}
+  <div class="form-actions form-actions--inline">
+    {% if cancel_url %}<a class="btn btn--ghost" href="{{ cancel_url }}">{% translate "Cancel" %}</a>{% endif %}
+    <button type="submit" class="btn btn--primary">{{ submit_label }}</button>
+  </div>
+</form>

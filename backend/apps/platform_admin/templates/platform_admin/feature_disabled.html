@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% load i18n %}
+{% block content %}<section class="container" style="padding:64px 16px"><h1>{% translate "Temporarily unavailable" %}</h1><p class="muted">{% blocktranslate trimmed %}{{ feature }} is switched off by the administrators for now. Your data is kept and nothing was deleted.{% endblocktranslate %}</p><a class="btn btn--primary" href="/app/">{% translate "Back to overview" %}</a></section>{% endblock %}

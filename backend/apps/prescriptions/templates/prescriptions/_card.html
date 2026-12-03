@@ -1,0 +1,12 @@
+{% load i18n %}<a class="rx-card{% if not p.is_confirmed %} rx-card--draft{% endif %}" href="{% if p.is_confirmed %}{% url 'prescriptions:detail' p.pk %}{% else %}{% url 'prescriptions:review' p.pk %}{% endif %}">
+  <div class="rx-card__head">
+    <span class="status{% if p.is_confirmed %} status--done{% else %} status--warn{% endif %}">{{ p.get_status_display }}</span>
+    <span class="muted small">{{ p.get_source_display }}</span>
+  </div>
+  <strong class="rx-card__title">{{ p.display_title }}</strong>
+  <span class="rx-card__meta">
+    {% with n=p.items.all|length %}{% blocktranslate count counter=n trimmed %}{{ counter }} medicine{% plural %}{{ counter }} medicines{% endblocktranslate %}{% endwith %}
+    {% if p.doctor_name %} · {{ p.doctor_name }}{% endif %}
+  </span>
+  <span class="rx-card__meta">{% if p.issued_on %}{% blocktranslate with issued_on=p.issued_on|date:"j M Y" trimmed %}Issued {{ issued_on }}{% endblocktranslate %}{% else %}{% blocktranslate with created_at=p.created_at|date:"j M Y" trimmed %}Added {{ created_at }}{% endblocktranslate %}{% endif %}</span>
+</a>

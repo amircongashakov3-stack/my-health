@@ -1,0 +1,31 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "System" %}{% endblock %}
+{% block page %}
+{% translate "System configuration" as heading %}{% translate "Read-only overview. Secrets are shown only as set / not set. No terminal, SQL, shell or file browsing exists here." as intro %}
+{% include 'platform_admin/_head.html' %}
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Configuration" %}</h2></div><dl class="kv">
+<dt>{% translate "Version" %}</dt><dd>{{ cfg.version|default:"—" }}</dd>
+<dt>{% translate "Environment" %}</dt><dd>{{ cfg.environment }}{% if cfg.debug %} · <span class="pill pill--warn">DEBUG</span>{% endif %}</dd>
+<dt>{% translate "Languages" %}</dt><dd>{{ cfg.languages|join:", " }}</dd>
+<dt>{% translate "AI integration" %}</dt><dd>{{ cfg.ai.provider|default:_("not connected") }} · {{ cfg.ai.model }} · {% translate "API key" %}: {% if cfg.ai.key_set %}{% translate "set" %}{% else %}{% translate "not set" %}{% endif %}</dd>
+<dt>{% translate "Text recognition" %}</dt><dd>{{ cfg.ocr_provider }}</dd>
+<dt>{% translate "E-mail notifications" %}</dt><dd>{% if cfg.email_enabled %}{% translate "On" %}{% else %}{% translate "Off (mocked)" %}{% endif %}</dd>
+<dt>{% translate "Push notifications" %}</dt><dd>{% translate "Placeholder (not available)" %}</dd>
+<dt>{% translate "Notification scheduler" %}</dt><dd>{% with st=cfg.ops.scheduler.status %}<span class="pill {% if st == 'ok' %}pill--ok{% else %}pill--bad{% endif %}">{{ st }}</span>{% endwith %}{% if cfg.ops.scheduler.minutes_ago is not None %} · {% blocktranslate with m=cfg.ops.scheduler.minutes_ago trimmed %}last run {{ m }} min ago{% endblocktranslate %}{% endif %}</dd>
+<dt>{% translate "Encrypted backups" %}</dt><dd>{% with st=cfg.ops.backups.status %}<span class="pill {% if st == 'ok' %}pill--ok{% else %}pill--bad{% endif %}">{{ st }}</span>{% endwith %}{% if cfg.ops.backups.hours_ago is not None %} · {% blocktranslate with h=cfg.ops.backups.hours_ago trimmed %}last backup {{ h }} h ago{% endblocktranslate %}{% endif %}</dd>
+<dt>{% translate "Virus scanner" %}</dt><dd>{% with st=cfg.ops.malware_scanner %}<span class="pill {% if st == 'ok' %}pill--ok{% elif st == 'off' %}pill--warn{% else %}pill--bad{% endif %}">{{ st }}</span>{% endwith %}</dd>
+<dt>{% translate "Notification deliveries (24 h)" %}</dt><dd>{% for k, v in cfg.ops.notifications_24h.items %}{{ k }}: {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</dd>
+<dt>{% translate "Requests (this worker)" %}</dt><dd>{{ cfg.ops.requests.requests }} · 5xx: {{ cfg.ops.requests.server_errors }} · p95: {{ cfg.ops.requests.latency_ms_p95|default:"—" }} ms</dd>
+<dt>{% translate "Database" %}</dt><dd>{% if cfg.health.database %}<span class="pill pill--ok">{% translate "OK" %}</span>{% else %}<span class="pill pill--bad">{% translate "Problem" %}</span>{% endif %}</dd>
+<dt>{% translate "Storage" %}</dt><dd>{% if cfg.health.media and cfg.health.private_media %}<span class="pill pill--ok">{% translate "Writable" %}</span>{% else %}<span class="pill pill--bad">{% translate "Problem" %}</span>{% endif %}{% if cfg.health.disk_free_percent is not None %} · {% blocktranslate with p=cfg.health.disk_free_percent trimmed %}{{ p }} % disk free{% endblocktranslate %}{% endif %}</dd>
+</dl></section>
+<section class="card"><div class="card__head"><h2>{% translate "Rate limits" %}</h2></div><dl class="kv">{% for k, v in cfg.limits.items %}<dt><code>{{ k }}</code></dt><dd>{{ v }}</dd>{% endfor %}</dl></section>
+</div>
+<section class="card"><div class="card__head"><h2>{% translate "Feature flags" %}</h2></div>
+<p class="muted small">{% translate "Only optional modules can be switched off. Authentication, permissions, consent, medical safety and audit logging can never be disabled. Switching a module off hides it on the web and in the API; no data is deleted." %}</p>
+<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Module" %}</th><th scope="col">{% translate "State" %}</th><th scope="col">{% translate "Last change" %}</th>{% if 'manage_feature_flags' in caps %}<th scope="col">{% translate "Change" %}</th>{% endif %}</tr></thead><tbody>
+{% for key, label, enabled, row in flags %}<tr><td><strong>{{ label }}</strong><br><code class="muted small">{{ key }}</code></td><td>{% if enabled %}<span class="pill pill--ok">{% translate "On" %}</span>{% else %}<span class="pill pill--bad">{% translate "Off" %}</span>{% endif %}</td><td class="small">{% if row %}{{ row.updated_by.email|default:"—" }} · {{ row.updated_at|date:"j M Y, H:i" }}{% else %}{% translate "Default" %}{% endif %}</td>
+{% if 'manage_feature_flags' in caps %}<td><form class="stack" method="post" data-confirm="{% translate 'Change this feature flag?' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="enabled" value="{% if enabled %}0{% else %}1{% endif %}">{% include 'platform_admin/_reason.html' with id=key password=True %}<button class="btn btn--ghost btn--sm" type="submit">{% if enabled %}{% translate "Switch off" %}{% else %}{% translate "Switch on" %}{% endif %}</button></form></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

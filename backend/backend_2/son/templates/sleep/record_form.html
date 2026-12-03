@@ -1,0 +1,23 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% if zapis %}{% translate "Edit sleep record" %}{% else %}{% translate "Add sleep record" %}{% endif %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Sleep & Recovery" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div>
+  <p class="eyebrow"><a href="{% url 'sleep:dashboard' %}">{% translate "Sleep & Recovery" %}</a></p>
+  <h1>{% if zapis %}{% translate "Edit sleep record" %}{% else %}{% translate "Add sleep record" %}{% endif %}</h1>
+  <p class="muted">{% blocktranslate with tz=user.timezone trimmed %}Times use the time zone of this profile ({{ tz }}). A period that crosses midnight counts for the day you woke up.{% endblocktranslate %}</p>
+</div></section>
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}<div class="alert alert--error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include 'includes/field.html' with field=form.sleep_type %}
+  <div class="form__row">{% include 'includes/field.html' with field=form.sleep_start %}{% include 'includes/field.html' with field=form.woke_at %}</div>
+  <div class="form__row">{% include 'includes/field.html' with field=form.awake_minutes %}{% include 'includes/field.html' with field=form.awakenings %}</div>
+  {% include 'includes/field.html' with field=form.quality %}
+  {% include 'includes/field.html' with field=form.notes %}
+  <p class="muted small">{% translate "Notes stay private to this profile. They are not translated, not sent to AI and not written to administrative logs." %}</p>
+  <div class="form-actions form-actions--inline"><button class="btn btn--primary" type="submit">{% translate "Save" %}</button><a class="btn btn--ghost" href="{% url 'sleep:dashboard' %}">{% translate "Cancel" %}</a></div>
+</form>
+{% endblock %}

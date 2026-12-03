@@ -1,0 +1,191 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MY HEALTH\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: static/js/pharmacy-map.js
+#, python-format
+msgid "%(distance)s away"
+msgstr "%(distance)s от вас"
+
+#: static/js/sleep-charts.js
+#, python-format
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s ч %(m)s мин"
+
+#: static/js/health-charts.js
+#, python-format
+msgid "%(label)s chart, %(count)s records, %(period)s"
+msgstr "График «%(label)s», записей: %(count)s, %(period)s"
+
+#: static/js/sleep-charts.js
+#, python-format
+msgid "%(n)s recorded days"
+msgstr "записано дней: %(n)s"
+
+#: static/js/lab-charts.js
+#, python-format
+msgid "%(name)s: %(count)s results over time"
+msgstr "%(name)s: результатов во времени — %(count)s"
+
+#: static/js/lab-charts.js
+msgid "Above lab range"
+msgstr "Выше диапазона лаборатории"
+
+#: static/js/health-charts.js
+msgid "Add a record"
+msgstr "Добавить запись"
+
+#: static/js/notifications.js
+msgid "Allowed in this browser."
+msgstr "Разрешено в этом браузере."
+
+#: static/js/pharmacy-map.js
+msgid "Asking your browser for your location…"
+msgstr "Запрашиваем местоположение у браузера…"
+
+#: static/js/lab-charts.js
+msgid "Below lab range"
+msgstr "Ниже диапазона лаборатории"
+
+#: static/js/sleep-charts.js
+msgid "below the recommended range"
+msgstr "ниже рекомендуемого диапазона"
+
+#: static/js/sleep-charts.js
+msgid "Below the recommended range"
+msgstr "Ниже рекомендуемого диапазона"
+
+#: static/js/notifications.js
+msgid "Blocked in this browser. You can allow them in the browser site settings."
+msgstr "Заблокировано в этом браузере. Разрешить можно в настройках сайта в браузере."
+
+#: static/js/notifications.js
+msgid "Could not load notifications. Open the center instead."
+msgstr "Не удалось загрузить уведомления. Откройте центр уведомлений."
+
+#: static/js/health-charts.js
+msgid "Date"
+msgstr "Дата"
+
+#: static/js/pharmacy-map.js
+msgid "DEMO — not a real pharmacy"
+msgstr "ДЕМО — не настоящая аптека"
+
+#: static/js/health-charts.js
+msgid "Diastolic"
+msgstr "Диастолическое"
+
+#: static/js/pharmacy-map.js
+msgid "distance unknown"
+msgstr "расстояние неизвестно"
+
+#: static/js/sleep-charts.js
+msgid "Fell asleep"
+msgstr "Заснул(а)"
+
+#: static/js/sleep-charts.js
+msgid "h"
+msgstr "ч"
+
+#: static/js/lab-charts.js
+msgid "Lab range:"
+msgstr "Диапазон лаборатории:"
+
+#: static/js/pharmacy-map.js
+msgid "Location not available or not allowed. The list stays as it is."
+msgstr "Местоположение недоступно или не разрешено. Список остаётся без изменений."
+
+#: static/js/analytics-charts.js
+msgid "No doses in this period."
+msgstr "За этот период доз нет."
+
+#: static/js/notifications.js
+msgid "No notifications yet."
+msgstr "Уведомлений пока нет."
+
+#: static/js/analytics-charts.js
+msgid "no past doses"
+msgstr "прошедших доз нет"
+
+#: static/js/lab-charts.js
+msgid "No plain numeric results to draw. See the table below."
+msgstr "Нет простых числовых результатов для графика. См. таблицу ниже."
+
+#: static/js/sleep-charts.js
+msgid "No records in this period."
+msgstr "За этот период записей нет."
+
+#: static/js/health-charts.js
+#, python-format
+msgid "No records of this kind in this period: %(label)s."
+msgstr "За этот период нет записей типа «%(label)s»."
+
+#: static/js/notifications.js
+msgid "Not allowed yet. MY HEALTH only asks when you press the button."
+msgstr "Пока не разрешено. MY HEALTH спрашивает только при нажатии кнопки."
+
+#: static/js/lab-charts.js
+msgid "not printed"
+msgstr "не напечатан"
+
+#: static/js/lab-charts.js
+msgid "Range unknown"
+msgstr "Диапазон неизвестен"
+
+#: static/js/sleep-charts.js
+msgid "Recommended range"
+msgstr "Рекомендуемый диапазон"
+
+#: static/js/sleep-charts.js
+msgid "Recorded sleep"
+msgstr "Записанный сон"
+
+#: static/js/assistant.js
+msgid "Sending…"
+msgstr "Отправка…"
+
+#: static/js/health-charts.js
+msgid "Show data table"
+msgstr "Показать таблицу данных"
+
+#: static/js/pharmacy-map.js
+msgid "Sorted by straight-line distance from you. Your location was not sent anywhere."
+msgstr "Отсортировано по расстоянию по прямой от вас. Ваше местоположение никуда не отправлялось."
+
+#: static/js/health-charts.js
+msgid "Systolic"
+msgstr "Систолическое"
+
+#: static/js/lab-charts.js
+msgid "Text result"
+msgstr "Текстовый результат"
+
+#: static/js/notifications.js
+msgid "This browser does not support notifications. Reminders are shown on this page."
+msgstr "Этот браузер не поддерживает уведомления. Напоминания показываются на этой странице."
+
+#: static/js/health-charts.js static/js/lab-charts.js
+msgid "Use left and right arrow keys to read values"
+msgstr "Используйте стрелки влево и вправо, чтобы прочитать значения"
+
+#: static/js/health-charts.js
+msgid "Value"
+msgstr "Значение"
+
+#: static/js/lab-charts.js
+msgid "Within lab range"
+msgstr "В диапазоне лаборатории"
+
+#: static/js/sleep-charts.js
+msgid "Woke up"
+msgstr "Проснулся(лась)"
+
+#: static/js/pharmacy-map.js
+msgid "You (only shown in your browser)"
+msgstr "Вы (показано только в вашем браузере)"

@@ -1,0 +1,20 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "AI operations" %}{% endblock %}
+{% block page %}
+{% translate "AI operations" as heading %}{% translate "Request metadata of the last 30 days. Prompts, requests, answers, conversations and API keys are never shown. This does not measure answer quality." as intro %}
+{% include 'platform_admin/_head.html' %}
+<div class="admin-grid">
+<div class="card"><span class="metric__label">{% translate "Integration" %}</span><strong class="metric__value">{% if data.configured %}{% translate "Connected" %}{% else %}{% translate "Not connected" %}{% endif %}</strong><p class="metric__def">{% translate "Provider" %}: {{ data.provider|default:"—" }} · {% translate "Model" %}: {{ data.model }}{% if not data.configured %} · {% translate "tests use mocks only" %}{% endif %}</p></div>
+<div class="card"><span class="metric__label">{% translate "Requests" %}</span><strong class="metric__value">{{ data.total }}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Successful" %}</span><strong class="metric__value">{{ data.ok }}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Failed" %}</span><strong class="metric__value">{{ data.failed }}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Average duration" %}</span><strong class="metric__value">{% if data.avg_ms is not None %}{{ data.avg_ms }} ms{% else %}—{% endif %}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Tokens (in / out)" %}</span><strong class="metric__value">{{ data.input_tokens|default:"—" }} / {{ data.output_tokens|default:"—" }}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Rate-limited by provider" %}</span><strong class="metric__value">{{ data.rate_limited }}</strong><p class="metric__def">{% blocktranslate with h=data.limits.per_hour d=data.limits.per_day m=data.limits.per_minute trimmed %}User limits: {{ h }}/hour, {{ d }}/day, {{ m }} messages/minute.{% endblocktranslate %}</p></div>
+</div>
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "By status" %}</h2></div>{% if data.by_status %}<ul class="mini-list">{% for k, n in data.by_status.items %}<li class="hbar"><span>{{ k }}</span><span class="pill">{{ n }}</span><span></span></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No AI requests recorded") %}{% endif %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Safe error categories" %}</h2></div>{% if data.errors %}<ul class="mini-list">{% for k, n in data.errors.items %}<li class="hbar"><span>{{ k }}</span><span class="pill">{{ n }}</span><span></span></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No errors") %}{% endif %}</section>
+</div>
+<p class="muted small">{% translate "System prompts cannot be edited here. AI credentials stay in environment variables." %}</p>
+{% endblock %}

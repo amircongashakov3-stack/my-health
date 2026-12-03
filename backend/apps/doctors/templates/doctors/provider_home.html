@@ -1,0 +1,32 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Provider dashboard — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Provider" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Provider dashboard" %}</p>
+    <h1>{{ doctor.full_name }}</h1>
+    <p>{% include 'doctors/_source.html' with obj=doctor %}{% if unread %} · <a href="{% url 'provider:conversations' %}">{% blocktranslate count counter=unread trimmed %}{{ counter }} unread message{% plural %}{{ counter }} unread messages{% endblocktranslate %}</a>{% endif %}</p>
+    <p class="muted small">{% blocktranslate with timezone=doctor.timezone trimmed %}You see only appointments with you and the patient name for each. No other medical records or family members are shared. Times in {{ timezone }}.{% endblocktranslate %}</p>
+  </div>
+</section>
+{% include 'doctors/_provider_nav.html' with tab='home' %}
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Requests waiting for you" %}</h2><span class="count-badge count-badge--soft">{{ requested|length }}</span></div>
+  {% if requested %}<ul class="appt-list">{% for a in requested %}{% include 'doctors/_provider_row.html' %}{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "No pending requests." %}</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card__head"><h2>{% translate "Confirmed" %}</h2></div>
+  {% if confirmed %}<ul class="appt-list">{% for a in confirmed %}{% include 'doctors/_provider_row.html' %}{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "No confirmed appointments." %}</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card__head"><h2>{% translate "Recent history" %}</h2></div>
+  {% if recent %}<ul class="appt-list">{% for a in recent %}{% include 'doctors/_provider_row.html' %}{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "Nothing yet." %}</p>{% endif %}
+</section>
+{% endblock %}

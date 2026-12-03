@@ -1,0 +1,28 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Platform analytics" %}{% endblock %}
+{% block page %}
+{% translate "Platform analytics" as heading %}{% blocktranslate asvar intro with k=min_group trimmed %}Privacy-preserving counts without third-party tracking. Groups smaller than {{ k }} are shown as “&lt;{{ k }}”. No diagnoses, lab values or individual health statistics.{% endblocktranslate %}
+{% include 'platform_admin/_head.html' %}
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Registrations by month" %}</h2></div>{% translate "Registrations by month" as label %}{% include 'platform_admin/_bars.html' with rows=months %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Accounts by last sign-in month" %}</h2></div><p class="muted small">{% translate "Only the last sign-in is stored, so earlier activity of the same account is not counted (a lower bound)." %}</p>{% include 'platform_admin/_list.html' with items=active_months %}</section>
+</div>
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Countries" %}</h2></div>{% include 'platform_admin/_list.html' with items=countries %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Cities" %}</h2></div>{% include 'platform_admin/_list.html' with items=cities %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Interface languages" %}</h2></div>{% include 'platform_admin/_list.html' with items=langs %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Module usage" %}</h2></div><p class="muted small">{% translate "Number of medical profiles with at least one record in each module." %}</p>{% include 'platform_admin/_list.html' with items=modules %}</section>
+</div>
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Provider directory" %}</h2></div><dl class="kv">
+<dt>{% translate "Applications" %}</dt><dd>{% for k, n in providers.applications.items %}<span class="pill">{{ k }}: {{ n }}</span> {% empty %}—{% endfor %}</dd>
+<dt>{% translate "Doctors by source" %}</dt><dd>{% for k, n in providers.doctors_by_source %}<span class="pill{% if k == 'demo' %} pill--demo{% endif %}">{{ k }}: {{ n }}</span> {% empty %}—{% endfor %}</dd>
+<dt>{% translate "Clinics by source" %}</dt><dd>{% for k, n in providers.clinics_by_source %}<span class="pill{% if k == 'demo' %} pill--demo{% endif %}">{{ k }}: {{ n }}</span> {% empty %}—{% endfor %}</dd>
+<dt>{% translate "Reviews" %}</dt><dd>{% for k, n in providers.reviews.items %}<span class="pill">{{ k }}: {{ n }}</span> {% empty %}—{% endfor %}</dd></dl></section>
+<section class="card"><div class="card__head"><h2>{% translate "Support, notifications and AI" %}</h2></div><dl class="kv">
+<dt>{% translate "Tickets by status" %}</dt><dd>{% for k, n in tickets.by_status.items %}<span class="pill">{{ k }}: {{ n }}</span> {% empty %}—{% endfor %}</dd>
+<dt>{% translate "Deliveries" %}</dt><dd>{% for k, n in notif.by_status.items %}<span class="pill">{{ k }}: {{ n }}</span> {% empty %}—{% endfor %}</dd>
+<dt>{% translate "AI requests (30 days)" %}</dt><dd>{{ ai.total }}</dd></dl></section>
+</div>
+<p class="muted small">{% translate "No revenue, subscription or financial metrics exist in MY HEALTH." %}</p>
+{% endblock %}

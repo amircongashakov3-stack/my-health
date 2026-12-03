@@ -1,0 +1,47 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{{ target.email }}{% endblock %}
+{% block page %}
+{% url 'management:users' as crumb_url %}{% translate "Users" as crumb %}
+{% include 'platform_admin/_head.html' with heading=target.display_name intro=target.email %}
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Account" %}</h2></div>
+<dl class="kv">
+  <dt>{% translate "Status" %}</dt><dd>{% if target.is_active %}<span class="pill pill--ok">{% translate "Active" %}</span>{% else %}<span class="pill pill--bad">{% translate "Suspended" %}</span>{% endif %}</dd>
+  <dt>{% translate "Joined" %}</dt><dd>{{ target.date_joined|date:"j M Y, H:i" }}</dd>
+  <dt>{% translate "Last sign-in" %}</dt><dd>{{ target.last_login|date:"j M Y, H:i"|default:"—" }}</dd>
+  <dt>{% translate "Location" %}</dt><dd>{{ target.city|default:"—" }}</dd>
+  <dt>{% translate "Language" %}</dt><dd>{{ target.language }}</dd>
+  <dt>{% translate "Provider access" %}</dt><dd>{% if is_provider %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</dd>
+  <dt>{% translate "Roles" %}</dt><dd>{% for r in target_role_labels %}<span class="pill pill--warn">{{ r }}</span> {% empty %}—{% endfor %}</dd>
+  <dt>{% translate "Password" %}</dt><dd class="muted small">{% translate "Never shown. Administrators cannot read or set passwords; the user resets it with their e-mail." %}</dd>
+</dl>
+<p class="muted small">{% translate "Medical records, family profiles and conversations of this account are not available in administration. Impersonation is not possible." %}</p>
+</section>
+<section class="card"><div class="card__head"><h2>{% translate "Recent security events" %}</h2></div>
+{% if events %}<ul class="mini-list">{% for e in events %}<li class="hbar"><span>{{ e.get_action_display }}</span><span class="muted small">{{ e.created_at|date:"j M Y, H:i" }}</span><span class="muted small">{{ e.ip_address|default:"" }}</span></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No events") %}{% endif %}
+{% if admin_events %}<h3 class="section-title">{% translate "Administrative actions on this account" %}</h3><ul class="mini-list">{% for e in admin_events %}<li><span class="small"><strong>{{ e.get_action_display }}</strong> · {{ e.metadata.step|default:"" }} · {{ e.user.email|default:"—" }} · {{ e.created_at|date:"j M Y, H:i" }}</span><br><span class="muted small">{{ e.metadata.reason }}</span></li>{% endfor %}</ul>{% endif %}
+</section>
+</div>
+{% if 'manage_users' in caps and target.pk != user.pk %}
+<section class="card"><div class="card__head"><h2>{% translate "Account actions" %}</h2></div>
+<div class="two-col">
+{% if target.is_active %}
+<form class="action-box" method="post" action="{% url 'management:user_action' target.pk %}" data-confirm="{% translate 'Suspend this account? All its sessions end immediately. Its records are kept.' %}">{% csrf_token %}<input type="hidden" name="action" value="suspend">
+  <h3>{% translate "Suspend account" %}</h3>{% include 'platform_admin/_reason.html' with id='suspend' password=True %}<button class="btn btn--danger btn--sm" type="submit">{% translate "Suspend" %}</button></form>
+{% else %}
+<form class="action-box" method="post" action="{% url 'management:user_action' target.pk %}" data-confirm="{% translate 'Reactivate this account?' %}">{% csrf_token %}<input type="hidden" name="action" value="reactivate">
+  <h3>{% translate "Reactivate account" %}</h3>{% include 'platform_admin/_reason.html' with id='reactivate' password=True %}<button class="btn btn--primary btn--sm" type="submit">{% translate "Reactivate" %}</button></form>
+{% endif %}
+<form class="action-box" method="post" action="{% url 'management:user_action' target.pk %}" data-confirm="{% translate 'End all sessions of this account? The person must sign in again.' %}">{% csrf_token %}<input type="hidden" name="action" value="revoke_sessions">
+  <h3>{% translate "End all sessions" %}</h3>{% include 'platform_admin/_reason.html' with id='sessions' %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "End sessions" %}</button></form>
+</div></section>
+{% endif %}
+{% if assignable and target.pk != user.pk %}
+<section class="card"><div class="card__head"><h2>{% translate "Administrative roles" %}</h2></div>
+<form method="post" action="{% url 'management:user_action' target.pk %}" data-confirm="{% translate 'Change the administrative roles of this account?' %}">{% csrf_token %}<input type="hidden" name="action" value="roles">
+  <p class="muted small">{% translate "You can only grant or remove roles that do not exceed your own permissions. A role never opens patients' medical records." %}</p>
+  <fieldset class="stack">{% for key, label in assignable %}<label class="check"><input type="checkbox" class="checkbox" name="roles" value="{{ key }}"{% if key in target_roles %} checked{% endif %}> {{ label }}</label>{% endfor %}</fieldset>
+  {% include 'platform_admin/_reason.html' with id='roles' password=True %}
+  <button class="btn btn--primary btn--sm" type="submit">{% translate "Save roles" %}</button></form>
+</section>{% endif %}
+{% endblock %}

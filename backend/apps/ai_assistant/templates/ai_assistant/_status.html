@@ -1,0 +1,5 @@
+{% load i18n %}{% if status.available %}
+  <div class="notice notice--info notice--block" role="note">{% include 'includes/icon.html' with name='info' %}<p><strong>{% translate "AI connected." %}</strong> {{ status.message }}</p></div>
+{% else %}
+  <div class="notice notice--warn notice--block" role="note">{% include 'includes/icon.html' with name='info' %}<p><strong>{% translate "AI unavailable." %}</strong> {{ status.message }}</p></div>
+{% endif %}

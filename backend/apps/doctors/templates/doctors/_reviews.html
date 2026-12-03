@@ -1,0 +1,17 @@
+{% load i18n %}{% if reviews %}
+  <ul class="review-list">
+    {% for r in reviews %}
+      <li class="review">
+        <div class="review__head"><span class="rating" aria-label="{{ r.rating }} out of 5">{% for i in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %}</span> <span class="muted small">{% blocktranslate with created_at=r.created_at|date:"j M Y" trimmed %}{{ created_at }} · patient (name not shown){% endblocktranslate %}</span></div>
+        {% if r.comment %}<p>{{ r.comment|linebreaksbr }}</p>{% endif %}
+        <details class="review__report"><summary class="muted small">{% translate "Report" %}</summary>
+          <form method="post" action="{% url 'doctors:review_report' r.pk %}" class="inline-form">{% csrf_token %}
+            <label class="field__label" for="rr-{{ r.pk }}">{% translate "Why should a moderator check it?" %}</label>
+            <input class="input input--sm" id="rr-{{ r.pk }}" name="reason" maxlength="300" required>
+            <button class="btn btn--ghost btn--sm" type="submit">{% translate "Send report" %}</button>
+          </form>
+        </details>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}<p class="muted">{% translate "No reviews yet. Ratings are never invented." %}</p>{% endif %}

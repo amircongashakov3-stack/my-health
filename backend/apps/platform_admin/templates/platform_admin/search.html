@@ -1,0 +1,10 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Search" %}{% endblock %}
+{% block page %}
+{% translate "Search" as heading %}{% translate "Results only from areas your role may see. Medical records are never searched." as intro %}
+{% include 'platform_admin/_head.html' %}
+{% if q|length < 2 %}{% translate "Type at least 2 characters." as title %}{% include 'platform_admin/_empty.html' with title=title %}
+{% else %}{% for name, items in groups %}<section class="card"><div class="card__head"><h2>{{ name }}</h2></div>
+  {% if items %}<ul class="link-list">{% for title, sub, url in items %}<li><a href="{{ url }}"><strong>{{ title }}</strong> <span class="muted small">{{ sub }}</span></a></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No results") %}{% endif %}</section>
+{% empty %}{% include 'platform_admin/_empty.html' with title=_("No results") %}{% endfor %}{% endif %}
+{% endblock %}

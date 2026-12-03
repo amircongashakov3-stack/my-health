@@ -1,0 +1,27 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Pharmacy prices — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Pharmacy prices" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'alternatives:product' product.pk %}">{{ product.brand_name }}</a></p>
+    <h1>{% translate "Prices and availability" %} {% include 'alternatives/_badges.html' with p=product %}</h1>
+    <p class="muted">{% translate "From Pharmacy Finder, only in" %} {% if no_city %}{% translate "your city" %}{% else %}{{ user.city.label }}{% endif %}{% translate ". Prices are shown as reported, with their source and date; currencies are never converted." %}</p>
+  </div>
+</section>
+{% include 'alternatives/_notices.html' %}
+<section class="card">
+  {% if no_city %}
+    <p class="muted">{% translate "Choose your city in" %} <a href="{% url 'accounts:profile' %}#location">{% translate "your profile" %}</a> {% translate "to see pharmacy prices." %}</p>
+  {% elif offers %}
+    {% if currency_groups|length > 1 %}<p class="muted small">{% translate "Prices in different currencies are listed separately and are not converted." %}</p>{% endif %}
+    {% for currency, group in currency_groups %}
+      {% if currency_groups|length > 1 %}<h3 class="currency-head">{{ currency|default:_("Unknown currency") }}</h3>{% endif %}
+      <ul class="offers">{% for offer in group %}{% include 'pharmacies/_offer_row.html' with show_pharmacy=True show_medicine=True %}{% endfor %}</ul>
+    {% endfor %}
+  {% else %}
+    <p class="muted">{% blocktranslate with name=user.city.label trimmed %}No pharmacy in {{ name }} reports this product.{% endblocktranslate %}{% if not product.catalog_items.exists %} {% translate "It is not linked to any pharmacy catalogue item." %}{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Pharmacy Finder — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Pharmacy Finder" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Pharmacy Finder" %}</p>
+    <h1>{% translate "Choose your city first" %}</h1>
+  </div>
+</section>
+<section class="card empty-card">
+  <span class="empty-card__icon">{% include 'includes/icon.html' with name='pin' %}</span>
+  <h2>{% translate "Which city are you in?" %}</h2>
+  <p class="muted">{% translate "Pharmacy Finder shows pharmacies only in the city set in your profile — never in other cities. Your device location is not used for this." %}</p>
+  <div class="empty-card__actions"><a class="btn btn--primary" href="{% url 'accounts:profile' %}#location">{% translate "Set my city" %}</a></div>
+</section>
+{% endblock %}

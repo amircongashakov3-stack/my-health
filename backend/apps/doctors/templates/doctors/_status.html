@@ -1,0 +1,1 @@
+{% load i18n %}<span class="appt-status appt-status--{{ a.status }}">{{ a.get_status_display }}</span>{% if a.is_simulated %} <span class="src src--demo" title="{% translate 'DEMO doctor — nothing is booked' %}">{% translate "Simulated" %}</span>{% endif %}

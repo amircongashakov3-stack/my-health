@@ -1,0 +1,80 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% blocktranslate trimmed %}Review lab report — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Review lab report" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reports:list' %}">{% translate "Lab Reports" %}</a></p>
+    <h1>{% if report.is_confirmed %}{% translate "Edit lab report" %}{% else %}{% translate "Check and confirm" %}{% endif %}</h1>
+    <p class="muted">{% translate "Compare every row with the document. Correct what is wrong, fill in what is missing, and tick each row when it matches. Unconfirmed results are never used in trends." %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'reports:delete' report.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete" %}</a>
+  </div>
+</section>
+
+{% if report.is_confirmed %}<div class="notice notice--info notice--block">{% include 'includes/icon.html' with name='info' %}<p>{% translate "This report is confirmed. Saving changes returns it to “Needs your review” (and out of your trends) until you confirm it again." %}</p></div>{% endif %}
+
+{% if report.source != 'manual' %}
+  <div class="recognition recognition--{{ report.recognition_status }}">
+    <strong>{{ report.get_recognition_status_display }}</strong>
+    {% if report.recognition_message %}<span>{% translate report.recognition_message %}</span>{% endif %}
+    {% if report.recognition_provider %}<span class="muted small">{% blocktranslate with recognition_provider=report.recognition_provider trimmed %}Read by: {{ recognition_provider }}{% endblocktranslate %}{% if report.ai_consent_at %} {% blocktranslate with ai_consent_at=report.ai_consent_at|date:"j M Y, H:i" trimmed %}· sent with your consent on {{ ai_consent_at }}{% endblocktranslate %}{% endif %}</span>{% endif %}
+  </div>
+{% endif %}
+
+<div class="review-layout{% if not report.document %} review-layout--single{% endif %}">
+  {% if report.document %}
+  <aside class="card doc-viewer" aria-label="{% translate 'Original document' %}">
+    <div class="card__head">
+      <h2>{% translate "Original" %}</h2>
+      <a class="link-arrow" href="{% url 'reports:document' report.pk %}" target="_blank" rel="noopener">{% translate "Open full size" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    <a class="doc-viewer__delete" href="{% url 'reports:document_delete' report.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete document only" %}</a>
+    <div class="doc-viewer__pages">
+      {% for page in pages %}<img src="{% url 'reports:document_page' report.pk page %}" alt="Lab report page {{ page }}"{% if not forloop.first %} loading="lazy"{% endif %}>{% endfor %}
+    </div>
+    {% if report.recognised_text %}<details class="raw-text"><summary>{% translate "Text that was read" %}</summary><pre>{{ report.recognised_text }}</pre></details>{% endif %}
+  </aside>
+  {% endif %}
+
+  <form method="post" class="review-form" novalidate data-review-form>
+    {% csrf_token %}
+    {{ formset.management_form }}
+    {% if form.non_field_errors or formset.non_form_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }} {{ formset.non_form_errors|join:" " }}</div>{% endif %}
+    {% if report.unread_pages %}<p class="notice notice--warn">{% include 'includes/icon.html' with name='info' %}<span>{% blocktranslate count counter=report.unread_pages|length with unread_pages=report.unread_pages|join:", " trimmed %}Page {{ unread_pages }} could not be read on this server (no text layer). Enter results from it yourself.{% plural %}Pages {{ unread_pages }} could not be read on this server (no text layer). Enter results from them yourself.{% endblocktranslate %}</span></p>{% endif %}
+    {% if report.skipped_lines %}<details class="raw-text card" open><summary>{% blocktranslate count counter=report.skipped_lines|length trimmed %}{{ counter }} line that did not become result rows{% plural %}{{ counter }} lines that did not become result rows{% endblocktranslate %}</summary><p class="muted small">{% translate "If any of these is a result, add it with “Add result”." %}</p><ul class="review-skipped">{% for line in report.skipped_lines %}<li>{{ line }}</li>{% endfor %}</ul></details>{% endif %}
+    <section class="card form">
+      <h2 class="card-title">{% translate "Report details" %}</h2>
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.lab_name %}
+        {% include 'includes/field.html' with field=form.collected_on %}
+      </div>
+      {% include 'includes/field.html' with field=form.number_format %}
+      {% if format_hint and not report.number_format %}<p class="muted small">{% translate "Hint: the document's unambiguous numbers seem to use a decimal" %} {% if format_hint == 'comma' %}{% translate "comma (e.g. 5,6)" %}{% else %}{% translate "point (e.g. 5.6)" %}{% endif %}{% translate ". Check the document before choosing." %}</p>{% endif %}
+      {% include 'includes/field.html' with field=form.title %}
+      {% include 'includes/field.html' with field=form.notes %}
+    </section>
+
+    <h2 class="section-title">{% translate "Results" %}</h2>
+    <div class="items" data-items>
+      {% for f in formset %}{% include 'reports/_result_form.html' with index=forloop.counter %}{% empty %}
+        <p class="muted items-empty" data-items-empty>{% translate "No results yet. Add each row from the report." %}</p>
+      {% endfor %}
+    </div>
+    <template data-item-template>{% include 'reports/_result_form.html' with f=formset.empty_form index='' %}</template>
+    <button type="button" class="btn btn--ghost btn--sm add-item" data-add-item>{% include 'includes/icon.html' with name='plus' %} {% translate "Add result" %}</button>
+
+    <div class="form-actions">
+      <button type="submit" name="action" value="save" class="btn btn--ghost">{% translate "Save draft" %}</button>
+      <button type="submit" name="action" value="confirm" class="btn btn--primary">{% translate "Confirm results" %}</button>
+    </div>
+  </form>
+</div>
+{% include 'includes/lab_disclaimer.html' %}
+{% endblock %}
+
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/prescriptions.js' %}" defer></script>{% endblock %}

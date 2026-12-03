@@ -1,0 +1,29 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Tests over time — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Tests over time" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reports:list' %}">{% translate "Lab Reports" %}</a></p>
+    <h1>{% translate "Tests over time" %}</h1>
+    <p class="muted">{% translate "Only results from reports you confirmed. Tests with different units are kept apart; nothing is converted." %}</p>
+  </div>
+</section>
+<section class="card">
+  {% if rows %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">{% translate "Test" %}</th><th scope="col">{% translate "Unit" %}</th><th scope="col" class="num">{% translate "Results" %}</th><th scope="col">{% translate "Latest" %}</th><th scope="col">{% translate "Compared with the lab's range" %}</th></tr></thead>
+        <tbody>{% for row in rows %}<tr>
+          <th scope="row"><a href="{% url 'reports:analyte' row.analyte.pk %}">{{ row.analyte.name }}</a></th>
+          <td>{{ row.analyte.unit|default:"—" }}</td><td class="num">{{ row.count }}</td>
+          <td>{{ row.last.value_text }} · {{ row.last.report.date|date:"j M Y" }}</td>
+          <td>{% include 'includes/lab_flag.html' with r=row.last %}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-inline"><p class="muted">{% translate "No confirmed results yet. Confirm a lab report to see trends." %}</p><a class="btn btn--ghost btn--sm" href="{% url 'reports:list' %}">{% translate "Lab reports" %}</a></div>
+  {% endif %}
+</section>
+{% endblock %}

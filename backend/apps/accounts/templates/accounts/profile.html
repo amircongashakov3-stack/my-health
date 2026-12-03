@@ -1,0 +1,81 @@
+{% extends 'app_base.html' %}
+{% load i18n sleep_tags %}
+{% block title %}{% blocktranslate trimmed %}My profile — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "My profile" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Account" %}</p>
+    <h1>{% translate "My profile" %}</h1>
+    <p class="muted">{% translate "Keep your details up to date. Your city decides which pharmacies you will see." %}</p>
+  </div>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="form profile-form" novalidate data-profile-form>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  <div class="card form-section">
+    <div class="form-section__intro">
+      <h2>{% translate "Photo" %}</h2>
+      <p class="muted small">{{ form.avatar.help_text }}</p>
+    </div>
+    <div class="avatar-editor">
+      <div data-avatar-preview>{% include 'includes/avatar.html' with u=user size='lg' %}</div>
+      <div class="avatar-editor__controls">
+        <label class="btn btn--ghost btn--sm" for="id_avatar">{% if user.avatar %}{% translate "Change photo" %}{% else %}{% translate "Upload photo" %}{% endif %}</label>
+        <input class="visually-hidden-file" type="file" name="avatar" id="id_avatar" accept="image/jpeg,image/png,image/webp" data-avatar-input>
+        {% if user.avatar %}
+          <label class="check"><input type="checkbox" name="avatar-clear" id="avatar-clear_id" class="checkbox"> <span>{% translate "Remove photo" %}</span></label>
+        {% endif %}
+        <span class="muted small" data-avatar-name></span>
+        {% for error in form.avatar.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-section">
+    <div class="form-section__intro">
+      <h2>{% translate "Personal details" %}</h2>
+      <p class="muted small">{% translate "Your name appears on your account and reports you create." %}</p>
+    </div>
+    <div class="form-section__fields">
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.first_name %}
+        {% include 'includes/field.html' with field=form.last_name %}
+      </div>
+      <div class="form__row">
+        <div>{% include 'includes/field.html' with field=form.birth_date %}{% age_label user as age %}{% if age %}<p class="muted small" data-age>{% blocktranslate trimmed %}Age: {{ age }} (calculated from the date of birth){% endblocktranslate %}</p>{% endif %}</div>
+        <div class="field">
+          <span class="field__label">{% translate "Email" %}</span>
+          <input class="input" type="email" value="{{ user.email }}" disabled aria-label="{% translate 'Email (cannot be changed here)' %}">
+          <div class="field__help">{% translate "Your sign-in email. It cannot be changed on this page." %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-section" id="location">
+    <div class="form-section__intro">
+      <h2>{% translate "Location &amp; region" %}</h2>
+      <p class="muted small">{% translate "Pharmacies are shown only for the city you choose here. Device location is never used without your permission." %}</p>
+    </div>
+    <div class="form-section__fields">
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.country %}
+        {% include 'includes/field.html' with field=form.city %}
+      </div>
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.language %}
+        {% include 'includes/field.html' with field=form.timezone %}
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a class="btn btn--ghost" href="{% url 'core:dashboard' %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--primary">{% translate "Save changes" %}</button>
+  </div>
+</form>
+{% endblock %}

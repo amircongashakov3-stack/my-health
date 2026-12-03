@@ -1,0 +1,63 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Notification settings — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Notifications" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'notifications:list' %}">{% translate "Notification center" %}</a></p>
+    <h1>{% translate "Notification settings" %}</h1>
+    <p class="muted">{% translate "Choose what you are notified about and how. E-mail and push are never turned on for you." %}</p>
+  </div>
+</section>
+
+<form method="post" class="form notif-settings">{% csrf_token %}
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Categories and channels" %}</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">{% translate "Category" %}</th><th scope="col">{% translate "In the app" %}</th><th scope="col">{% translate "E-mail" %}{% if not available.email %} <span class="muted small">{% translate "(not set up on this server)" %}</span>{% endif %}</th><th scope="col">{% translate "Push" %} <span class="muted small">{% translate "(not available yet)" %}</span></th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <th scope="row">{{ r.label }}{% if r.essential %}<br><span class="muted small">{% translate "Essential — always shown in the app" %}</span>{% endif %}</th>
+              <td><input type="checkbox" class="checkbox" name="{{ r.category }}-in_app" aria-label="{{ r.label }} in the app"{% if r.in_app %} checked{% endif %}{% if r.essential %} disabled{% endif %}></td>
+              <td><input type="checkbox" class="checkbox" name="{{ r.category }}-email" aria-label="{{ r.label }} by e-mail"{% if r.email %} checked{% endif %}{% if not available.email %} disabled{% endif %}></td>
+              <td><input type="checkbox" class="checkbox" name="{{ r.category }}-push" aria-label="{{ r.label }} by push" disabled></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">{% translate "Channel status:" %} {% for c in channels %}{{ c.label }} — {% if c.available %}{% translate "available" %}{% else %}{% translate "not available" %}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Reminders" %}</h2></div>
+    {% include 'includes/field.html' with field=form.dose_lead_minutes %}
+    <label class="check">{{ form.unrecorded_dose_reminders }} <span>{% translate 'Tell me when a dose was not recorded (never "take a double dose")' %}</span></label>
+    <label class="check">{{ form.course_end_reminders }} <span>{% translate "Tell me when a medication schedule is about to end" %}</span></label>
+    {% include 'includes/field.html' with field=form.appointment_lead_hours %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Family and privacy" %}</h2></div>
+    <label class="check">{{ form.family_notifications }} <span>{% translate "Notify me about family profiles I help manage as editor or caregiver. Owners of a child's profile are always notified; viewers never." %}</span></label>
+    <label class="check">{{ form.show_details_in_external }} <span>{% translate "Show medicine names and other details" %} <strong>{% translate "outside the app" %}</strong> {% translate '— browser pop-ups (also on a locked screen), e-mail and push. Off (recommended): they only say, for example, "You have a medication reminder."' %}</span></label>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Quiet hours" %}</h2></div>
+    <p class="muted small">{% translate "During quiet hours nothing is sent by e-mail or push; it is sent when quiet hours end. In-app notifications still appear." %}</p>
+    {% for error in form.non_field_errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+    <label class="check">{{ form.quiet_hours_enabled }} <span>{% translate "Use quiet hours" %}</span></label>
+    <div class="form__row">
+      {% include 'includes/field.html' with field=form.quiet_start %}
+      {% include 'includes/field.html' with field=form.quiet_end %}
+      {% include 'includes/field.html' with field=form.timezone %}
+    </div>
+  </section>
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% translate "Save settings" %}</button></div>
+</form>
+{% endblock %}

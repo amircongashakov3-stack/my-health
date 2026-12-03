@@ -1,0 +1,69 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Notifications — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Notifications" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Notification center" %}</p>
+    <h1>{% translate "Notifications" %}</h1>
+    <p class="muted">{% blocktranslate trimmed %}{{ unread }} unread. Reminders and updates from all of MY HEALTH.{% endblocktranslate %} <strong>{% translate "Not an emergency service" %}</strong> {% translate "— nobody monitors these messages; in an emergency contact your local emergency medical services." %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if unread %}<form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<input type="hidden" name="category" value="{{ category }}"><button class="btn btn--ghost btn--sm" type="submit">{% include 'includes/icon.html' with name='check' %} {% translate "Mark all as read" %}</button></form>{% endif %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'notifications:settings' %}">{% include 'includes/icon.html' with name='gear' %} {% translate "Settings" %}</a>
+  </div>
+</section>
+
+<nav class="notif-filters" aria-label="{% translate 'Filter notifications' %}">
+  <div class="segmented">
+    <a class="segmented__item{% if status == 'all' %} is-active{% endif %}" href="?category={{ category }}&status=all">{% translate "All" %}</a>
+    <a class="segmented__item{% if status == 'unread' %} is-active{% endif %}" href="?category={{ category }}&status=unread">{% translate "Unread" %}</a>
+    <a class="segmented__item{% if status == 'read' %} is-active{% endif %}" href="?category={{ category }}&status=read">{% translate "Read" %}</a>
+  </div>
+  <form method="get" class="notif-filters__cat">
+    <input type="hidden" name="status" value="{{ status }}">
+    <label class="visually-hidden-file" for="n-cat">{% translate "Category" %}</label>
+    <select class="input input--select input--sm" id="n-cat" name="category">
+      <option value="">{% translate "All categories" %}</option>
+      {% for value, label in categories %}<option value="{{ value }}"{% if value == category %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn--ghost btn--sm" type="submit">{% translate "Filter" %}</button>
+  </form>
+</nav>
+
+<section class="card">
+  {% if items %}
+    <ul class="center-list">
+      {% for n, target, ic in items %}
+        <li class="center-item{% if not n.read_at %} is-unread{% endif %} center-item--{{ n.category }}">
+          <span class="center-item__icon" aria-hidden="true">{% include 'includes/icon.html' with name=ic %}</span>
+          <div class="center-item__main">
+            <a class="center-item__title" href="{% url 'notifications:open' n.pk %}">{{ n.title }}</a>
+            {% if n.body %}<p class="small">{{ n.body }}</p>{% endif %}
+            <p class="muted small">
+              {{ n.get_category_display }}
+              {% if n.profile_id and n.profile_id != account.pk %} · <span class="profile-tag">{% include 'includes/icon.html' with name='family' %} {{ n.profile.display_name }}</span>{% endif %}
+              {% if n.is_demo %} · <span class="src src--demo">{% translate "DEMO — simulated" %}</span>{% endif %}
+              {% if n.priority == 'high' %} · <strong>{% translate "Important" %}</strong>{% endif %}
+              · <time datetime="{{ n.scheduled_for|date:'c' }}">{{ n.scheduled_for|date:"j M, H:i" }}</time>
+              {% if not n.read_at %} · <span class="unread-dot">{% translate "Unread" %}</span>{% endif %}
+            </p>
+          </div>
+          <div class="center-item__actions">
+            <form method="post" action="{% url 'notifications:mark' n.pk %}">{% csrf_token %}<input type="hidden" name="do" value="{% if n.read_at %}unread{% else %}read{% endif %}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--link btn--sm" type="submit">{% if n.read_at %}{% translate "Mark unread" %}{% else %}{% translate "Mark read" %}{% endif %}</button></form>
+            <form method="post" action="{% url 'notifications:dismiss' n.pk %}">{% csrf_token %}<button class="btn btn--link btn--sm" type="submit" aria-label="{% translate 'Remove notification' %}">{% translate "Remove" %}</button></form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}<nav class="pager" aria-label="{% translate 'Pages' %}">{% if page.has_previous %}<a class="btn btn--ghost btn--sm" href="?{{ query }}&page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}<span class="muted small">{% blocktranslate with number=page.number num_pages=page.paginator.num_pages trimmed %}Page {{ number }} of {{ num_pages }}{% endblocktranslate %}</span>{% if page.has_next %}<a class="btn btn--ghost btn--sm" href="?{{ query }}&page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
+  {% else %}
+    <div class="empty-inline empty-inline--center">
+      <span class="empty-card__icon">{% include 'includes/icon.html' with name='bell' %}</span>
+      <p class="muted">{% if category or status != 'all' %}{% translate "No notifications match this filter." %}{% else %}{% translate "No notifications yet. Medication reminders, appointment updates and other messages will appear here." %}{% endif %}</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

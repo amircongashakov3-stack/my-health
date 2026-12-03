@@ -1,0 +1,18 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate with display_name=medication.display_name trimmed %}Edit time · {{ display_name }} — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Edit time" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'medicines:schedule' medication.pk %}">{% blocktranslate with display_name=medication.display_name trimmed %}{{ display_name }} · schedule{% endblocktranslate %}</a></p>
+    <h1>{% blocktranslate with time_of_day=item.time_of_day|time:"H:i" trimmed %}Edit {{ time_of_day }}{% endblocktranslate %}</h1>
+    <p class="muted">{% translate "Doses you have already recorded stay as they are. Upcoming doses follow the new time." %}</p>
+  </div>
+</section>
+<section class="card narrow-card">
+  {% url 'medicines:schedule' medication.pk as cancel_url %}
+  {% include 'medicines/_schedule_form.html' with submit_label=_('Save time') cancel_url=cancel_url %}
+</section>
+{% endblock %}

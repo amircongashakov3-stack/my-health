@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Page not found — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block header %}{% include 'includes/public_header.html' %}{% endblock %}
+{% block content %}
+<section class="section empty-state">
+  <div class="container">
+    <p class="eyebrow">404</p>
+    <h1>{% translate "Page not found" %}</h1>
+    <p class="muted">{% translate "The page you are looking for does not exist or has moved." %}</p>
+    <a class="btn btn--primary" href="{% url 'core:landing' %}">{% translate "Back to home" %}</a>
+  </div>
+</section>
+{% endblock %}

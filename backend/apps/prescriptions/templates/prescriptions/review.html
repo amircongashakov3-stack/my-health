@@ -1,0 +1,100 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% blocktranslate trimmed %}Review prescription — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Review prescription" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'prescriptions:list' %}">{% translate "Prescriptions" %}</a></p>
+    <h1>{% if prescription.is_confirmed %}{% translate "Edit prescription" %}{% else %}{% translate "Check and confirm" %}{% endif %}</h1>
+    <p class="muted">
+      {% if prescription.document %}{% translate "Compare every field with the document. Correct anything that is wrong, fill in what is missing, and tick each medicine when it matches." %}
+      {% else %}{% translate "Type the medicines exactly as they appear on your prescription." %}{% endif %}
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'prescriptions:delete' prescription.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete" %}</a>
+  </div>
+</section>
+
+{% if prescription.is_confirmed %}
+  <div class="notice notice--info notice--block">{% include 'includes/icon.html' with name='info' %}<p>{% translate "This prescription is confirmed. Saving changes returns it to “Needs your review” until you confirm it again." %}</p></div>
+{% endif %}
+
+{% if prescription.source != 'manual' %}
+  <div class="recognition recognition--{{ prescription.recognition_status }}">
+    <strong>{{ prescription.get_recognition_status_display }}</strong>
+    {% if prescription.recognition_message %}<span>{% translate prescription.recognition_message %}</span>{% endif %}
+    {% if prescription.recognition_provider %}<span class="muted small">{% blocktranslate with recognition_provider=prescription.recognition_provider trimmed %}Read by: {{ recognition_provider }}{% endblocktranslate %}{% if prescription.ai_consent_at %} {% blocktranslate with ai_consent_at=prescription.ai_consent_at|date:"j M Y, H:i" trimmed %}· sent with your consent on {{ ai_consent_at }}{% endblocktranslate %}{% endif %}</span>{% endif %}
+  </div>
+{% endif %}
+
+<div class="review-layout{% if not prescription.document %} review-layout--single{% endif %}">
+  {% if prescription.document %}
+  <aside class="card doc-viewer" aria-label="{% translate 'Original document' %}">
+    <div class="card__head">
+      <h2>{% translate "Original" %}</h2>
+      <a class="link-arrow" href="{% url 'prescriptions:document' prescription.pk %}" target="_blank" rel="noopener">{% translate "Open full size" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    <a class="doc-viewer__delete" href="{% url 'prescriptions:document_delete' prescription.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete document only" %}</a>
+    <div class="doc-viewer__pages">
+      {% for page in pages %}
+        <img src="{% url 'prescriptions:document_page' prescription.pk page %}" alt="Prescription page {{ page }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+      {% endfor %}
+    </div>
+    {% if prescription.recognised_text %}
+      <details class="raw-text">
+        <summary>{% translate "Text that was read" %}</summary>
+        <pre>{{ prescription.recognised_text }}</pre>
+      </details>
+    {% endif %}
+  </aside>
+  {% endif %}
+
+  <form method="post" class="review-form" novalidate data-review-form>
+    {% csrf_token %}
+    {{ formset.management_form }}
+    {% if form.non_field_errors or formset.non_form_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }} {{ formset.non_form_errors|join:" " }}</div>{% endif %}
+
+    <section class="card form">
+      <h2 class="card-title">{% translate "Prescription details" %}</h2>
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.doctor_name %}
+        {% include 'includes/field.html' with field=form.clinic_name %}
+      </div>
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.issued_on %}
+        {% include 'includes/field.html' with field=form.title %}
+      </div>
+      {% include 'includes/field.html' with field=form.notes %}
+    </section>
+
+    <h2 class="section-title">{% translate "Medicines" %}</h2>
+    <div class="items" data-items>
+      {% for item_form in formset %}
+        {% include 'prescriptions/_item_form.html' with f=item_form index=forloop.counter %}
+      {% empty %}
+        <p class="muted items-empty" data-items-empty>{% translate "No medicines yet. Add each medicine from the prescription." %}</p>
+      {% endfor %}
+    </div>
+    <template data-item-template>
+      {% include 'prescriptions/_item_form.html' with f=formset.empty_form index='' %}
+    </template>
+    <button type="button" class="btn btn--ghost btn--sm add-item" data-add-item>{% include 'includes/icon.html' with name='plus' %} {% translate "Add medicine" %}</button>
+
+    <div class="form-actions">
+      <button type="submit" name="action" value="save" class="btn btn--ghost">{% translate "Save draft" %}</button>
+      <button type="submit" name="action" value="confirm" class="btn btn--primary">{% translate "Confirm prescription" %}</button>
+    </div>
+  </form>
+</div>
+
+{% include 'includes/rx_disclaimer.html' %}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/prescriptions.js' %}" defer></script>
+{% endblock %}

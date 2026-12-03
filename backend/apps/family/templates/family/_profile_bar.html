@@ -1,0 +1,23 @@
+{% load i18n %}{% if acting_profile %}
+  <section class="profile-bar profile-bar--other" role="region" aria-label="{% translate 'Medical profile in use' %}">
+    <span class="profile-bar__who">{% include 'includes/icon.html' with name='family' %}
+      <span>{% translate "You are in the medical profile of" %} <strong>{{ acting_profile.member.full_name }}</strong>
+      <span class="muted small">{% blocktranslate with get_relationship_display=acting_profile.member.get_relationship_display role_label=acting_profile.role_label trimmed %}· {{ get_relationship_display }} · your role: {{ role_label }}{% endblocktranslate %}</span></span></span>
+    <form method="post" action="{% url 'family:switch' %}" class="profile-bar__form">{% csrf_token %}
+      <input type="hidden" name="profile" value="self"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn--ghost btn--sm" type="submit">{% translate "Back to my profile" %}</button></form>
+  </section>
+{% elif profile_choices %}
+  <section class="profile-bar" role="region" aria-label="{% translate 'Medical profile switcher' %}">
+    <form method="post" action="{% url 'family:switch' %}" class="profile-bar__form">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <label class="field__label" for="profile-switch">{% translate "Medical profile" %}</label>
+      <select class="input input--select input--sm" name="profile" id="profile-switch">
+        <option value="self"{% if not session_profile_id %} selected{% endif %}>{% blocktranslate with display_name=account.display_name trimmed %}Me ({{ display_name }}){% endblocktranslate %}</option>
+        {% for a in profile_choices %}<option value="{{ a.member.pk }}"{% if session_profile_id == a.member.pk %} selected{% endif %}>{{ a.member.full_name }} — {{ a.member.get_relationship_display }} ({{ a.get_role_display|lower }})</option>{% endfor %}
+      </select>
+      <button class="btn btn--ghost btn--sm" type="submit">{% translate "Open" %}</button>
+    </form>
+    {% if session_profile_id %}<span class="muted small">{% translate "Medical pages open the selected family member's profile." %}</span>{% endif %}
+  </section>
+{% endif %}

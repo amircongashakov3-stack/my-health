@@ -1,0 +1,14 @@
+{% extends 'auth_base.html' %}{% load i18n %}
+{% block title %}{% translate "Two-step verification" %} — {{ SITE_NAME }}{% endblock %}
+{% block auth_content %}
+<h1 class="auth__title">{% translate "Two-step verification" %}</h1>
+<p class="muted">{% if mode == 'stepup' %}{% translate "Confirm it is you to continue to this protected area." %}{% else %}{% translate "Enter the 6-digit code from your authenticator app." %}{% endif %}</p>
+<form method="post" class="form" autocomplete="off">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field"><label class="field__label" for="mfa-code">{% translate "Code or recovery code" %}</label>
+  <input class="input" id="mfa-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required autofocus></div>
+  <button type="submit" class="btn btn--primary btn--block">{% translate "Verify" %}</button>
+</form>
+<p class="muted small">{% translate "Lost your device? Use one of your recovery codes instead of the 6-digit code." %}</p>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn--ghost btn--block" type="submit">{% translate "Cancel and sign out" %}</button></form>
+{% endblock %}

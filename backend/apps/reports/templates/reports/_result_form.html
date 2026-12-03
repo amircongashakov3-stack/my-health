@@ -1,0 +1,37 @@
+{% load i18n %}<fieldset class="card item{% if f.instance.recognition_issues %} item--issues{% endif %}" data-item>
+  {{ f.id }}
+  <legend class="item__head">
+    <span class="item__title">{% translate "Row" %} <span data-item-number>{{ index }}</span></span>
+    {% if f.instance.was_recognised %}<span class="pill pill--soft">{% translate "Recognised — check it" %}</span>{% endif %}
+    {% if f.instance.pk %}{% include 'includes/lab_flag.html' with r=f.instance %}{% endif %}
+  </legend>
+  <label class="item__remove">{{ f.DELETE }} <span>{% translate "Remove" %}</span></label>
+  {% if f.instance.source_text %}
+    <div class="item__source"><span class="muted small">{% translate "Read from the document:" %}</span><code>{{ f.instance.source_text }}</code>
+      {% if f.instance.recognition_confidence is not None %}<span class="muted small">{% blocktranslate with recognition_confidence=f.instance.recognition_confidence|floatformat:2 trimmed %}Reading confidence {{ recognition_confidence }}{% endblocktranslate %}</span>{% endif %}</div>
+  {% endif %}
+  {% if f.instance.corrections %}
+    <div class="item__source"><span class="muted small">{% translate "Your corrections (the text read from the document is kept):" %}</span>
+      <ul class="item__issues">{% for label, before, after in f.instance.corrections %}<li>{% blocktranslate with before=before|default:"—" after=after|default:"—" trimmed %}{{ label }}: read “{{ before }}”, now “{{ after }}”{% endblocktranslate %}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if f.instance.ai_unverified_fields %}
+    <ul class="item__issues item__issues--block"><li>{% include 'includes/icon.html' with name='info' %} {% translate "Read only by the AI, not confirmed by local recognition:" %} <strong>{{ f.instance.ai_unverified_fields|join:", " }}</strong>{% blocktranslate count counter=f.instance.ai_unverified_fields|length trimmed %}. Compare it with the document.{% plural %}. Compare them with the document.{% endblocktranslate %}</li></ul>
+  {% endif %}
+  {% if f.instance.number_warnings %}
+    <ul class="item__issues item__issues--block">{% for issue in f.instance.number_warnings %}<li>{% include 'includes/icon.html' with name='info' %} {% translate issue %}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if f.instance.recognition_issues %}
+    <ul class="item__issues">{% for issue in f.instance.recognition_issues %}<li>{% include 'includes/icon.html' with name='info' %} {% translate issue %}</li>{% endfor %}</ul>
+  {% endif %}
+  <div class="form__row">
+    {% include 'includes/field.html' with field=f.name %}
+    {% include 'includes/field.html' with field=f.value_text %}
+  </div>
+  <div class="form__row">
+    {% include 'includes/field.html' with field=f.unit %}
+    {% include 'includes/field.html' with field=f.range_text %}
+  </div>
+  <p class="muted small">{% translate "Leave the range empty if the laboratory did not print one — MY HEALTH never fills in a general “normal” range." %}</p>
+  {% if f.instance.ai_unverified_fields %}<label class="check verify">{{ f.ai_fields_checked }} <span>{{ f.ai_fields_checked.label }}</span></label>{% else %}<input type="hidden" name="{{ f.ai_fields_checked.html_name }}" value="{% if f.instance.ai_fields_checked %}on{% endif %}">{% endif %}
+  <label class="check verify{% if f.verified.errors %} field--error{% endif %}">{{ f.verified }} <span>{{ f.verified.label }}</span></label>
+</fieldset>

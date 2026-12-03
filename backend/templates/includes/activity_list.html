@@ -1,0 +1,16 @@
+{% load i18n %}{% if entries %}
+<ul class="activity">
+  {% for entry in entries %}
+    <li class="activity__item activity__item--{{ entry.action }}">
+      <span class="activity__dot"></span>
+      <div>
+        <strong>{{ entry.get_action_display }}</strong>
+        {% if entry.metadata.fields %}<small class="muted"> {% blocktranslate count counter=entry.metadata.fields|length trimmed %}· {{ counter }} field changed{% plural %}· {{ counter }} fields changed{% endblocktranslate %}</small>{% endif %}
+        <small class="activity__meta">{{ entry.created_at|date:"j M Y, H:i" }}{% if entry.ip_address %} {% blocktranslate with ip_address=entry.ip_address trimmed %}· IP {{ ip_address }}{% endblocktranslate %}{% endif %}</small>
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">{% translate "No activity yet." %}</p>
+{% endif %}

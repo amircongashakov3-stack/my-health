@@ -1,0 +1,31 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Health Analytics — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Health Analytics') intro=_('Statistics from your own records.') %}
+{% include 'analytics/_note.html' %}
+<div class="stat-grid">
+  <a class="card stat-card" href="{% url 'analytics:blood_pressure' %}?{{ query }}">
+    <span class="stat-card__label">{% translate "Blood pressure readings" %}</span><strong class="stat-card__value">{{ data.blood_pressure.count }}</strong>
+    <span class="muted small">{% if data.blood_pressure.count %}{% blocktranslate with avg=data.blood_pressure.systolic.avg avg_2=data.blood_pressure.diastolic.avg trimmed %}Average {{ avg }}/{{ avg_2 }} mmHg (calculated){% endblocktranslate %}{% else %}{% translate "No readings in this period" %}{% endif %}</span></a>
+  <a class="card stat-card" href="{% url 'analytics:sleep' %}?{{ query }}">
+    <span class="stat-card__label">{% translate "Average recorded sleep" %}</span><strong class="stat-card__value">{% load sleep_tags %}{{ data.sleep.avg_minutes|duration }}</strong>
+    <span class="muted small">{% if data.sleep.recorded_days %}{% blocktranslate with n=data.sleep.recorded_days w=data.sleep.within_days b=data.sleep.below_days trimmed %}{{ n }} recorded days: {{ w }} within, {{ b }} below the recommended range{% endblocktranslate %}{% else %}{% translate "No sleep records in this period" %}{% endif %}</span></a>
+  <a class="card stat-card" href="{% url 'analytics:medications' %}?{{ query }}">
+    <span class="stat-card__label">{% translate "Doses taken of past doses" %}</span><strong class="stat-card__value">{% if data.medications.totals.taken_share_pct is not None %}{{ data.medications.totals.taken_share_pct }} %{% else %}—{% endif %}</strong>
+    <span class="muted small">{% blocktranslate with taken=data.medications.totals.taken skipped=data.medications.totals.skipped unrecorded=data.medications.totals.unrecorded open=data.medications.totals.open trimmed %}{{ taken }} taken · {{ skipped }} skipped · {{ unrecorded }} not recorded · {{ open }} upcoming{% endblocktranslate %}</span></a>
+  <a class="card stat-card" href="{% url 'analytics:labs' %}?{{ query }}">
+    <span class="stat-card__label">{% translate "Confirmed lab reports" %}</span><strong class="stat-card__value">{{ data.labs.reports }}</strong>
+    <span class="muted small">{% blocktranslate count counter=data.labs.tests trimmed %}{{ counter }} test with results{% plural %}{{ counter }} tests with results{% endblocktranslate %}{% if data.labs.drafts_not_counted %} {% blocktranslate with drafts_not_counted=data.labs.drafts_not_counted trimmed %}· {{ drafts_not_counted }} unconfirmed not counted{% endblocktranslate %}{% endif %}</span></a>
+  <a class="card stat-card" href="{% url 'analytics:prescriptions' %}?{{ query }}">
+    <span class="stat-card__label">{% translate "Confirmed prescriptions" %}</span><strong class="stat-card__value">{{ data.prescriptions.confirmed_count }}</strong>
+    <span class="muted small">{% blocktranslate with active=data.prescriptions.schedules.active completed=data.prescriptions.schedules.completed trimmed %}{{ active }} active · {{ completed }} completed medicine schedules{% endblocktranslate %}</span></a>
+  <a class="card stat-card" href="{% url 'analytics:appointments' %}?{{ query }}">
+    <span class="stat-card__label">{% translate "Completed appointments" %}</span><strong class="stat-card__value">{{ data.appointments.completed }}</strong>
+    <span class="muted small">{% blocktranslate with confirmed=data.appointments.confirmed requested=data.appointments.requested trimmed %}{{ confirmed }} confirmed · {{ requested }} requested{% endblocktranslate %}{% if data.appointments.simulated %} · <span class="src src--demo">DEMO</span> {% blocktranslate with simulated=data.appointments.simulated trimmed %}{{ simulated }} simulated (not visits){% endblocktranslate %}{% endif %}</span></a>
+  <a class="card stat-card stat-card--action" href="{% url 'analytics:report' %}?{{ query }}">
+    <span class="stat-card__label">{% translate "Medical report" %}</span><strong class="stat-card__value">PDF</strong>
+    <span class="muted small">{% translate "Choose sections, preview, then download a PDF or CSV." %}</span></a>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% load i18n %}{% load static %}
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="{% url 'core:landing' %}">
+      <img src="{% static 'images/logo.svg' %}" alt="" width="34" height="34">
+      <span>{{ SITE_NAME }}</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <span class="sr-only">{% translate "Open menu" %}</span><span></span><span></span><span></span>
+    </button>
+    <nav class="site-nav" id="site-nav" data-nav>
+      {% include 'includes/language_selector.html' with place='header' compact=True %}
+      <a href="{% url 'core:landing' %}#modules">{% translate "Modules" %}</a>
+      <a href="{% url 'core:landing' %}#principles">{% translate "Principles" %}</a>
+      <a href="{% url 'core:landing' %}#platform">{% translate "Platform" %}</a>
+      {% if user.is_authenticated %}
+        <a class="btn btn--primary btn--sm" href="{% url 'core:dashboard' %}">{% translate "Open dashboard" %}</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+        <a class="btn btn--primary btn--sm" href="{% url 'accounts:register' %}">{% translate "Create account" %}</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,64 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load pharmacy_tags %}
+{% block title %}{{ medicine.display_name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Medicine prices" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'pharmacies:index' %}">{% translate "Pharmacy Finder" %}</a></p>
+    <h1>{{ medicine.display_name }}</h1>
+    <p class="muted">{{ medicine.get_form_display }}{% if medicine.pack_size %} · {{ medicine.pack_size }}{% endif %}{% if medicine.is_demo %} · <span class="src src--demo">DEMO</span>{% endif %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'pharmacies:compare' %}?medicine={{ medicine.pk }}">{% include 'includes/icon.html' with name='swap' %} {% translate "Compare products" %}</a>
+    {% if medicine.product_id %}<a class="btn btn--ghost btn--sm" href="{% url 'alternatives:product' medicine.product_id %}">{% include 'includes/icon.html' with name='info' %} {% translate "Product characteristics" %}</a>{% endif %}
+  </div>
+</section>
+
+<div class="pharmacy-layout">
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Product" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Active ingredient" %}</dt><dd>{{ medicine.active_ingredient }}</dd></div>
+      <div><dt>{% translate "Strength" %}</dt><dd>{{ medicine.strength }}</dd></div>
+      <div><dt>{% translate "Form" %}</dt><dd>{{ medicine.get_form_display }}</dd></div>
+      <div><dt>{% translate "Manufacturer" %}</dt><dd>{{ medicine.manufacturer|default:"—" }}</dd></div>
+      <div><dt>{% translate "Country of origin" %}</dt><dd>{{ medicine.country_of_origin|default:"—" }}</dd></div>
+      <div><dt>{% translate "Category" %}</dt><dd>{{ medicine.category|default:"—" }}</dd></div>
+      <div><dt>{% translate "Source" %}</dt><dd>{{ medicine.source.name }}</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <div class="card__head"><h2>{% translate "In" %} {% if no_city %}{% translate "your city" %}{% else %}{{ user.city.label }}{% endif %}</h2></div>
+    {% if no_city %}
+      <p class="muted">{% translate "Choose your city in" %} <a href="{% url 'accounts:profile' %}#location">{% translate "your profile" %}</a> {% translate "to see prices." %}</p>
+    {% elif offers %}
+      {% if currency_groups|length > 1 %}<p class="muted small">{% translate "Prices in different currencies are listed separately and are not converted." %}</p>{% endif %}
+      {% for currency, group in currency_groups %}
+        {% if currency_groups|length > 1 %}<h3 class="currency-head">{{ currency|default:_("Unknown currency") }}</h3>{% endif %}
+        <ul class="offers" data-place-list>{% for offer in group %}{% include 'pharmacies/_offer_row.html' with show_pharmacy=True %}{% endfor %}</ul>
+      {% endfor %}
+    {% else %}
+      <p class="muted">{% blocktranslate with name=user.city.label trimmed %}No pharmacy in {{ name }} lists this product.{% endblocktranslate %}</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if offers %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Price history" %}</h2><span class="muted small">{% translate "Each change reported by the source" %}</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">{% translate "Pharmacy" %}</th><th scope="col">{% translate "Date" %}</th><th scope="col" class="num">{% translate "Price" %}</th><th scope="col">{% translate "Availability" %}</th></tr></thead>
+      <tbody>
+        {% for offer in offers %}{% for h in offer.history.all %}
+          <tr><th scope="row">{{ offer.pharmacy.name }}{% if offer.is_demo %} <span class="src src--demo">DEMO</span>{% endif %}</th><td>{{ h.recorded_at|date:"j M Y" }}</td><td class="num">{{ h.price|money:h.currency }}</td><td>{{ h.get_availability_display }}</td></tr>
+        {% endfor %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ doctor.full_name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Doctor" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'doctors:list' %}">{% translate "Doctors" %}</a></p>
+    <h1>{{ doctor.full_name }}</h1>
+    <p class="muted">{% for s in doctor.specialties.all %}{{ s.label }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <p>{% include 'doctors/_source.html' with obj=doctor %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if doctor.accepts_appointments and has_schedule %}<a class="btn btn--primary" href="{% url 'appointments:new' %}?doctor={{ doctor.pk }}">{% translate "Request appointment" %}</a>{% endif %}
+  </div>
+</section>
+{% if doctor.is_demo %}{% include 'doctors/_demo_notice.html' %}{% endif %}
+
+<div class="detail-grid">
+  <section class="card">
+    <div class="card__head"><h2>{% translate "About" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Consultation price" %}</dt><dd>{% include 'doctors/_price.html' with d=doctor %}</dd></div>
+      <div><dt>{% translate "Rating" %}</dt><dd>{% include 'doctors/_rating.html' with obj=doctor %}</dd></div>
+      <div><dt>{% translate "Experience" %}</dt><dd>{% if doctor.experience_years is not None %}{% blocktranslate with experience_years=doctor.experience_years trimmed %}{{ experience_years }} years{% endblocktranslate %}{% else %}<span class="unknown">{% translate "Unknown" %}</span>{% endif %}</dd></div>
+      <div><dt>{% translate "Languages" %}</dt><dd>{{ doctor.language_labels|join:", "|default:_("Unknown") }}</dd></div>
+      <div><dt>{% translate "Qualifications" %}</dt><dd>{{ doctor.qualifications|default:_("Not provided")|linebreaksbr }}</dd></div>
+      <div><dt>{% translate "Verification" %}</dt><dd>{% if verification %}{% blocktranslate with verified_at=verification.verified_at|date:"j M Y" get_method_display=verification.get_method_display trimmed %}Verified by MY HEALTH staff on {{ verified_at }} ({{ get_method_display }}){% endblocktranslate %}{% else %}{% translate "Not verified. A listing is not proof of a licence." %}{% endif %}</dd></div>
+      <div><dt>{% translate "Source" %}</dt><dd>{% blocktranslate with data_updated_at=doctor.data_updated_at|date:"j M Y" trimmed %}{{ source_label }} · updated {{ data_updated_at }}{% endblocktranslate %}</dd></div>
+    </dl>
+    {% if doctor.description %}<p>{{ doctor.description|linebreaksbr }}</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Availability" %}</h2><span class="muted small">{{ doctor.timezone }}</span></div>
+    {% if not doctor.accepts_appointments %}
+      <p class="muted">{% translate "This doctor does not accept online appointment requests." %}</p>
+    {% elif not has_schedule %}
+      <p class="muted"><span class="unknown">{% translate "Availability unknown" %}</span> {% translate "— no schedule has been configured, so no times are offered." %}</p>
+    {% else %}
+      <ul class="avail-days">
+        {% for day, count in availability %}
+          <li>{% if count %}<a href="{% url 'appointments:new' %}?doctor={{ doctor.pk }}&date={{ day|date:'Y-m-d' }}" class="day-chip">{% blocktranslate count counter=count with day=day|date:"D j M" trimmed %}{{ day }} · {{ counter }} slot{% plural %}{{ day }} · {{ counter }} slots{% endblocktranslate %}</a>{% else %}<span class="day-chip day-chip--off">{% blocktranslate with day=day|date:"D j M" trimmed %}{{ day }} · none{% endblocktranslate %}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      <p class="muted small">{% translate "Free times come only from the doctor's configured schedule. A request is not an appointment until the provider confirms it." %}</p>
+    {% endif %}
+    {% if can_message %}<p class="muted small">{% translate "You can message this doctor after you request an appointment." %}</p>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Clinics" %}</h2></div>
+  {% with clinics=doctor.clinics.all %}
+    {% if clinics %}<ul class="mini-list">{% for c in clinics %}<li><a href="{% url 'doctors:clinic' c.pk %}">{{ c.name }}</a> <span class="muted small">· {{ c.get_kind_display }} · {{ c.city.name }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted">{% translate "No clinic listed." %}</p>{% endif %}
+  {% endwith %}
+</section>
+
+<section class="card" id="reviews">
+  <div class="card__head"><h2>{% translate "Reviews" %}</h2><span class="muted small">{% translate "Only from patients after a completed appointment" %}</span></div>
+  {% include 'doctors/_reviews.html' %}
+</section>
+{% include 'platform_admin/_report_form.html' with target_type='doctor' target_id=doctor.pk %}
+{% endblock %}

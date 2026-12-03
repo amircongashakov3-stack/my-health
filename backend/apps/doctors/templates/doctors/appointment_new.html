@@ -1,0 +1,54 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load tz pharmacy_tags %}
+{% block title %}{% blocktranslate trimmed %}Request an appointment — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Appointments" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'doctors:doctor' doctor.pk %}">{{ doctor.full_name }}</a></p>
+    <h1>{% translate "Request an appointment" %}</h1>
+    <p class="muted">{% translate "For:" %} <strong>{% if acting_profile %}{{ acting_profile.member.full_name }}{% else %}{% blocktranslate with display_name=user.display_name trimmed %}you ({{ display_name }}){% endblocktranslate %}{% endif %}</strong>{% blocktranslate trimmed %}. Times are in the doctor's time zone, {{ tz_name }}.{% endblocktranslate %}</p>
+  </div>
+</section>
+{% if doctor.is_demo %}{% include 'doctors/_demo_notice.html' %}{% endif %}
+
+{% if not doctor.accepts_appointments %}
+  <section class="card empty-card"><h2>{% translate "Online requests are not available" %}</h2><p class="muted">{% translate "This doctor does not accept appointment requests in MY HEALTH." %}</p></section>
+{% elif not has_schedule %}
+  <section class="card empty-card"><h2>{% translate "Availability unknown" %}</h2><p class="muted">{% translate "No schedule has been configured, so MY HEALTH cannot offer times. Contact the clinic directly." %}</p></section>
+{% else %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "1. Choose a day" %}</h2></div>
+  <ul class="avail-days">
+    {% for d in days %}<li><a class="day-chip{% if d == day %} is-active{% endif %}" href="?doctor={{ doctor.pk }}&date={{ d|date:'Y-m-d' }}"{% if d == day %} aria-current="date"{% endif %}>{{ d|date:"D j M" }}</a></li>{% endfor %}
+  </ul>
+</section>
+
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="doctor" value="{{ doctor.pk }}">
+  <div class="card__head"><h2>{% blocktranslate with day=day|date:"l j F" trimmed %}2. Choose a time on {{ day }}{% endblocktranslate %}</h2></div>
+  {% if form.starts_at.errors %}<p class="field__error" role="alert">{% translate "Choose one of the free times." %}</p>{% endif %}
+  {% if slots %}
+    <fieldset class="slot-grid"><legend class="visually-hidden">{% translate "Free times" %}</legend>
+      {% for s in slots %}
+        <label class="slot"><input type="radio" name="starts_at" value="{{ s.starts_at|date:'c' }}" required{% if form.starts_at.value == s.starts_at|date:'c' %} checked{% endif %}><span>{{ s.starts_at|timezone:tz_name|time:"H:i" }}</span></label>
+      {% endfor %}
+    </fieldset>
+  {% else %}
+    <p class="muted">{% translate "No free times on this day. Choose another day." %}</p>
+  {% endif %}
+  <div class="card__head"><h2>{% translate "3. Details" %}</h2></div>
+  {% include 'includes/field.html' with field=form.kind %}
+  {% if form.clinic.field.queryset %}{% include 'includes/field.html' with field=form.clinic %}{% endif %}
+  {% include 'includes/field.html' with field=form.reason %}
+  <p class="muted small">{% translate "Price:" %} {% include 'doctors/_price.html' with d=doctor %}{% translate ". No medical records are shared with the doctor." %}</p>
+  <div class="form-actions">
+    <a class="btn btn--ghost" href="{% url 'doctors:doctor' doctor.pk %}">{% translate "Back" %}</a>
+    <button class="btn btn--primary" type="submit"{% if not slots %} disabled{% endif %}>{% translate "Send request" %}</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

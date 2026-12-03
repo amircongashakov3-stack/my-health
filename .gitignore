@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets
+.env
+backend/.env
+
+# Local data — the database and uploads can contain personal health data
+backend/db.sqlite3
+backend/db.sqlite3-journal
+backend/media/*
+!backend/media/.gitkeep
+backend/staticfiles/
+
+# Tooling
+.coverage
+htmlcov/
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+backend/private_media/
+backups/
+
+# Local test accounts (passwords)
+TEST_ACCOUNTS.local.md

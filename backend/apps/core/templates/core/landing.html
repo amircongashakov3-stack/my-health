@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{{ SITE_NAME }} — {{ SITE_TAGLINE|title }}{% endblock %}
+{% block body_class %}page-landing{% endblock %}
+{% block header %}{% include 'includes/public_header.html' %}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__copy reveal">
+      <p class="eyebrow">{% translate "Personal health platform" %}</p>
+      <h1>{{ SITE_TAGLINE|title }}</h1>
+      <p class="lead">
+        {% translate "Medical history, prescriptions, medicines, reminders, lab reports and family profiles — organised in one secure place you control." %}
+      </p>
+      <div class="hero__actions">
+        {% if user.is_authenticated %}
+          <a class="btn btn--primary" href="{% url 'core:dashboard' %}">{% translate "Open dashboard" %}</a>
+        {% else %}
+          <a class="btn btn--primary" href="{% url 'accounts:register' %}">{% translate "Create free account" %}</a>
+          <a class="btn btn--ghost" href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+        {% endif %}
+      </div>
+      <ul class="hero__facts">
+        <li>{% include 'includes/icon.html' with name='check' %}{% translate "You confirm every recognised dose" %}</li>
+        <li>{% include 'includes/icon.html' with name='check' %}{% translate "Consent-based family access" %}</li>
+        <li>{% include 'includes/icon.html' with name='check' %}{% translate "Export or delete your data" %}</li>
+      </ul>
+    </div>
+
+    <div class="hero__visual reveal" aria-hidden="true">
+      <div class="preview-card preview-card--main">
+        <div class="preview-card__head">
+          <span class="dot dot--green"></span>
+          <span>{% translate "Today" %}</span>
+          <span class="pill pill--demo">{% translate "Example" %}</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-row__icon">{% include 'includes/icon.html' with name='bell' %}</span>
+          <div><strong>{% translate "Morning medicine" %}</strong><small>{% translate "08:00 · as prescribed" %}</small></div>
+          <span class="status status--done">{% translate "Taken" %}</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-row__icon">{% include 'includes/icon.html' with name='pulse' %}</span>
+          <div><strong>{% translate "Blood pressure" %}</strong><small>{% translate "Logged this morning" %}</small></div>
+          <span class="status">{% translate "Logged" %}</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-row__icon">{% include 'includes/icon.html' with name='box' %}</span>
+          <div><strong>{% translate "Home cabinet" %}</strong><small>{% translate "1 item expires this month" %}</small></div>
+          <span class="status status--warn">{% translate "Check" %}</span>
+        </div>
+        <svg class="sparkline" viewBox="0 0 300 70" preserveAspectRatio="none">
+          <path d="M0 50 C30 44 50 30 80 34 S130 52 160 40 210 18 240 24 280 36 300 28"/>
+        </svg>
+      </div>
+      <div class="preview-card preview-card--float">
+        {% include 'includes/icon.html' with name='shield' %}
+        <div><strong>{% translate "Emergency card" %}</strong><small>{% translate "Protected QR access" %}</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="modules">
+  <div class="container">
+    <header class="section__head reveal">
+      <p class="eyebrow">{% translate "Ten modules" %}</p>
+      <h2>{% translate "Everything about your health, connected" %}</h2>
+      <p class="muted">{% translate "Modules are being built stage by stage. Each one ships only after it is tested." %}</p>
+    </header>
+    <div class="module-grid">
+      {% for module in modules %}
+        <article class="module-card reveal" style="--i: {{ forloop.counter0 }}">
+          <span class="module-card__icon">{% include 'includes/icon.html' with name=module.icon %}</span>
+          <h3>{{ module.title }}</h3>
+          <p>{{ module.text }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tint" id="principles">
+  <div class="container">
+    <header class="section__head reveal">
+      <p class="eyebrow">{% translate "Principles" %}</p>
+      <h2>{% translate "Built around safety and control" %}</h2>
+    </header>
+    <div class="principles">
+      {% for title, text in principles %}
+        <div class="principle reveal">
+          <span class="principle__num">0{{ forloop.counter }}</span>
+          <h3>{{ title }}</h3>
+          <p>{{ text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="platform">
+  <div class="container platform reveal">
+    <div>
+      <p class="eyebrow">{% translate "One platform" %}</p>
+      <h2>{% translate "Web today. Android and iOS next." %}</h2>
+      <p class="muted">
+        {% translate "The web application and the future mobile apps share one REST API, so your records stay consistent on every device." %}
+      </p>
+    </div>
+    <ul class="platform__list">
+      <li><span class="status status--done">{% translate "Live" %}</span> {% translate "Web application" %}</li>
+      <li><span class="status">{% translate "Planned" %}</span> {% translate "Android app" %}</li>
+      <li><span class="status">{% translate "Planned" %}</span> {% translate "iOS app" %}</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load tz %}
+<ul class="appt-list">
+  {% for a in rows %}
+    <li class="appt">
+      <div class="appt__when"><strong>{{ a.starts_at|timezone:a.doctor.timezone|date:"D j M Y" }}</strong><span>{{ a.starts_at|timezone:a.doctor.timezone|time:"H:i" }}–{{ a.ends_at|timezone:a.doctor.timezone|time:"H:i" }}</span><span class="muted small">{{ a.doctor.timezone }}</span></div>
+      <div class="appt__main">
+        <a href="{% if side == 'provider' %}#appt-{{ a.pk }}{% else %}{% url 'appointments:detail' a.pk %}{% endif %}"><strong>{{ a.doctor.full_name }}</strong></a>
+        <span class="muted small">{{ a.get_kind_display }}{% if a.clinic %} · {{ a.clinic.name }}{% endif %}</span>
+        <span>{% include 'doctors/_status.html' %}</span>
+      </div>
+    </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,21 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Notifications" %}{% endblock %}
+{% block page %}
+{% translate "Notification operations" as heading %}{% translate "Aggregates and safe metadata only — notification texts are personal and are not shown." as intro %}
+{% include 'platform_admin/_head.html' %}
+<div class="admin-grid">
+<div class="card"><span class="metric__label">{% translate "Pending deliveries" %}</span><strong class="metric__value">{{ data.pending }}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Delivered" %}</span><strong class="metric__value">{{ data.by_status.sent|default:0 }}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Failed" %}</span><strong class="metric__value">{{ data.by_status.failed|default:0 }}</strong></div>
+<div class="card"><span class="metric__label">{% translate "Deliveries retried" %}</span><strong class="metric__value">{{ data.retries }}</strong><p class="metric__def">{% translate "Deliveries with more than one attempt." %}</p></div>
+<div class="card"><span class="metric__label">{% translate "E-mail channel" %}</span><strong class="metric__value">{% if data.email_enabled %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}</strong><p class="metric__def">{% translate "Push: placeholder (not available)." %}</p></div>
+<div class="card"><span class="metric__label">{% translate "Scheduler" %}</span><strong class="metric__value">{% if data.last_run %}{% if data.last_run.ok %}<span class="pill pill--ok">{% translate "OK" %}</span>{% else %}<span class="pill pill--bad">{% translate "Failed" %}</span>{% endif %}{% else %}—{% endif %}</strong><p class="metric__def">{% if data.last_run %}{% blocktranslate with t=data.last_run.started_at|date:"j M Y, H:i" trimmed %}Last run {{ t }}.{% endblocktranslate %}{% else %}{% translate "Never run. Cron is not configured (planned for Stage 17); run “manage.py run_notifications” manually." %}{% endif %}</p></div>
+</div>
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Notifications by category" %}</h2></div>{% if data.by_category %}<ul class="mini-list">{% for k, n in data.by_category.items %}<li class="hbar"><span>{{ k }}</span><span class="pill">{{ n }}</span><span></span></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' %}{% endif %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Error categories" %}</h2></div>{% if data.errors %}<ul class="mini-list">{% for k, n in data.errors.items %}<li class="hbar"><span>{{ k }}</span><span class="pill">{{ n }}</span><span></span></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' with title=_("No delivery errors") %}{% endif %}</section>
+</div>
+{% if 'retry_notifications' in caps %}<section class="card"><div class="card__head"><h2>{% translate "Retry failed deliveries" %}</h2></div>
+<p class="muted small">{% blocktranslate with n=data.retryable trimmed %}Only failed deliveries with a temporary transport error whose notification has not expired are queued again ({{ n }} now). The scheduler re-checks preferences, consent and family access before sending.{% endblocktranslate %}</p>
+<form method="post" data-confirm="{% translate 'Queue these deliveries again?' %}">{% csrf_token %}{% include 'platform_admin/_reason.html' with id='retry' %}<button class="btn btn--primary btn--sm" type="submit"{% if not data.retryable %} disabled{% endif %}>{% translate "Retry" %}</button></form></section>{% endif %}
+{% endblock %}

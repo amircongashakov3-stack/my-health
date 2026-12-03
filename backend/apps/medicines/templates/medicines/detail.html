@@ -1,0 +1,93 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ medication.display_name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{{ medication.name }}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'medicines:list' %}">{% translate "Medicines" %}</a></p>
+    <h1>{{ medication.display_name }}</h1>
+    <p class="muted">
+      <span class="status{% if medication.status == 'active' %} status--done{% elif medication.status == 'paused' %} status--warn{% endif %}">{{ medication.get_status_display }}</span>
+      {{ medication.get_source_display }}{% if medication.details_confirmed_at %} {% blocktranslate with details_confirmed_at=medication.details_confirmed_at|date:"j M Y" trimmed %}· checked by you {{ details_confirmed_at }}{% endblocktranslate %}{% endif %}
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'medicines:edit' medication.pk %}">{% include 'includes/icon.html' with name='edit' %} {% translate "Edit" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:link' %}?medication={{ medication.pk }}">{% include 'includes/icon.html' with name='swap' %} {% translate "Product information" %}</a>
+    <form method="post" action="{% url 'medicines:status' medication.pk %}" class="inline-form">
+      {% csrf_token %}
+      {% if medication.status == 'active' %}
+        <button class="btn btn--ghost btn--sm" name="status" value="paused">{% translate "Pause" %}</button>
+        <button class="btn btn--ghost btn--sm" name="status" value="completed">{% translate "Mark completed" %}</button>
+      {% else %}
+        <button class="btn btn--primary btn--sm" name="status" value="active">{% translate "Resume" %}</button>
+      {% endif %}
+    </form>
+    <a class="btn btn--ghost btn--sm" href="{% url 'medicines:delete' medication.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete" %}</a>
+  </div>
+</section>
+
+<div class="detail-grid">
+  <article class="card">
+    <div class="card__head"><h2>{% translate "Details" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Strength" %}</dt><dd>{{ medication.strength|default:"—" }}</dd></div>
+      <div><dt>{% translate "Form" %}</dt><dd>{{ medication.get_form_display|default:"—" }}</dd></div>
+      <div><dt>{% translate "Instructions" %}</dt><dd>{{ medication.instructions|default:"—" }}</dd></div>
+      <div><dt>{% translate "Course" %}</dt><dd>{{ medication.start_date|date:"j M Y" }} – {% if medication.end_date %}{{ medication.end_date|date:"j M Y" }}{% else %}{% translate "ongoing" %}{% endif %}</dd></div>
+      {% if medication.source_item %}<div><dt>{% translate "Prescription" %}</dt><dd><a href="{% url 'prescriptions:detail' medication.source_item.prescription_id %}">{% translate "View" %}</a></dd></div>{% endif %}
+    </dl>
+    {% if medication.notes %}<p class="detail-notes">{{ medication.notes|linebreaksbr }}</p>{% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card__head">
+      <h2>{% translate "Reminder times" %}</h2>
+      <a class="link-arrow" href="{% url 'medicines:schedule' medication.pk %}">{% translate "Manage" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    {% if schedules %}
+      <ul class="schedule-list">
+        {% for s in schedules %}
+          <li><strong>{{ s.time_of_day|time:"H:i" }}</strong><span>{{ s.dose_amount|floatformat:"-2" }} {{ medication.unit_label }}</span><span class="muted small">{{ s.weekday_label }}{% if s.note %} · {{ s.note }}{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      {% if next_dose %}<p class="muted small">{% blocktranslate with scheduled_for=next_dose.scheduled_for|date:"D j M, H:i" trimmed %}Next: {{ scheduled_for }}{% endblocktranslate %}</p>{% endif %}
+    {% else %}
+      <p class="muted">{% translate "No reminder times." %} <a href="{% url 'medicines:schedule' medication.pk %}">{% translate "Add the times you take it" %}</a>.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card__head">
+      <h2>{% translate "Stock" %}</h2>
+      <a class="link-arrow" href="{% url 'medicines:inventory' %}">{% translate "Update" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    <p class="stock-big">{% include 'includes/stock_badge.html' with m=medication %}</p>
+    {% if medication.low_stock_threshold is not None %}<p class="muted small">{% blocktranslate with low_stock_threshold=medication.low_stock_threshold|floatformat:"-2" unit_label=medication.unit_label trimmed %}Warning at {{ low_stock_threshold }} {{ unit_label }}{% endblocktranslate %}</p>{% endif %}
+    {% if adjustments %}
+      <ul class="adjustments">
+        {% for a in adjustments %}<li><span>{{ a.get_reason_display }}</span><span class="{% if a.change < 0 %}neg{% else %}pos{% endif %}">{% if a.change > 0 %}+{% endif %}{{ a.change|floatformat:"-2" }}</span><span class="muted small">{{ a.created_at|date:"j M, H:i" }}</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+  </article>
+
+  <article class="card card--wide">
+    <div class="card__head">
+      <h2>{% translate "Recent doses" %}</h2>
+      <a class="link-arrow" href="{% url 'reminders:history' %}?medication={{ medication.pk }}">{% translate "Full history" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    {% if recent %}
+      <ul class="dose-mini">
+        {% for d in recent %}{% with state=d.ui_state %}
+          <li class="dose-mini__item dose-mini__item--{{ state }}"><span>{{ d.scheduled_for|date:"D j M, H:i" }}</span><span>{{ d.dose_amount|floatformat:"-2" }} {{ medication.unit_label }}</span><span class="dose-state dose-state--{{ state }}">{% include 'reminders/_state_label.html' %}</span></li>
+        {% endwith %}{% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{% translate "No doses yet." %}</p>
+    {% endif %}
+  </article>
+</div>
+{% include 'includes/med_disclaimer.html' %}
+{% endblock %}

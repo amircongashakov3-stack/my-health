@@ -1,0 +1,5 @@
+<div class="inline-actions">
+    {% for path, label in OPEN_LINKS %}
+    <form method="post" action="{% url 'family:switch' %}">{% csrf_token %}<input type="hidden" name="profile" value="{{ profile }}"><input type="hidden" name="next" value="{{ path }}"><button class="btn btn--ghost btn--sm" type="submit">{{ label }}</button></form>
+  {% endfor %}
+</div>

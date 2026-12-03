@@ -1,0 +1,54 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% blocktranslate trimmed %}Medication analytics — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Medicines and doses') intro=_('Doses from your reminder schedule and what you recorded.') %}
+{% include 'analytics/_note.html' %}
+{% with t=data.totals %}
+<div class="stat-grid stat-grid--small">
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Scheduled" %}</span><strong class="stat-card__value">{{ t.scheduled }}</strong></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Taken (recorded)" %}</span><strong class="stat-card__value">{{ t.taken }}</strong></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Skipped (recorded)" %}</span><strong class="stat-card__value">{{ t.skipped }}</strong></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Not recorded" %}</span><strong class="stat-card__value">{{ t.unrecorded }}</strong><span class="muted small">{% translate "unknown — not counted as missed" %}</span></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Upcoming / due now" %}</span><strong class="stat-card__value">{{ t.open }}</strong><span class="muted small">{% translate "excluded from %" %}</span></div>
+  <div class="card stat-card"><span class="stat-card__label">{% translate "Taken share of past doses" %}</span><strong class="stat-card__value">{% if t.taken_share_pct is not None %}{{ t.taken_share_pct }} %{% else %}—{% endif %}</strong><span class="muted small">{% translate "among recorded:" %} {% if t.recorded_adherence_pct is not None %}{{ t.recorded_adherence_pct }} %{% else %}—{% endif %}</span></div>
+</div>
+{% endwith %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "How it is calculated" %}</h2></div>
+  <ul class="explain-list small">
+    <li><strong>{% translate "Past doses" %}</strong> {% translate "= taken + skipped + not recorded (doses whose time passed more than 2 hours ago)." %}</li>
+    <li><strong>{% translate "Taken share" %}</strong> {% translate "= taken ÷ past doses × 100." %} <strong>{% translate "Among recorded" %}</strong> {% translate "= taken ÷ (taken + skipped) × 100." %}</li>
+    <li>{% translate 'Upcoming and due doses are excluded. With no past doses the result is "—" (no division by zero).' %}</li>
+    <li>{% translate '"Not recorded" means nothing was entered — MY HEALTH does not know whether the dose was taken and never records it for you.' %}</li>
+  </ul>
+  <p class="muted small">{% translate "MY HEALTH does not recommend dose changes. Talk to your doctor or pharmacist about your treatment." %}</p>
+</section>
+{% if data.totals.scheduled %}
+<section class="card chart-card" data-bar-chart>
+  <div class="card__head"><h2>{% blocktranslate trimmed %}Taken share by {{ by }}{% endblocktranslate %}</h2>
+    <div class="segmented">{% for b in bucket_options %}<a class="segmented__item{% if by == b %} is-active{% endif %}" href="?{{ query }}&by={{ b }}">{{ b|capfirst }}</a>{% endfor %}</div></div>
+  <div class="chart" data-chart-body></div>
+  <details class="chart-table"><summary>{% translate "Show data table" %}</summary><div class="table-wrap"><table class="data-table data-table--compact">
+    <thead><tr><th scope="col">{{ by|capfirst }}</th><th scope="col" class="num">{% translate "Scheduled" %}</th><th scope="col" class="num">{% translate "Taken" %}</th><th scope="col" class="num">{% translate "Skipped" %}</th><th scope="col" class="num">{% translate "Not recorded" %}</th><th scope="col" class="num">{% translate "Upcoming" %}</th><th scope="col" class="num">{% translate "Taken share" %}</th></tr></thead>
+    <tbody>{% for b in data.buckets %}<tr><td>{{ b.bucket|date:"j M Y" }}</td><td class="num">{{ b.scheduled }}</td><td class="num">{{ b.taken }}</td><td class="num">{{ b.skipped }}</td><td class="num">{{ b.unrecorded }}</td><td class="num">{{ b.open }}</td><td class="num">{% if b.taken_share_pct is not None %}{{ b.taken_share_pct }} %{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div></details>
+</section>
+<section class="card">
+  <div class="card__head"><h2>{% translate "By medicine" %}</h2></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">{% translate "Medicine" %}</th><th scope="col" class="num">{% translate "Scheduled" %}</th><th scope="col" class="num">{% translate "Taken" %}</th><th scope="col" class="num">{% translate "Skipped" %}</th><th scope="col" class="num">{% translate "Not recorded" %}</th><th scope="col" class="num">{% translate "Upcoming" %}</th><th scope="col" class="num">{% translate "Taken share" %}</th></tr></thead>
+    <tbody>{% for m in data.per_medication %}<tr><th scope="row">{{ m.name }}</th><td class="num">{{ m.scheduled }}</td><td class="num">{{ m.taken }}</td><td class="num">{{ m.skipped }}</td><td class="num">{{ m.unrecorded }}</td><td class="num">{{ m.open }}</td><td class="num">{% if m.taken_share_pct is not None %}{{ m.taken_share_pct }} %{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card export-card"><h2>{% translate "Export" %}</h2><p class="muted small">{% translate "CSV of every planned dose with its record. No names or contact details." %}</p>
+  <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'intake' %}?{{ query }}" download>{% translate "Download CSV" %}</a></section>
+{{ bars|json_script:"analytics-bars" }}
+{% else %}
+  <section class="card empty-card"><span class="empty-card__icon">{% include 'includes/icon.html' with name='pill' %}</span><h2>{% translate "No scheduled doses in this period" %}</h2><p class="muted">{% translate "Statistics appear when medicines with reminder times exist." %} <a href="{% url 'medicines:list' %}">{% translate "Open Medicines" %}</a>.</p></section>
+{% endif %}
+<p class="muted small">{% blocktranslate with active=data.schedules.active paused=data.schedules.paused completed=data.schedules.completed trimmed %}Schedules: {{ active }} active · {{ paused }} paused · {{ completed }} completed.{% endblocktranslate %}</p>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/analytics-charts.js' %}" defer></script>{% endblock %}

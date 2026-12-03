@@ -1,0 +1,4 @@
+﻿collected_on,test,result,unit,lab_reference_range,compared_with_lab_range,source
+2026-11-20,Глюкоза,"6,1",ммоль/л,"3,9-5,8",above lab range,confirmed lab report (checked by user)
+2026-11-20,Гемоглобин,135,г/л,120-160,within lab range,confirmed lab report (checked by user)
+2026-11-20,Ферритин,40,нг/мл,,not compared,confirmed lab report (checked by user)

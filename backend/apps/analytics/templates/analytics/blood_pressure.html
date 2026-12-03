@@ -1,0 +1,35 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% blocktranslate trimmed %}Blood pressure analytics — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Blood pressure and pulse') intro=_('Readings you recorded, and statistics calculated from them.') %}
+{% include 'analytics/_note.html' %}
+{% if not data.count and not data.pulse.count %}
+  <section class="card empty-card"><span class="empty-card__icon">{% include 'includes/icon.html' with name='heart' %}</span><h2>{% translate "No readings in this period" %}</h2><p class="muted">{% translate "Choose a longer period or" %} <a href="{% url 'health:overview' %}">{% translate "add a measurement" %}</a>{% translate ". Nothing is estimated." %}</p></section>
+{% else %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Calculated statistics" %}</h2><span class="muted small">{% translate "Not a medical assessment" %}</span></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col"></th><th scope="col" class="num">{% translate "Readings" %}</th><th scope="col" class="num">{% translate "Average" %}</th><th scope="col" class="num">{% translate "Minimum" %}</th><th scope="col" class="num">{% translate "Maximum" %}</th><th scope="col" class="num">{% blocktranslate with days=period.days trimmed %}Average vs previous {{ days }} days{% endblocktranslate %}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{% translate "Systolic, mmHg" %}</th><td class="num">{{ data.count }}</td><td class="num">{{ data.systolic.avg|default:"—" }}</td><td class="num">{{ data.systolic.min|default:"—" }}</td><td class="num">{{ data.systolic.max|default:"—" }}</td><td class="num">{% if data.systolic.change_vs_previous is not None %}{{ data.systolic.change_vs_previous|stringformat:"+g" }}{% else %}—{% endif %}</td></tr>
+      <tr><th scope="row">{% translate "Diastolic, mmHg" %}</th><td class="num">{{ data.count }}</td><td class="num">{{ data.diastolic.avg|default:"—" }}</td><td class="num">{{ data.diastolic.min|default:"—" }}</td><td class="num">{{ data.diastolic.max|default:"—" }}</td><td class="num">{% if data.diastolic.change_vs_previous is not None %}{{ data.diastolic.change_vs_previous|stringformat:"+g" }}{% else %}—{% endif %}</td></tr>
+      <tr><th scope="row">{% translate "Pulse, bpm" %}</th><td class="num">{{ data.pulse.count }}</td><td class="num">{{ data.pulse.avg|default:"—" }}</td><td class="num">{{ data.pulse.min|default:"—" }}</td><td class="num">{{ data.pulse.max|default:"—" }}</td><td class="num">{% if data.pulse.change_vs_previous is not None %}{{ data.pulse.change_vs_previous|stringformat:"+g" }}{% else %}—{% endif %}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted small">{% blocktranslate count counter=data.previous.count with start=data.previous.start end=data.previous.end trimmed %}Average = arithmetic mean of the readings in the period. Previous period: {{ start }} – {{ end }} ({{ counter }} blood pressure reading); "—" when either period has no readings.{% plural %}Average = arithmetic mean of the readings in the period. Previous period: {{ start }} – {{ end }} ({{ counter }} blood pressure readings); "—" when either period has no readings.{% endblocktranslate %}</p>
+</section>
+<div class="chart-grid">
+  <figure class="card chart-card" data-chart="systolic"><figcaption class="chart-card__head"><h3>{% translate "Systolic (recorded)" %}</h3><span class="muted small">mmHg</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-chart="diastolic"><figcaption class="chart-card__head"><h3>{% translate "Diastolic (recorded)" %}</h3><span class="muted small">mmHg</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-chart="pulse"><figcaption class="chart-card__head"><h3>{% translate "Pulse (recorded)" %}</h3><span class="muted small">bpm</span></figcaption><div class="chart" data-chart-body></div></figure>
+</div>
+<p class="muted small">{% translate "Each point is one reading you entered; lines only connect recorded points — gaps are not filled in." %}</p>
+<section class="card export-card"><h2>{% translate "Export" %}</h2><p class="muted small">{% translate "CSV with date, time zone, values and units. No names or contact details." %}</p>
+  <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'blood-pressure' %}?{{ query }}" download>{% translate "Download CSV" %}</a></section>
+{{ chart_payload|json_script:"health-chart-data" }}
+{% endif %}
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/health-charts.js' %}" defer></script>{% endblock %}

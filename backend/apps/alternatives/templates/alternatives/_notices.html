@@ -1,0 +1,12 @@
+{% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}{% if notices %}
+<section class="safety-notes" aria-label="{% translate 'Medical safety notes' %}">
+  {% for n in notices %}
+    <div class="safety-note safety-note--{{ n.key }}">
+      {% include 'includes/icon.html' with name='info' %}
+      {% if CURRENT_LANGUAGE == 'tg' %}<div><p lang="tg">{{ n.tg }}</p><p lang="en" class="muted small">{{ n.en }}</p></div>
+      {% elif CURRENT_LANGUAGE == 'ru' %}<div><p lang="ru">{{ n.ru }}</p><p lang="en" class="muted small">{{ n.en }}</p></div>
+      {% else %}<div><p lang="en">{{ n.en }}</p><p lang="ru" class="muted small">{{ n.ru }}</p></div>{% endif %}
+    </div>
+  {% endfor %}
+</section>
+{% endif %}

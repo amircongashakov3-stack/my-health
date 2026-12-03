@@ -1,0 +1,9 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Roles & permissions" %}{% endblock %}
+{% block page %}
+{% translate "Roles & permissions" as heading %}{% translate "Permission matrix. No role gives access to patients' medical records. Super Admin = Django superuser." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card"><div class="table-wrap"><table class="data-table matrix"><thead><tr><th scope="col">{% translate "Capability" %}</th>{% for key, label, n in roles %}<th scope="col">{{ label }}<br><span class="muted small">{% blocktranslate count counter=n trimmed %}{{ counter }} account{% plural %}{{ counter }} accounts{% endblocktranslate %}</span></th>{% endfor %}</tr></thead>
+<tbody>{% for cap, label, row in matrix %}<tr><td>{{ label }}<br><code class="muted small">{{ cap }}</code></td>{% for v in row %}<td>{% if v %}<span aria-label="{% translate 'Yes' %}">✓</span>{% else %}<span class="muted" aria-label="{% translate 'No' %}">—</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="muted small">{% translate "Rules: deny by default; checked on every request; nobody changes their own roles; only a Super Admin grants Administrator or Super Admin; the last active Super Admin cannot be removed or suspended; provider accounts cannot hold administrative roles." %}</p></section>
+{% endblock %}

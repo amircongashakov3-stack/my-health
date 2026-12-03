@@ -1,0 +1,69 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load pharmacy_tags %}
+{% block title %}{% blocktranslate trimmed %}Compare medicines — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Compare medicines" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'pharmacies:index' %}">{% translate "Pharmacy Finder" %}</a></p>
+    <h1>{% translate "Compare medicines" %}</h1>
+    <p class="muted">{% translate "Products with the same active ingredient, grouped by strength and form, with prices in" %} {% if no_city %}{% translate "your city" %}{% else %}{{ user.city.label }}{% endif %}.</p>
+  </div>
+</section>
+
+<div class="notice notice--warn notice--block" role="note">
+  {% include 'includes/icon.html' with name='info' %}
+  <p><strong>{% translate "Not a substitution advice." %}</strong> {% blocktranslate trimmed %}{{ note }} MY HEALTH does not change your medicines or prescriptions.{% endblocktranslate %}</p>
+</div>
+
+<form method="get" class="card filter-bar">
+  <div class="field">
+    <label class="field__label" for="c-ing">{% translate "Active ingredient" %}</label>
+    <select class="input input--select" name="ingredient" id="c-ing">
+      <option value="">{% translate "Choose…" %}</option>
+      {% for name in ingredients %}<option value="{{ name }}"{% if name|lower == ingredient|lower %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-bar__actions"><button class="btn btn--primary btn--sm" type="submit">{% translate "Compare" %}</button></div>
+</form>
+
+{% if ingredient %}
+  {% if groups %}
+    {% for g in groups %}
+      <section class="card compare-group">
+        <div class="card__head">
+          <h2>{{ ingredient }} · {{ g.strength }} · {{ g.form_label }}</h2>
+          <span class="muted small">{% blocktranslate count counter=g.items|length trimmed %}{{ counter }} product{% plural %}{{ counter }} products{% endblocktranslate %}</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th scope="col">{% translate "Product" %}</th><th scope="col">{% translate "Manufacturer" %}</th><th scope="col">{% translate "Pack" %}</th><th scope="col" class="num">{% translate "Lowest price" %}</th><th scope="col">{% translate "Pharmacies" %}</th></tr></thead>
+            <tbody>
+              {% for row in g.items %}
+                <tr{% if row.is_reference %} class="is-reference"{% endif %}>
+                  <th scope="row"><a href="{% url 'pharmacies:medicine' row.product.pk %}">{{ row.product.name }}</a>{% if row.product.is_demo %} <span class="src src--demo">DEMO</span>{% endif %}{% if row.is_reference %} <span class="muted small">{% translate "(selected)" %}</span>{% endif %}</th>
+                  <td>{{ row.product.manufacturer|default:"—" }}</td>
+                  <td>{{ row.product.pack_size|default:"—" }}</td>
+                  <td class="num">{% for p in row.prices %}<strong>{{ p.min_price|money:p.currency }}</strong>{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">{% translate "No price" %}</span>{% endfor %}</td>
+                  <td>{% for p in row.prices %}{% blocktranslate with available=p.available pharmacies=p.pharmacies trimmed %}{{ available }} of {{ pharmacies }} with it available{% endblocktranslate %}{% empty %}—{% endfor %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endfor %}
+    {% if groups|length > 1 %}<p class="muted small">{% translate "Groups with a different strength or form are different products: the dose and how it is taken can differ." %}</p>{% endif %}
+  {% else %}
+    <section class="card empty-card"><h2>{% translate "Nothing to compare" %}</h2><p class="muted">{% blocktranslate trimmed %}No catalogue product has the active ingredient “{{ ingredient }}”.{% endblocktranslate %}</p></section>
+  {% endif %}
+{% else %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='swap' %}</span>
+    <h2>{% translate "Choose an active ingredient" %}</h2>
+    <p class="muted">{% translate "See which products contain it, in which strengths and forms, and their prices." %}</p>
+  </section>
+{% endif %}
+{% endblock %}

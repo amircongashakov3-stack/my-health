@@ -1,0 +1,47 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Prescriptions — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Prescriptions" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Prescriptions" %}</p>
+    <h1>{% translate "Prescriptions" %}</h1>
+    <p class="muted">{% translate "Scan a prescription or enter it yourself. Nothing is saved as confirmed until you check it." %}</p>
+  </div>
+  <div class="page-head__actions">
+    <form method="post" action="{% url 'prescriptions:new' %}">
+      {% csrf_token %}
+      <button class="btn btn--ghost btn--sm" type="submit">{% include 'includes/icon.html' with name='edit' %} {% translate "Enter manually" %}</button>
+    </form>
+    <a class="btn btn--primary btn--sm" href="{% url 'prescriptions:scan' %}">{% include 'includes/icon.html' with name='scan' %} {% translate "Scan prescription" %}</a>
+  </div>
+</section>
+
+{% if not drafts and not confirmed %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='scan' %}</span>
+    <h2>{% translate "No prescriptions yet" %}</h2>
+    <p class="muted">{% translate "Upload a photo or PDF of a prescription. The text is read for you as a draft — you check every line and confirm it." %}</p>
+    <div class="empty-card__actions">
+      <a class="btn btn--primary" href="{% url 'prescriptions:scan' %}">{% translate "Scan a prescription" %}</a>
+      <form method="post" action="{% url 'prescriptions:new' %}">{% csrf_token %}<button class="btn btn--ghost" type="submit">{% translate "Enter manually" %}</button></form>
+    </div>
+  </section>
+{% endif %}
+
+{% if drafts %}
+  <h2 class="section-title">{% translate "Needs your review" %} <span class="count-badge">{{ drafts|length }}</span></h2>
+  <div class="rx-grid">
+    {% for p in drafts %}{% include 'prescriptions/_card.html' with p=p %}{% endfor %}
+  </div>
+{% endif %}
+
+{% if confirmed %}
+  <h2 class="section-title">{% translate "Confirmed" %}</h2>
+  <div class="rx-grid">
+    {% for p in confirmed %}{% include 'prescriptions/_card.html' with p=p %}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

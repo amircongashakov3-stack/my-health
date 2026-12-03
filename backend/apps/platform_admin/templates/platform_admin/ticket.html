@@ -1,0 +1,22 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{{ item.reference }}{% endblock %}
+{% block page %}
+{% url 'management:tickets' as crumb_url %}{% translate "Support tickets" as crumb %}
+{% include 'platform_admin/_head.html' with heading=item.subject intro=item.reference %}
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Conversation" %}</h2></div>
+<ul class="thread"><li><span class="small"><strong>{{ item.requester.email }}</strong> · {{ item.created_at|date:"j M Y, H:i" }}</span><p class="msg-body">{{ item.message }}</p></li>
+{% for m in messages_list %}<li class="{% if m.is_internal %}is-internal{% elif m.from_staff %}is-staff{% endif %}"><span class="small"><strong>{% if m.is_internal %}{% translate "Internal note" %}{% elif m.from_staff %}{% translate "Support" %}{% else %}{% translate "User" %}{% endif %}</strong> · {{ m.author.email|default:"—" }} · {{ m.created_at|date:"j M Y, H:i" }}</span><p class="msg-body">{{ m.body }}</p></li>{% endfor %}</ul>
+{% if item.requester_id != user.pk %}
+<form method="post">{% csrf_token %}<div class="field"><label class="field__label" for="t-body">{% translate "Message" %}</label><textarea class="input" id="t-body" name="body" rows="4" maxlength="4000" required></textarea></div>
+<div class="filters"><button class="btn btn--primary btn--sm" type="submit" name="action" value="reply">{% translate "Send reply to user" %}</button><button class="btn btn--ghost btn--sm" type="submit" name="action" value="note">{% translate "Save internal note (staff only)" %}</button></div></form>{% endif %}
+</section>
+<section class="card"><div class="card__head"><h2>{% translate "Ticket" %}</h2></div><dl class="kv">
+<dt>{% translate "Status" %}</dt><dd>{{ item.get_status_display }}</dd><dt>{% translate "Category" %}</dt><dd>{{ item.get_category_display }}</dd><dt>{% translate "Priority" %}</dt><dd>{{ item.get_priority_display }}</dd>
+<dt>{% translate "Assigned" %}</dt><dd>{{ item.assigned_to.email|default:"—" }}</dd><dt>{% translate "Created" %}</dt><dd>{{ item.created_at|date:"j M Y, H:i" }}</dd><dt>{% translate "Closed" %}</dt><dd>{{ item.closed_at|date:"j M Y, H:i"|default:"—" }}</dd></dl>
+{% if item.requester_id != user.pk %}<form class="stack" method="post" style="margin-top:16px">{% csrf_token %}<input type="hidden" name="action" value="update">
+<div class="field"><label class="field__label" for="t-st">{% translate "Status" %}</label><select class="input" id="t-st" name="status"><option value="">{% translate "No change" %}</option>{% for v, l in statuses %}{% if v in transitions %}<option value="{{ v }}">{{ l }}</option>{% endif %}{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="t-pr">{% translate "Priority" %}</label><select class="input" id="t-pr" name="priority">{% for v, l in priorities %}<option value="{{ v }}"{% if item.priority == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="t-as">{% translate "Assigned" %}</label><select class="input" id="t-as" name="assigned_to"><option value="">—</option>{% for s in staff %}<option value="{{ s.pk }}"{% if item.assigned_to_id == s.pk %} selected{% endif %}>{{ s.email }}</option>{% endfor %}</select></div>
+<button class="btn btn--primary btn--sm" type="submit">{% translate "Update ticket" %}</button></form>{% else %}<p class="muted small">{% translate "This is your own support request; another support manager must handle it." %}</p>{% endif %}
+</section></div>{% endblock %}

@@ -1,0 +1,19 @@
+{% load i18n sleep_tags %}{% if records %}
+<div class="table-wrap"><table class="data-table sleep-table">
+  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Fell asleep" %}</th><th scope="col">{% translate "Woke up" %}</th><th scope="col" class="num">{% translate "Duration" %}</th><th scope="col">{% translate "Quality" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col"><span class="visually-hidden-file">{% translate "Actions" %}</span></th></tr></thead>
+  <tbody>{% for r in records %}<tr>
+    <td><a href="{% url 'sleep:record_detail' r.pk %}">{{ r.local_date|date:"D j M Y" }}</a></td>
+    <td>{{ r.sleep_start|date:"j M, H:i" }}</td>
+    <td>{{ r.woke_at|date:"j M, H:i" }}</td>
+    <td class="num">{{ r.duration_minutes|duration }}{% if r.awake_minutes %}<br><span class="muted small">{% blocktranslate with m=r.awake_minutes trimmed %}{{ m }} min awake{% endblocktranslate %}</span>{% endif %}</td>
+    <td>{% if r.quality %}<span class="sleep-q sleep-q--{{ r.quality }}">{{ r.quality }}/5 · {{ r.get_quality_display }}</span>{% else %}<span class="muted">{% translate "Not rated" %}</span>{% endif %}</td>
+    <td>{{ r.get_sleep_type_display }}</td>
+    <td class="row-actions">
+      <a class="icon-btn" href="{% url 'sleep:record_edit' r.pk %}?next={{ next_url|urlencode }}" title="{% translate 'Edit' %}" aria-label="{% translate 'Edit' %}: {{ r.local_date|date:'j M Y' }}">{% include 'includes/icon.html' with name='edit' %}</a>
+      <a class="icon-btn icon-btn--danger" href="{% url 'sleep:record_delete' r.pk %}?next={{ next_url|urlencode }}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}: {{ r.local_date|date:'j M Y' }}">{% include 'includes/icon.html' with name='trash' %}</a>
+    </td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<div class="empty-card"><span class="empty-card__icon">{% include 'includes/icon.html' with name='moon' %}</span><h3>{% translate "No sleep records yet" %}</h3><p class="muted">{% translate "Add your first record — the dashboard and statistics use only what you record." %}</p><a class="btn btn--primary btn--sm" href="{% url 'sleep:record_add' %}?last_night=1">{% include 'includes/icon.html' with name='plus' %} {% translate "Record last night's sleep" %}</a></div>
+{% endif %}

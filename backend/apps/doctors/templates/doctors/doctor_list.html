@@ -1,0 +1,70 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Doctors — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Doctors & Clinics" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Doctors & Clinics" %}{% if city %} · {{ city.label }}{% endif %}</p>
+    <h1>{% translate "Find a doctor" %}{% if city %} {% blocktranslate with name=city.label trimmed %}in {{ name }}{% endblocktranslate %}{% endif %}</h1>
+    <p class="muted">{% translate "Prices, ratings and availability are shown only when known — never estimated." %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'appointments:list' %}">{% include 'includes/icon.html' with name='clock' %} {% translate "My appointments" %}</a>
+  </div>
+</section>
+{% include 'doctors/_tabs.html' with tab='doctors' %}
+
+<form method="get" class="card filter-bar filter-bar--wrap doc-filters" role="search">
+  {% include 'includes/field.html' with field=form.q %}
+  {% include 'includes/field.html' with field=form.specialty %}
+  {% include 'includes/field.html' with field=form.city %}
+  {% include 'includes/field.html' with field=form.language %}
+  {% include 'includes/field.html' with field=form.max_price %}
+  {% include 'includes/field.html' with field=form.sort %}
+  <label class="check"><input type="checkbox" class="checkbox" name="verified" value="on"{% if form.verified.value %} checked{% endif %}> <span>{% translate "Verified only" %}</span></label>
+  <div class="filter-bar__actions"><button class="btn btn--primary" type="submit">{% translate "Search" %}</button></div>
+</form>
+
+{% if not city %}
+  {% include 'doctors/_no_city.html' %}
+{% else %}
+  {% if has_demo %}{% include 'doctors/_demo_notice.html' %}{% endif %}
+  {% if form.max_price.value and currency %}<p class="muted small">{% blocktranslate trimmed %}Price filter uses {{ currency }}. Doctors with an unknown price are not shown when a maximum price is set.{% endblocktranslate %}</p>{% endif %}
+  {% if page.object_list %}
+    <ul class="doc-grid">
+      {% for d in page %}
+        <li class="card doc-card">
+          <div class="doc-card__head">
+            {% if d.photo %}<img class="avatar avatar--md" src="{% url 'doctors:photo' d.pk %}" alt="" width="48" height="48">{% else %}<span class="avatar avatar--md avatar--initials" aria-hidden="true">{{ d.full_name|slice:":1" }}</span>{% endif %}
+            <div>
+              <a href="{% url 'doctors:doctor' d.pk %}" class="doc-card__name"><strong>{{ d.full_name }}</strong></a>
+              <p class="muted small">{% for s in d.specialties.all %}{{ s.label }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Specialty not listed" %}{% endfor %}</p>
+            </div>
+          </div>
+          <p class="small">{% include 'doctors/_source.html' with obj=d %}</p>
+          <dl class="facts facts--compact">
+            <div><dt>{% translate "Price" %}</dt><dd>{% include 'doctors/_price.html' %}</dd></div>
+            <div><dt>{% translate "Rating" %}</dt><dd>{% include 'doctors/_rating.html' with obj=d %}</dd></div>
+            <div><dt>{% translate "Experience" %}</dt><dd>{% if d.experience_years is not None %}{% blocktranslate count counter=d.experience_years trimmed %}{{ counter }} yr{% plural %}{{ counter }} yrs{% endblocktranslate %}{% else %}<span class="unknown">{% translate "Unknown" %}</span>{% endif %}</dd></div>
+            <div><dt>{% translate "Languages" %}</dt><dd>{{ d.language_labels|join:", "|default:_("Unknown") }}</dd></div>
+          </dl>
+          <div class="inline-actions">
+            <a class="btn btn--ghost btn--sm" href="{% url 'doctors:doctor' d.pk %}">{% translate "Profile" %}</a>
+            {% if d.accepts_appointments %}<a class="btn btn--primary btn--sm" href="{% url 'appointments:new' %}?doctor={{ d.pk }}">{% translate "Request appointment" %}</a>{% else %}<span class="muted small">{% translate "Online requests not available" %}</span>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include 'doctors/_pager.html' %}
+  {% else %}
+    <section class="card empty-card">
+      <span class="empty-card__icon">{% include 'includes/icon.html' with name='heart' %}</span>
+      <h2>{% translate "No doctors found" %}</h2>
+      <p class="muted">{% if request.GET %}{% blocktranslate with name=city.label trimmed %}Nothing matches these filters in {{ name }}. Try removing a filter.{% endblocktranslate %}{% else %}{% blocktranslate with name=city.label trimmed %}No doctor data for {{ name }} yet. MY HEALTH does not invent doctors; an administrator can register providers or load clearly labelled DEMO data.{% endblocktranslate %}{% endif %}</p>
+    </section>
+  {% endif %}
+{% endif %}
+<p class="muted small sources-line">{% translate "Are you a doctor?" %} <a href="{% url 'provider:home' %}">{% translate "Apply for provider access" %}</a> {% translate "— MY HEALTH staff review every application." %}</p>
+{% endblock %}

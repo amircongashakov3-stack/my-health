@@ -1,0 +1,23 @@
+{% load i18n %}{% load tz %}
+<li class="appt" id="appt-{{ a.pk }}">
+  <div class="appt__when"><strong>{{ a.starts_at|timezone:doctor.timezone|date:"D j M Y" }}</strong><span>{{ a.starts_at|timezone:doctor.timezone|time:"H:i" }}–{{ a.ends_at|timezone:doctor.timezone|time:"H:i" }}</span></div>
+  <div class="appt__main">
+    <strong>{{ a.patient.display_name }}</strong>
+    <span class="muted small">{{ a.get_kind_display }}{% if a.clinic %} · {{ a.clinic.name }}{% endif %}</span>
+    {% if a.reason %}<span class="small">{{ a.reason|truncatechars:200 }}</span>{% endif %}
+    <span>{% include 'doctors/_status.html' %}</span>
+  </div>
+  <div class="appt__actions">
+    {% if a.status == 'requested' %}
+      <form method="post" action="{% url 'provider:action' a.pk 'confirm' %}">{% csrf_token %}<button class="btn btn--primary btn--sm" type="submit">{% translate "Confirm" %}</button></form>
+      <details class="confirm-inline"><summary class="btn btn--ghost btn--sm">{% translate "Reject…" %}</summary>
+        <form method="post" action="{% url 'provider:action' a.pk 'reject' %}" class="inline-form">{% csrf_token %}<input class="input input--sm" name="note" maxlength="300" placeholder="{% translate 'Reason (optional)' %}" aria-label="{% translate 'Reason' %}"><button class="btn btn--danger btn--sm" type="submit">{% translate "Yes, reject" %}</button></form>
+      </details>
+    {% elif a.status == 'confirmed' %}
+      <form method="post" action="{% url 'provider:action' a.pk 'complete' %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Mark completed" %}</button></form>
+      <details class="confirm-inline"><summary class="btn btn--ghost btn--sm">{% translate "Cancel…" %}</summary>
+        <form method="post" action="{% url 'provider:action' a.pk 'cancel' %}" class="inline-form">{% csrf_token %}<input class="input input--sm" name="note" maxlength="300" placeholder="{% translate 'Reason (optional)' %}" aria-label="{% translate 'Reason' %}"><button class="btn btn--danger btn--sm" type="submit">{% translate "Yes, cancel" %}</button></form>
+      </details>
+    {% endif %}
+  </div>
+</li>

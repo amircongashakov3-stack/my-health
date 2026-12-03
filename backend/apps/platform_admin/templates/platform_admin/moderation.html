@@ -1,0 +1,22 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Moderation" %}{% endblock %}
+{% block page %}
+{% translate "Moderation" as heading %}{% translate "Reviews are shown without the patient's name. Moderators publish or hide; they never edit a review or create ratings." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card"><div class="card__head"><h2>{% translate "Reviews" %}</h2></div>
+<form class="filters" method="get"><div class="field"><label class="field__label" for="f-st">{% translate "Status" %}</label><select class="input" id="f-st" name="status">{% for v, l in statuses %}<option value="{{ v }}"{% if status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}<option value="all"{% if status == 'all' %} selected{% endif %}>{% translate "All" %}</option></select></div><button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button></form>
+{% if page.object_list %}<ul class="thread">{% for r in page %}<li><span class="small"><strong>{{ r.doctor.full_name }}</strong>{% if r.clinic %} · {{ r.clinic.name }}{% endif %} · {{ r.rating }}/5 · {{ r.created_at|date:"j M Y" }} · <span class="pill">{{ r.get_status_display }}</span>{% if r.n_reports %} · <span class="pill pill--warn">{% blocktranslate count counter=r.n_reports trimmed %}{{ counter }} report{% plural %}{{ counter }} reports{% endblocktranslate %}</span>{% endif %}</span>
+<p class="msg-body">{{ r.comment|default:"—" }}</p>
+<form class="filters" method="post" data-confirm="{% translate 'Record this moderation decision?' %}">{% csrf_token %}<input type="hidden" name="kind" value="review"><input type="hidden" name="id" value="{{ r.pk }}">
+<div class="field"><label class="field__label" for="m{{ r.pk }}-dec">{% translate "Decision" %}</label><select class="input" id="m{{ r.pk }}-dec" name="decision"><option value="publish">{% translate "Publish / restore" %}</option><option value="reject">{% translate "Hide (remove)" %}</option></select></div>
+<div class="field"><label class="field__label" for="m{{ r.pk }}-reason">{% translate "Reason (recorded in the audit log)" %}</label><input class="input" id="m{{ r.pk }}-reason" name="reason" required minlength="5" maxlength="500"></div>
+<button class="btn btn--primary btn--sm" type="submit">{% translate "Save" %}</button></form></li>{% endfor %}</ul>{% include 'platform_admin/_pagination.html' %}
+{% else %}{% include 'platform_admin/_empty.html' with title=_("Nothing to moderate") %}{% endif %}</section>
+<section class="card"><div class="card__head"><h2>{% translate "Reported directory information" %}</h2></div>
+{% if reports %}<ul class="thread">{% for r in reports %}<li><span class="small"><strong>{{ r.get_target_type_display }} #{{ r.target_id }}</strong> · {{ r.created_at|date:"j M Y" }}</span><p class="msg-body">{{ r.reason }}</p>
+<form class="filters" method="post">{% csrf_token %}<input type="hidden" name="kind" value="report"><input type="hidden" name="id" value="{{ r.pk }}">
+<div class="field"><label class="field__label" for="r{{ r.pk }}-dec">{% translate "Decision" %}</label><select class="input" id="r{{ r.pk }}-dec" name="decision"><option value="fixed">{% translate "Corrected" %}</option><option value="dismissed">{% translate "Dismissed" %}</option></select></div>
+<div class="field"><label class="field__label" for="r{{ r.pk }}-reason">{% translate "Resolution" %}</label><input class="input" id="r{{ r.pk }}-reason" name="reason" required minlength="5" maxlength="300"></div>
+<button class="btn btn--primary btn--sm" type="submit">{% translate "Save" %}</button></form></li>{% endfor %}</ul>
+{% else %}{% include 'platform_admin/_empty.html' with title=_("No open reports") %}{% endif %}</section>
+{% endblock %}

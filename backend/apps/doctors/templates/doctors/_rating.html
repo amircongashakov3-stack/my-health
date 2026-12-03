@@ -1,0 +1,1 @@
+{% load i18n %}{% if obj.rating is not None %}<span class="rating" title="Average of {{ obj.review_count }} published review{{ obj.review_count|pluralize }} after completed appointments">★ {{ obj.rating|floatformat:1 }} <span class="muted small">({{ obj.review_count }})</span></span>{% else %}<span class="unknown">{% translate "No rating yet" %}</span>{% endif %}

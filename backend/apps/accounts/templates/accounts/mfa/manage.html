@@ -1,0 +1,17 @@
+{% extends 'app_base.html' %}{% load i18n %}
+{% block title %}{% translate "Two-step verification" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Two-step verification" %}{% endblock %}
+{% block page %}
+<div class="page-head"><h1>{% translate "Two-step verification is on" %}</h1><p class="muted">{% blocktranslate with n=remaining trimmed %}Unused recovery codes: {{ n }}.{% endblocktranslate %}</p></div>
+<div class="dash-grid">
+<section class="card"><div class="card__head"><h2>{% translate "New recovery codes" %}</h2></div><p class="muted small">{% translate "Old codes stop working. Other signed-in sessions are ended." %}</p>
+<form method="post" class="form" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="regenerate">
+<div class="field"><label class="field__label" for="r-pw">{% translate "Password" %}</label><input class="input" id="r-pw" type="password" name="password" required autocomplete="current-password"></div>
+<div class="field"><label class="field__label" for="r-code">{% translate "Current code" %}</label><input class="input" id="r-code" name="code" inputmode="numeric" maxlength="20" required></div>
+<button class="btn btn--primary" type="submit">{% translate "Create new codes" %}</button></form></section>
+<section class="card"><div class="card__head"><h2>{% translate "Turn off" %}</h2></div><p class="muted small">{% if privileged %}{% translate "Administrators need two-step verification: without it, administration stays locked." %}{% else %}{% translate "Your account will be protected by the password only." %}{% endif %}</p>
+<form method="post" class="form" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="disable">
+<div class="field"><label class="field__label" for="d-pw">{% translate "Password" %}</label><input class="input" id="d-pw" type="password" name="password" required autocomplete="current-password"></div>
+<div class="field"><label class="field__label" for="d-code">{% translate "Current code" %}</label><input class="input" id="d-code" name="code" inputmode="numeric" maxlength="20" required></div>
+<button class="btn btn--danger" type="submit">{% translate "Turn off" %}</button></form></section>
+</div>{% endblock %}

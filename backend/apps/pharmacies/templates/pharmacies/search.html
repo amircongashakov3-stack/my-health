@@ -1,0 +1,63 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% if q %}{{ q }} — {% endif %}{% blocktranslate trimmed %}Pharmacy search — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Pharmacy search" %}{% endblock %}
+{% block extra_head %}{{ block.super }}{% include 'pharmacies/_map_assets.html' %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'pharmacies:index' %}">{% translate "Pharmacy Finder" %}</a> · {{ user.city.label }}</p>
+    <h1>{% if q %}{% blocktranslate with name=user.city.label trimmed %}“{{ q }}” in {{ name }}{% endblocktranslate %}{% else %}{% translate "Search medicines" %}{% endif %}</h1>
+    <p class="muted">{% translate "Results come only from pharmacies in your profile city." %}</p>
+  </div>
+</section>
+
+{% include 'pharmacies/_search_form.html' %}
+{% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+{% if has_demo %}{% include 'pharmacies/_demo_notice.html' %}{% endif %}
+
+{% if q and not error %}
+  {% if catalog_matches %}
+    <div class="chips-row">
+      <span class="muted small">{% translate "Products found:" %}</span>
+      {% for m in catalog_matches %}<a class="time-chip" href="{% url 'pharmacies:medicine' m.pk %}">{{ m.display_name }} · {{ m.get_form_display|lower }}</a>{% endfor %}
+      <a class="time-chip time-chip--ghost" href="{% url 'pharmacies:compare' %}?ingredient={{ catalog_matches.0.active_ingredient|urlencode }}">{% blocktranslate with active_ingredient=catalog_matches.0.active_ingredient trimmed %}Compare {{ active_ingredient }} →{% endblocktranslate %}</a>
+    </div>
+  {% endif %}
+
+  {% if results %}
+    <div class="search-layout">
+      <section class="card">
+        <div class="card__head">
+          <h2>{% blocktranslate count counter=results|length trimmed %}{{ counter }} offer{% plural %}{{ counter }} offers{% endblocktranslate %}</h2>
+          <button type="button" class="btn btn--ghost btn--sm" data-locate>{% include 'includes/icon.html' with name='pin' %} {% translate "Sort by distance" %}</button>
+        </div>
+        <p class="muted small locate-note" data-locate-note>{% translate "Uses your location only after you allow it; it stays in your browser." %}</p>
+        {% if currency_groups|length > 1 %}<p class="notice notice--info currency-note">{% include 'includes/icon.html' with name='info' %}<span>{% translate "Prices are in different currencies and are listed separately. MY HEALTH does not convert currencies, so they are not compared with each other." %}</span></p>{% endif %}
+        {% for currency, offers in currency_groups %}
+          {% if currency_groups|length > 1 %}<h3 class="currency-head">{% blocktranslate with currency=currency|default:_("unknown currency") trimmed %}Prices in {{ currency }}{% endblocktranslate %}</h3>{% endif %}
+          <ul class="offers" data-place-list>
+            {% for offer in offers %}{% include 'pharmacies/_offer_row.html' with show_medicine=True show_pharmacy=True %}{% endfor %}
+          </ul>
+        {% endfor %}
+      </section>
+      <section class="card search-layout__map">
+        {% include 'pharmacies/_map.html' with pharmacy_count=map_config.points|length %}
+      </section>
+    </div>
+  {% else %}
+    <section class="card empty-card">
+      <span class="empty-card__icon">{% include 'includes/icon.html' with name='pin' %}</span>
+      <h2>{% blocktranslate with name=user.city.label trimmed %}Nothing found in {{ name }}{% endblocktranslate %}</h2>
+      <p class="muted">{% blocktranslate trimmed %}No pharmacy in your city lists “{{ q }}”{% endblocktranslate %}{% if max_price or in_stock %} {% translate "with these filters" %}{% endif %}{% translate ". Check the spelling, try the active ingredient, or remove filters." %}</p>
+    </section>
+  {% endif %}
+{% elif not error %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='pill' %}</span>
+    <h2>{% translate "What are you looking for?" %}</h2>
+    <p class="muted">{% translate "Type a medicine name or active ingredient above." %}</p>
+  </section>
+{% endif %}
+{% endblock %}

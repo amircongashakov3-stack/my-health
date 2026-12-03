@@ -1,0 +1,85 @@
+/* Stage 15 — administration dashboard (extends app.css; same tokens and components). */
+.page-admin .sidebar { background: var(--navy-900); }
+.page-admin .sidebar .brand, .page-admin .sidebar .nav-item { color: #dbe7fb; }
+.page-admin .sidebar .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.page-admin .sidebar .nav-item.is-active { background: var(--blue-500); color: #fff; }
+.page-admin .sidebar .lang-select__label, .page-admin .sidebar .user-chip__text small { color: #9fb5d6; }
+.page-admin .sidebar .user-chip__text strong { color: #fff; }
+.admin-badge { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--amber-100); color: #8a5300; padding: 2px 8px; border-radius: 999px; }
+.admin-search { flex: 1; max-width: 420px; display: flex; }
+.admin-search .input { width: 100%; }
+.admin-indicators { display: flex; gap: 8px; flex-wrap: wrap; }
+.indicator { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; padding: 4px 10px;
+  border-radius: 999px; background: var(--blue-100); color: var(--navy-700); white-space: nowrap; }
+.indicator--warn { background: var(--amber-100); color: #8a5300; }
+.breadcrumbs { font-size: .82rem; color: var(--text-muted); margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.breadcrumbs a { color: inherit; }
+.admin-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-bottom: 20px; }
+.admin-grid .card { margin: 0; padding: 18px; }
+.metric__label { font-size: .82rem; color: var(--text-muted); display: block; }
+.metric__value { font-size: 1.7rem; font-weight: 800; color: var(--navy-800); display: block; margin: 4px 0; }
+.metric__def { font-size: .76rem; color: var(--text-muted); margin: 0; }
+.two-col { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-bottom: 20px; }
+.two-col > .card { margin: 0; min-width: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+.filters .field { margin: 0; min-width: 140px; flex: 1 1 140px; }
+.filters .btn { flex: 0 0 auto; }
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding: 8px 0 0; border-bottom: 1px solid var(--border); }
+.bar-chart__col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.bar-chart__bar { width: 100%; max-width: 32px; background: var(--blue-500); border-radius: 6px 6px 0 0; min-height: 2px; }
+.bar-chart__value { font-size: .7rem; color: var(--text-muted); }
+.bar-chart__labels { display: flex; gap: 6px; }
+.bar-chart__labels span { flex: 1; font-size: .62rem; color: var(--text-muted); text-align: center; min-width: 0; overflow: hidden; }
+.hbar { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr auto; gap: 8px; align-items: center; font-size: .85rem; margin: 6px 0; }
+.hbar__track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.hbar__fill { height: 100%; background: var(--blue-500); }
+.pill { display: inline-block; font-size: .74rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-muted); white-space: nowrap; }
+.pill--ok { background: var(--green-100); color: #13785a; }
+.pill--warn { background: var(--amber-100); color: #8a5300; }
+.pill--bad { background: var(--red-100); color: #a32f2f; }
+.pill--demo { background: #f1e8ff; color: #6a3cc2; }
+.action-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin: 0 0 12px; background: var(--surface-2); }
+.action-box h3 { font-size: .95rem; margin: 0 0 8px; }
+.action-box .field { margin-bottom: 10px; }
+.stack { display: grid; gap: 10px; }
+.kv { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 6px 14px; margin: 0; font-size: .9rem; }
+.kv dt { color: var(--text-muted); }
+.kv dd { margin: 0; word-break: break-word; }
+.thread { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+.thread li { padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); }
+.thread li.is-staff { background: var(--blue-100); }
+.thread li.is-internal { background: var(--amber-100); border: 1px dashed var(--amber-500); }
+.thread .msg-body { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; }
+.matrix td, .matrix th { text-align: center; }
+.matrix td:first-child, .matrix th:first-child { text-align: left; }
+.pagination { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.empty-state { text-align: center; padding: 28px 12px; color: var(--text-muted); }
+.empty-state strong { display: block; color: var(--text); margin-bottom: 4px; }
+.privacy-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--green-100); color: #13785a; font-size: .85rem; margin-bottom: 18px; }
+dialog.confirm { border: 0; border-radius: var(--radius-lg); padding: 24px; max-width: min(440px, calc(100vw - 32px)); box-shadow: var(--shadow-lg); }
+dialog.confirm::backdrop { background: rgba(7,29,64,.45); }
+dialog.confirm .confirm__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.btn.is-loading { opacity: .7; pointer-events: none; }
+.btn.is-loading::after { content: ''; width: 14px; height: 14px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.glossary { white-space: pre-wrap; font-size: .8rem; max-height: 480px; overflow: auto; background: var(--surface-2); padding: 14px; border-radius: var(--radius); }
+.data-table td { vertical-align: top; }
+@media (max-width: 720px) {
+  .admin-search { max-width: none; }
+  .topbar .admin-indicators { display: none; }
+  .kv { grid-template-columns: 1fr; }
+}
+/* The admin top bar (global search, indicators) is visible on every width. */
+.page-admin .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 40;
+  padding: 10px 40px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.page-admin .topbar__menu { display: none; }
+@media (max-width: 900px) {
+  .page-admin .topbar { padding: 10px 16px; }
+  .page-admin .topbar__menu { display: inline-flex; }
+}
+.filters .btn, .action-box .btn, .stack .btn { white-space: normal; max-width: 100%; height: auto; text-align: center; }
+.page-admin .data-table .stack .input, .page-admin .data-table .filters .input { min-width: 140px; }
+/* Stage 16: the active item's icon was blue on blue (invisible), e.g. "Moderation". */
+.page-admin .sidebar .nav-item.is-active .icon { color: #fff; }
+.page-admin .sidebar .nav-item .icon { color: #9fb5d6; }

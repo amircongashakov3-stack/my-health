@@ -1,0 +1,22 @@
+[Unit]
+Description=MY HEALTH notification scheduler (reminders, deliveries, announcements)
+After=network.target postgresql.service
+
+[Service]
+User=myhealth
+Group=myhealth
+WorkingDirectory=/opt/myhealth/backend
+EnvironmentFile=/etc/myhealth/env
+ExecStart=/opt/myhealth/.venv/bin/python manage.py run_notifications --loop --interval 60
+Restart=always
+RestartSec=10
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/myhealth
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

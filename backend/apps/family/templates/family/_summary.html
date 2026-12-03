@@ -1,0 +1,17 @@
+{% load i18n %}<div class="summary-grid">
+  <div><h4 class="small muted">{% translate "Next 24 hours" %}</h4>
+    {% if s.upcoming %}<ul class="mini-list">{% for d in s.upcoming %}<li><span>{{ d.medication.display_name }}</span><span class="muted">{{ d.scheduled_for|date:"D H:i" }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted small">{% translate "No reminders." %}</p>{% endif %}</div>
+  <div><h4 class="small muted">{% translate "Doses, last 7 days" %}</h4>
+    <p class="small">{% blocktranslate with taken=s.intake_counts.taken skipped=s.intake_counts.skipped not_recorded=s.intake_counts.not_recorded trimmed %}{{ taken }} taken · {{ skipped }} skipped · {{ not_recorded }} not recorded{% endblocktranslate %}</p>
+    {% if s.intake %}<ul class="mini-list">{% for d in s.intake|slice:":4" %}<li><span>{{ d.medication.display_name }} <span class="muted small">{{ d.scheduled_for|date:"D H:i" }}</span></span><span class="muted small">{{ d.get_status_display }}{% if d.recorded_by_id and d.recorded_by_id != d.user_id %} {% blocktranslate with display_name=d.recorded_by.display_name trimmed %}· by {{ display_name }}{% endblocktranslate %}{% endif %}</span></li>{% endfor %}</ul>{% endif %}</div>
+  <div><h4 class="small muted">{% translate "Blood pressure" %}</h4>
+    {% if s.blood_pressure %}<ul class="mini-list">{% for m in s.blood_pressure|slice:":3" %}<li><span>{{ m.display_value }}</span><span class="muted small">{{ m.measured_at|date:"j M" }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted small">{% translate "No readings." %}</p>{% endif %}</div>
+  <div><h4 class="small muted">{% translate "Confirmed prescriptions · lab reports" %}</h4>
+    {% if s.prescriptions or s.lab_reports %}<ul class="mini-list">{% for p in s.prescriptions %}<li><span>{{ p.display_title }}</span><span class="muted small">Rx</span></li>{% endfor %}{% for r in s.lab_reports %}<li><span>{{ r.display_title }}</span><span class="muted small">Lab</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted small">{% translate "None yet." %}</p>{% endif %}</div>
+  <div><h4 class="small muted">{% translate "Upcoming appointments" %}</h4>
+    {% if s.appointments %}<ul class="mini-list">{% for a in s.appointments %}<li><span>{{ a.doctor.full_name }}</span><span class="muted small">{{ a.starts_at|date:"j M H:i" }} · {% if a.status == 'confirmed' %}{% translate "confirmed" %}{% else %}{% translate "requested, not confirmed" %}{% endif %}{% if a.is_simulated %} {% translate "· simulated" %}{% endif %}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted small">{% translate "None." %}</p>{% endif %}</div>
+</div>

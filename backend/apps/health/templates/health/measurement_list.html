@@ -1,0 +1,56 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Health records — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health records" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'health:overview' %}">{% translate "My Health" %}</a></p>
+    <h1>{% translate "All records" %}</h1>
+    <p class="muted">{% blocktranslate count counter=total with count_value=page.paginator.count trimmed %}{{ count_value }} of {{ counter }} record shown.{% plural %}{{ count_value }} of {{ counter }} records shown.{% endblocktranslate %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--primary btn--sm" href="{% url 'health:measurement_add' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add measurement" %}</a>
+  </div>
+</section>
+
+<form method="get" class="card filter-bar">
+  <div class="field">
+    <label class="field__label" for="id_kind">{% translate "Measurement" %}</label>
+    <select class="input input--select" name="kind" id="id_kind">
+      {% for value, label in form.fields.kind.choices %}<option value="{{ value }}"{% if form.kind.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="id_period">{% translate "Period" %}</label>
+    <select class="input input--select" name="period" id="id_period">
+      {% for value, label in form.fields.period.choices %}<option value="{{ value }}"{% if form.period.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-bar__actions">
+    <button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button>
+    {% if filtered %}<a class="btn btn--ghost btn--sm" href="{% url 'health:measurements' %}">{% translate "Reset" %}</a>{% endif %}
+  </div>
+</form>
+
+<section class="card">
+  {% if page.object_list %}
+    {% include 'health/_measurement_rows.html' with measurements=page.object_list next_url=request.get_full_path %}
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="{% translate 'Pages' %}">
+        {% if page.has_previous %}<a class="btn btn--ghost btn--sm" href="?{% if query %}{{ query }}&{% endif %}page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+        <span class="muted small">{% blocktranslate with number=page.number num_pages=page.paginator.num_pages trimmed %}Page {{ number }} of {{ num_pages }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a class="btn btn--ghost btn--sm" href="?{% if query %}{{ query }}&{% endif %}page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% elif total %}
+    <p class="muted">{% translate "No records match these filters." %} <a href="{% url 'health:measurements' %}">{% translate "Show all records" %}</a></p>
+  {% else %}
+    <div class="empty-inline">
+      <p class="muted">{% translate "You have not added any measurements yet." %}</p>
+      <a class="btn btn--primary btn--sm" href="{% url 'health:measurement_add' %}">{% translate "Add your first measurement" %}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

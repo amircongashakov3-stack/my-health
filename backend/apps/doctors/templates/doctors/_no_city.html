@@ -1,0 +1,6 @@
+{% load i18n %}<section class="card empty-card">
+  <span class="empty-card__icon">{% include 'includes/icon.html' with name='pin' %}</span>
+  <h2>{% translate "Which city are you in?" %}</h2>
+  <p class="muted">{% translate "The directory shows doctors and clinics in one city — the one in your profile, or the one you choose in the filter." %}</p>
+  <div class="empty-card__actions"><a class="btn btn--primary" href="{% url 'accounts:profile' %}#location">{% translate "Set my city" %}</a></div>
+</section>

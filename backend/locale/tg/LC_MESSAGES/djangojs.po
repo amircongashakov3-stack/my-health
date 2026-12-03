@@ -1,0 +1,191 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MY HEALTH\n"
+"Language: tg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: static/js/pharmacy-map.js
+#, python-format
+msgid "%(distance)s away"
+msgstr "%(distance)s дуртар аз шумо"
+
+#: static/js/sleep-charts.js
+#, python-format
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s соат %(m)s дақ"
+
+#: static/js/health-charts.js
+#, python-format
+msgid "%(label)s chart, %(count)s records, %(period)s"
+msgstr "Графики «%(label)s», сабтҳо: %(count)s, %(period)s"
+
+#: static/js/sleep-charts.js
+#, python-format
+msgid "%(n)s recorded days"
+msgstr "%(n)s рӯзи сабтшуда"
+
+#: static/js/lab-charts.js
+#, python-format
+msgid "%(name)s: %(count)s results over time"
+msgstr "%(name)s: натиҷаҳо дар давоми вақт — %(count)s"
+
+#: static/js/lab-charts.js
+msgid "Above lab range"
+msgstr "Болотар аз диапазони лаборатория"
+
+#: static/js/health-charts.js
+msgid "Add a record"
+msgstr "Илова кардани сабт"
+
+#: static/js/notifications.js
+msgid "Allowed in this browser."
+msgstr "Дар ин браузер иҷозат дода шудааст."
+
+#: static/js/pharmacy-map.js
+msgid "Asking your browser for your location…"
+msgstr "Аз браузер ҷойгиршавии шумо пурсида мешавад…"
+
+#: static/js/lab-charts.js
+msgid "Below lab range"
+msgstr "Пасттар аз диапазони лаборатория"
+
+#: static/js/sleep-charts.js
+msgid "below the recommended range"
+msgstr "камтар аз доираи тавсияшуда"
+
+#: static/js/sleep-charts.js
+msgid "Below the recommended range"
+msgstr "Камтар аз доираи тавсияшуда"
+
+#: static/js/notifications.js
+msgid "Blocked in this browser. You can allow them in the browser site settings."
+msgstr "Дар ин браузер манъ карда шудааст. Шумо метавонед онро дар танзимоти сайти браузер иҷозат диҳед."
+
+#: static/js/notifications.js
+msgid "Could not load notifications. Open the center instead."
+msgstr "Огоҳиномаҳо бор нашуданд. Ба ҷои ин маркази огоҳиномаҳоро кушоед."
+
+#: static/js/health-charts.js
+msgid "Date"
+msgstr "Сана"
+
+#: static/js/pharmacy-map.js
+msgid "DEMO — not a real pharmacy"
+msgstr "ДЕМО — дорухонаи воқеӣ нест"
+
+#: static/js/health-charts.js
+msgid "Diastolic"
+msgstr "Диастолӣ"
+
+#: static/js/pharmacy-map.js
+msgid "distance unknown"
+msgstr "масофа номаълум"
+
+#: static/js/sleep-charts.js
+msgid "Fell asleep"
+msgstr "Хоб рафт"
+
+#: static/js/sleep-charts.js
+msgid "h"
+msgstr "с"
+
+#: static/js/lab-charts.js
+msgid "Lab range:"
+msgstr "Диапазони лаборатория:"
+
+#: static/js/pharmacy-map.js
+msgid "Location not available or not allowed. The list stays as it is."
+msgstr "Ҷойгиршавӣ дастрас нест ё иҷозат дода нашудааст. Рӯйхат бетағйир мемонад."
+
+#: static/js/analytics-charts.js
+msgid "No doses in this period."
+msgstr "Дар ин давра воя нест."
+
+#: static/js/notifications.js
+msgid "No notifications yet."
+msgstr "Ҳоло огоҳинома нест."
+
+#: static/js/analytics-charts.js
+msgid "no past doses"
+msgstr "вояҳои гузашта нест"
+
+#: static/js/lab-charts.js
+msgid "No plain numeric results to draw. See the table below."
+msgstr "Барои график натиҷаҳои оддии рақамӣ нест. Ҷадвали зеринро бинед."
+
+#: static/js/sleep-charts.js
+msgid "No records in this period."
+msgstr "Дар ин давра сабт нест."
+
+#: static/js/health-charts.js
+#, python-format
+msgid "No records of this kind in this period: %(label)s."
+msgstr "Дар ин давра сабти навъи «%(label)s» нест."
+
+#: static/js/notifications.js
+msgid "Not allowed yet. MY HEALTH only asks when you press the button."
+msgstr "Ҳоло иҷозат нест. MY HEALTH танҳо ҳангоми пахш кардани тугма мепурсад."
+
+#: static/js/lab-charts.js
+msgid "not printed"
+msgstr "чоп нашудааст"
+
+#: static/js/lab-charts.js
+msgid "Range unknown"
+msgstr "Диапазон номаълум"
+
+#: static/js/sleep-charts.js
+msgid "Recommended range"
+msgstr "Доираи тавсияшуда"
+
+#: static/js/sleep-charts.js
+msgid "Recorded sleep"
+msgstr "Хоби сабтшуда"
+
+#: static/js/assistant.js
+msgid "Sending…"
+msgstr "Фиристода истодааст…"
+
+#: static/js/health-charts.js
+msgid "Show data table"
+msgstr "Нишон додани ҷадвали маълумот"
+
+#: static/js/pharmacy-map.js
+msgid "Sorted by straight-line distance from you. Your location was not sent anywhere."
+msgstr "Аз рӯи масофаи хатти рост аз шумо мураттаб шудааст. Ҷойгиршавии шумо ба ҳеҷ ҷо фиристода нашуд."
+
+#: static/js/health-charts.js
+msgid "Systolic"
+msgstr "Систолӣ"
+
+#: static/js/lab-charts.js
+msgid "Text result"
+msgstr "Натиҷаи матнӣ"
+
+#: static/js/notifications.js
+msgid "This browser does not support notifications. Reminders are shown on this page."
+msgstr "Ин браузер огоҳиномаҳоро дастгирӣ намекунад. Ёдраскуниҳо дар ҳамин саҳифа нишон дода мешаванд."
+
+#: static/js/health-charts.js static/js/lab-charts.js
+msgid "Use left and right arrow keys to read values"
+msgstr "Барои хондани қиматҳо тирчаҳои чап ва ростро истифода баред"
+
+#: static/js/health-charts.js
+msgid "Value"
+msgstr "Қимат"
+
+#: static/js/lab-charts.js
+msgid "Within lab range"
+msgstr "Дар диапазони лаборатория"
+
+#: static/js/sleep-charts.js
+msgid "Woke up"
+msgstr "Бедор шуд"
+
+#: static/js/pharmacy-map.js
+msgid "You (only shown in your browser)"
+msgstr "Шумо (танҳо дар браузери шумо нишон дода мешавад)"

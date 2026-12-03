@@ -1,0 +1,30 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Platform overview" %}{% endblock %}
+{% block page %}
+{% translate "Platform overview" as heading %}{% translate "Counts from the database right now. Nothing is estimated; DEMO entries are counted separately." as intro %}
+{% include 'platform_admin/_head.html' %}
+<div class="admin-grid">
+  <div class="card"><span class="metric__label">{% translate "Registered users" %}</span><strong class="metric__value">{{ data.users_total }}</strong><p class="metric__def">{{ definitions.users_total }}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Active accounts" %}</span><strong class="metric__value">{{ data.users_active }}</strong><p class="metric__def">{{ definitions.users_active }}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Suspended accounts" %}</span><strong class="metric__value">{{ data.users_suspended }}</strong><p class="metric__def">{{ definitions.users_suspended }}</p></div>
+  <div class="card"><span class="metric__label">{% translate "New registrations (30 days)" %}</span><strong class="metric__value">{{ data.users_new }}</strong><p class="metric__def">{{ definitions.users_new }}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Countries / cities" %}</span><strong class="metric__value">{{ data.countries.0 }} / {{ data.cities.0 }}</strong><p class="metric__def">{% blocktranslate with c=data.countries.1 ci=data.cities.1 trimmed %}Active (of {{ c }} countries and {{ ci }} cities in total).{% endblocktranslate %}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Pharmacies" %}</span><strong class="metric__value">{{ data.pharmacies.0 }}</strong><p class="metric__def">{% blocktranslate with demo=data.pharmacies.1 trimmed %}Real directory entries · DEMO: {{ demo }}{% endblocktranslate %}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Doctors" %}</span><strong class="metric__value">{{ data.doctors.0 }}</strong><p class="metric__def">{% blocktranslate with demo=data.doctors.1 verified=data.doctors.2 trimmed %}Real entries · verified: {{ verified }} · DEMO (never verified): {{ demo }}{% endblocktranslate %}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Clinics" %}</span><strong class="metric__value">{{ data.clinics.0 }}</strong><p class="metric__def">{% blocktranslate with demo=data.clinics.1 trimmed %}Real directory entries · DEMO: {{ demo }}{% endblocktranslate %}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Provider verification requests" %}</span><strong class="metric__value">{{ data.applications }}</strong><p class="metric__def">{{ definitions.applications }}</p></div>
+  <div class="card"><span class="metric__label">{% translate "Open support tickets" %}</span><strong class="metric__value">{{ data.tickets }}</strong><p class="metric__def">{{ definitions.tickets }}</p></div>
+  <div class="card"><span class="metric__label">{% translate "AI requests (30 days)" %}</span><strong class="metric__value">{{ data.ai_requests }}</strong><p class="metric__def">{{ definitions.ai_requests }}</p></div>
+  <div class="card"><span class="metric__label">{% translate "System health" %}</span>
+    <strong class="metric__value">{% if data.health.database and data.health.media and data.health.private_media %}<span class="pill pill--ok">{% translate "OK" %}</span>{% else %}<span class="pill pill--bad">{% translate "Check" %}</span>{% endif %}</strong>
+    <p class="metric__def">{% translate "Database" %}: {% if data.health.database %}✓{% else %}✗{% endif %} · {% translate "Storage" %}: {% if data.health.media and data.health.private_media %}✓{% else %}✗{% endif %}{% if data.health.disk_free_percent is not None %} · {% blocktranslate with p=data.health.disk_free_percent trimmed %}{{ p }} % disk free{% endblocktranslate %}{% endif %}</p></div>
+</div>
+<div class="two-col">
+  <section class="card"><div class="card__head"><h2>{% translate "Registrations by month" %}</h2></div>
+    {% translate "Registrations by month" as label %}{% include 'platform_admin/_bars.html' with rows=months %}</section>
+  <section class="card"><div class="card__head"><h2>{% translate "Notification deliveries" %}</h2></div>
+    <p class="muted small">{{ definitions.deliveries }}</p>
+    {% if data.deliveries %}<ul class="mini-list">{% for status, n in data.deliveries.items %}<li class="hbar"><span>{{ status }}</span><span class="pill">{{ n }}</span><span></span></li>{% endfor %}</ul>{% else %}{% translate "No e-mail or push deliveries yet (e-mail is mocked, push is a placeholder)." as text %}{% include 'platform_admin/_empty.html' with text=text %}{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Provider profile — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Provider" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'provider:home' %}">{% translate "Provider dashboard" %}</a></p>
+    <h1>{% translate "Public profile" %}</h1>
+    <p class="muted">{% translate "Name, specialties, clinics and verification status are managed by MY HEALTH staff and cannot be changed here." %}</p>
+  </div>
+</section>
+{% include 'doctors/_provider_nav.html' with tab='profile' %}
+<form method="post" class="card form">{% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+  {% for field in form %}
+    {% if field.name == 'accepts_appointments' or field.name == 'accepts_messages' %}<label class="check"><input type="checkbox" class="checkbox" name="{{ field.html_name }}"{% if field.value %} checked{% endif %}> <span>{{ field.label }}</span></label>
+    {% else %}{% include 'includes/field.html' %}{% endif %}
+  {% endfor %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% translate "Save" %}</button></div>
+</form>
+{% endblock %}

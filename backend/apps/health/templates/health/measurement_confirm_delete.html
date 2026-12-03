@@ -1,0 +1,23 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Delete measurement — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Delete measurement" %}{% endblock %}
+
+{% block page %}
+<section class="card confirm-card">
+  <span class="confirm-card__icon">{% include 'includes/icon.html' with name='trash' %}</span>
+  <h1>{% translate "Delete this measurement?" %}</h1>
+  <dl class="facts">
+    <div><dt>{% translate "Measurement" %}</dt><dd>{{ measurement.get_kind_display }}</dd></div>
+    <div><dt>{% translate "Value" %}</dt><dd>{{ measurement.display_value }} {{ measurement.unit }}</dd></div>
+    <div><dt>{% translate "Measured" %}</dt><dd>{{ measurement.measured_at|date:"j M Y, H:i" }}</dd></div>
+  </dl>
+  <p class="muted small">{% translate "The record will be removed from your charts and statistics. A copy remains in its change history so you can see what was deleted." %}</p>
+  <form method="post" class="confirm-card__actions">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <a class="btn btn--ghost" href="{% if next %}{{ next }}{% else %}{% url 'health:measurements' %}{% endif %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--danger">{% translate "Delete measurement" %}</button>
+  </form>
+</section>
+{% endblock %}

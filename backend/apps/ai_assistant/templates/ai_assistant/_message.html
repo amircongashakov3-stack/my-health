@@ -1,0 +1,41 @@
+{% load i18n %}{# m = assistant.message_view(); everything is escaped; no HTML from the AI is ever rendered #}
+{% if m.role == 'user' %}
+  <li class="amsg amsg--user">
+    <div class="amsg__bubble">{{ m.content|linebreaksbr }}</div>
+    <div class="amsg__meta muted small">{% blocktranslate with created_at=m.created_at|date:"j M, H:i" trimmed %}You · {{ created_at }}{% endblocktranslate %}{% if m.consent_at %} {% translate "· sent to AI with your consent" %}{% endif %}</div>
+    {% if m.included_records %}
+      <details class="amsg__records"><summary class="small">{% blocktranslate count counter=m.included_records|length trimmed %}{{ counter }} record included{% plural %}{{ counter }} records included{% endblocktranslate %}</summary>
+        <ul class="small">{% for r in m.included_records %}<li><code>{{ r.code }}</code> {{ r.label }}</li>{% endfor %}</ul>
+        {% if m.truncated %}<p class="muted small">{% blocktranslate with truncated=m.truncated|join:", " trimmed %}Some older records were left out to stay within the size limit: {{ truncated }}.{% endblocktranslate %}</p>{% endif %}
+      </details>
+    {% endif %}
+  </li>
+{% elif m.role == 'app' %}
+  <li class="amsg amsg--app">
+    <div class="amsg__label">{% include 'includes/icon.html' with name='shield' %} MY HEALTH <span class="muted small">{% translate "— computed from your records, not AI" %}</span></div>
+    {% for u in m.urgent %}<div class="notice notice--danger notice--block assist-urgent" role="alert"><p><strong>{% translate "Possible emergency." %}</strong> {{ u }}</p></div>{% endfor %}
+    {% for n in m.notices %}<p class="assist-notice small">{{ n }}</p>{% endfor %}
+    {% for card in m.cards %}
+      <section class="assist-card">
+        <h3>{{ card.title }}</h3>
+        <ul>{% for row in card.rows %}<li>{{ row }}</li>{% endfor %}</ul>
+        {% if card.specialties %}<ul class="assist-links">{% for s in card.specialties %}<li><a href="{{ s.url }}">{% blocktranslate with name=s.name|lower trimmed %}Find a {{ name }}{% endblocktranslate %}</a>{% if s.demo_doctors %} <span class="src src--demo">{% translate "DEMO listings" %}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+        {% if card.note %}<p class="muted small">{{ card.note }}</p>{% endif %}
+        {% if card.link %}<a class="link-arrow small" href="{{ card.link.url }}">{{ card.link.label }} {% include 'includes/icon.html' with name='arrow' %}</a>{% endif %}
+      </section>
+    {% endfor %}
+  </li>
+{% else %}
+  <li class="amsg amsg--ai">
+    <div class="amsg__label">{% include 'includes/icon.html' with name='chat' %} {% translate "AI assistant" %} <span class="muted small">{% blocktranslate with created_at=m.created_at|date:"j M, H:i" trimmed %}— AI-generated, may be inaccurate · {{ created_at }}{% endblocktranslate %}</span></div>
+    {% for w in m.warnings %}<div class="notice notice--warn notice--block" role="note"><p><strong>{% translate "Please note:" %}</strong> {{ w }}</p></div>{% endfor %}
+    {% if m.summary %}<p class="amsg__summary"><strong>{% translate "In short:" %}</strong> {{ m.summary }}</p>{% endif %}
+    <div class="amsg__answer">{{ m.content|linebreaksbr }}</div>
+    {% if m.safety_guidance %}<p class="assist-safety"><strong>{% translate "Safety:" %}</strong> {{ m.safety_guidance }}</p>{% endif %}
+    {% if m.sources %}<p class="small"><strong>{% translate "Based on your records:" %}</strong> {% for s in m.sources %}<span class="assist-ref" title="{{ s.label }}"><code>{{ s.code }}</code> {{ s.label }}</span>{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+    {% if m.limitations %}<div class="small"><strong>{% translate "Limitations" %}</strong><ul>{% for l in m.limitations %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if m.doctor_questions %}<div class="assist-card"><h3>{% translate "Questions you could ask your doctor" %}</h3><ul>{% for q in m.doctor_questions %}<li>{{ q }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if m.specialties %}<ul class="assist-links small">{% for s in m.specialties %}<li><a href="{{ s.url }}">{{ s.name }}</a>{% if s.doctors is not None %} {% blocktranslate with doctors=s.doctors city=s.city trimmed %}— {{ doctors }} listed in {{ city }}{% endblocktranslate %}{% if s.demo_doctors %} (<span class="src src--demo">DEMO</span> {% blocktranslate with demo_doctors=s.demo_doctors trimmed %}{{ demo_doctors }}, fictional){% endblocktranslate %}{% endif %}{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if m.links %}<ul class="assist-links small">{% for l in m.links %}<li><a href="{{ l.url }}">{{ l.label }}</a></li>{% endfor %}</ul>{% endif %}
+  </li>
+{% endif %}

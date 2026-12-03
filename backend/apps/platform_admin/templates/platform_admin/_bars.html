@@ -1,0 +1,4 @@
+{% load i18n %}{% if rows %}<div class="bar-chart" role="img" aria-label="{{ label }}">{% for name, value, pct in rows %}<div class="bar-chart__col"><span class="bar-chart__value">{{ value }}</span><span class="bar-chart__bar" style="height: {{ pct }}%"></span></div>{% endfor %}</div>
+<div class="bar-chart__labels" aria-hidden="true">{% for name, value, pct in rows %}<span>{{ name|slice:"5:" }}</span>{% endfor %}</div>
+<details class="small"><summary>{% translate "Show data table" %}</summary><table class="data-table"><thead><tr><th scope="col">{% translate "Month" %}</th><th scope="col">{% translate "Count" %}</th></tr></thead><tbody>{% for name, value, pct in rows %}<tr><td>{{ name }}</td><td>{{ value }}</td></tr>{% endfor %}</tbody></table></details>
+{% else %}{% include 'platform_admin/_empty.html' %}{% endif %}

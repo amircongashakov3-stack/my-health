@@ -1,0 +1,109 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{{ conv.title }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "AI Assistant" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'assistant:home' %}">{% translate "AI Assistant" %}</a>{% if acting_profile %} {% blocktranslate with full_name=acting_profile.member.full_name trimmed %}· about {{ full_name }}{% endblocktranslate %}{% else %} {% translate "· about you" %}{% endif %}</p>
+    <h1 class="assist-title">{{ conv.title }}</h1>
+    {% if conv.is_archived %}<p><span class="state state--unverified">{% translate "Archived" %}</span></p>{% endif %}
+  </div>
+  <div class="page-head__actions assist-actions">
+    <details class="confirm-inline"><summary class="btn btn--ghost btn--sm">{% include 'includes/icon.html' with name='edit' %} {% translate "Rename" %}</summary>
+      <form method="post" action="{% url 'assistant:rename' conv.pk %}" class="inline-form">{% csrf_token %}
+        <label class="visually-hidden-file" for="r-title">{% translate "Title" %}</label>
+        <input class="input input--sm" id="r-title" name="title" value="{{ conv.title }}" maxlength="120" required>
+        <button class="btn btn--primary btn--sm" type="submit">{% translate "Save" %}</button></form>
+    </details>
+    <form method="post" action="{% url 'assistant:archive' conv.pk %}">{% csrf_token %}<input type="hidden" name="do" value="{% if conv.is_archived %}restore{% else %}archive{% endif %}"><button class="btn btn--ghost btn--sm" type="submit">{% if conv.is_archived %}{% translate "Restore" %}{% else %}{% translate "Archive" %}{% endif %}</button></form>
+    <a class="btn btn--danger btn--sm" href="{% url 'assistant:delete' conv.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete" %}</a>
+  </div>
+</section>
+{% include 'ai_assistant/_status.html' %}
+{% include 'ai_assistant/_safety.html' %}
+
+<div class="assist-layout">
+  <details class="assist-side-toggle"><summary class="btn btn--ghost btn--sm">{% translate "Conversations" %}</summary>{% include 'ai_assistant/_sidebar.html' %}</details>
+  <div class="assist-side-wide">{% include 'ai_assistant/_sidebar.html' %}</div>
+
+  <div class="assist-main">
+    <section class="card assist-chat">
+      <ol class="amsgs" aria-label="{% translate 'Messages' %}" aria-live="polite">
+        {% for m in items %}{% include 'ai_assistant/_message.html' %}{% empty %}<li class="muted">{% translate "No messages yet. Ask your first question below." %}</li>{% endfor %}
+      </ol>
+    </section>
+
+    {% if not can_write %}
+      <section class="card"><p class="muted">{% translate "Your role for this profile is read-only; you cannot send messages here." %}</p></section>
+    {% elif conv.is_archived %}
+      <section class="card"><p class="muted">{% translate "This conversation is archived. Restore it to continue." %}</p></section>
+    {% else %}
+    <form method="post" class="card form assist-composer" data-assist-form novalidate>
+      {% csrf_token %}
+      {% if errors %}<div class="alert alert--error" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+      <div class="field">
+        <label class="field__label" for="a-content">{% translate "Your question" %}</label>
+        <textarea class="input" id="a-content" name="content" rows="3" maxlength="{{ max_length }}" required data-assist-text>{{ text }}</textarea>
+        <span class="field__help">{% blocktranslate trimmed %}Up to {{ max_length }} characters. Do not include passwords or other people's details.{% endblocktranslate %}</span>
+      </div>
+
+      <details class="assist-context"{% if preview or selected.lab_reports or selected.prescriptions or selected.flags %} open{% endif %}>
+        <summary><strong>{% translate "Medical information to include" %}</strong> <span class="muted small">{% translate "(optional — nothing is included unless you tick it)" %}</span></summary>
+        <div class="assist-context__grid">
+          <fieldset><legend class="field__label">{% translate "Confirmed lab reports (up to 3)" %}</legend>
+            {% for r in available.lab_reports %}<label class="check"><input type="checkbox" class="checkbox" name="lab_reports" value="{{ r.id }}"{% if r.id in selected.lab_reports %} checked{% endif %}> <span>{{ r.label }}</span></label>{% empty %}<p class="muted small">{% translate "No confirmed lab reports." %}</p>{% endfor %}
+            {% if available.lab_reports %}<label class="check"><input type="checkbox" class="checkbox" name="lab_history"{% if 'lab_history' in selected.flags %} checked{% endif %}> <span>{% translate "Also earlier results of the same tests (same unit only)" %}</span></label>{% endif %}
+          </fieldset>
+          <fieldset><legend class="field__label">{% translate "Confirmed prescriptions (up to 3)" %}</legend>
+            {% for p in available.prescriptions %}<label class="check"><input type="checkbox" class="checkbox" name="prescriptions" value="{{ p.id }}"{% if p.id in selected.prescriptions %} checked{% endif %}> <span>{{ p.label }}</span></label>{% empty %}<p class="muted small">{% translate "No confirmed prescriptions." %}</p>{% endfor %}
+          </fieldset>
+          <fieldset><legend class="field__label">{% translate "Other records" %}</legend>
+            <label class="check"><input type="checkbox" class="checkbox" name="medications"{% if 'medications' in selected.flags %} checked{% endif %}> <span>{% blocktranslate with medications=available.medications trimmed %}Medicines and schedules ({{ medications }}){% endblocktranslate %}</span></label>
+            <label class="check"><input type="checkbox" class="checkbox" name="intake"{% if 'intake' in selected.flags %} checked{% endif %}> <span>{% blocktranslate with intake=available.intake trimmed %}Intake history, last 7 days ({{ intake }}){% endblocktranslate %}</span></label>
+            <label class="check"><input type="checkbox" class="checkbox" name="blood_pressure"{% if 'blood_pressure' in selected.flags %} checked{% endif %}> <span>{% blocktranslate with blood_pressure=available.blood_pressure trimmed %}Blood pressure, last 30 days ({{ blood_pressure }}){% endblocktranslate %}</span></label>
+            <label class="check"><input type="checkbox" class="checkbox" name="appointments"{% if 'appointments' in selected.flags %} checked{% endif %}> <span>{% blocktranslate with appointments=available.appointments trimmed %}Appointments ({{ appointments }}){% endblocktranslate %}</span></label>
+          </fieldset>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="submit" name="do" value="preview" formnovalidate>{% translate "Show exactly what will be sent" %}</button>
+        {% if preview %}
+          <div class="assist-preview" role="status">
+            {% if preview.refs %}
+              <p class="small"><strong>{% blocktranslate count counter=preview.refs|length trimmed %}{{ counter }} record would be sent{% plural %}{{ counter }} records would be sent{% endblocktranslate %}</strong> {% translate "(without your name, contact details or document names):" %}</p>
+              <ul class="small">{% for r in preview.refs %}<li><code>{{ r.2 }}</code> {{ r.3 }}</li>{% endfor %}</ul>
+              {% if preview.truncated %}<p class="muted small">{% blocktranslate with truncated=preview.truncated|join:", " trimmed %}Left out for size: {{ truncated }}.{% endblocktranslate %}</p>{% endif %}
+            {% else %}<p class="small">{% translate "Nothing selected — only your question would be sent." %}</p>{% endif %}
+          </div>
+        {% endif %}
+      </details>
+
+      {% if status.available %}
+        <label class="check"><input type="checkbox" class="checkbox" name="use_ai" checked> <span>{% translate "Ask the AI (uncheck to see only MY HEALTH's own information)" %}</span></label>
+        {% get_current_language as CURRENT_LANGUAGE %}{% get_available_languages as AVAILABLE_LANGUAGES %}
+        <div class="field field--inline">
+          <label class="field__label" for="a-lang">{% translate "Answer language" %}</label>
+          <select class="input input--select input--sm" id="a-lang" name="response_language">
+            {% for code, name in AVAILABLE_LANGUAGES %}<option value="{{ code }}" lang="{{ code }}"{% if code == CURRENT_LANGUAGE %} selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+          <span class="field__help">{% translate "Medicine names, test names, values and units are kept exactly as in your records." %}</span>
+        </div>
+        <div class="assist-consent">
+          <label class="check"><input type="checkbox" class="checkbox" name="consent"{% if consent_checked %} checked{% endif %}> <span><strong>{% translate "I agree" %}</strong> {% translate "to send this question" %}{% if available.lab_reports or available.prescriptions or available.medications %} {% translate "and the records I selected above" %}{% endif %} {% blocktranslate with provider=status.provider trimmed %}to {{ provider }} to get an AI answer. I understand it is not medical advice.{% endblocktranslate %}</span></label>
+        </div>
+        <p class="muted small">{% blocktranslate count counter=usage.remaining trimmed %}{{ counter }} AI request left now.{% plural %}{{ counter }} AI requests left now.{% endblocktranslate %}</p>
+      {% else %}
+        <input type="hidden" name="use_ai" value="off">
+        <p class="muted small">{% translate "AI is not connected: MY HEALTH will answer only with information it can compute from your records (next doses, schedules, blood pressure summary, specialties). Selected records are not sent anywhere." %}</p>
+      {% endif %}
+      <div class="form-actions">
+        <span class="assist-loading muted small" data-assist-loading hidden>{% include 'includes/icon.html' with name='clock' %} {% translate "Working on it — this can take up to a minute…" %}</span>
+        <button class="btn btn--primary" type="submit" name="do" value="send" data-assist-send>{% translate "Send" %}</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<script src="{% static 'js/assistant.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Reminders — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Reminders" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{{ today|date:"l, j F Y" }}</p>
+    <h1>{% translate "Today's medicines" %}</h1>
+    <p class="muted">{% blocktranslate with timezone=user.timezone trimmed %}Times are in your time zone ({{ timezone }}).{% endblocktranslate %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'reminders:history' %}">{% include 'includes/icon.html' with name='history' %} {% translate "History" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'medicines:list' %}">{% include 'includes/icon.html' with name='pill' %} {% translate "Medicines" %}</a>
+  </div>
+</section>
+
+<section class="card notify-card" data-notify-card>
+  <div>
+    <strong>{% translate "Browser notifications" %}</strong>
+    <p class="muted small" data-notify-status>{% translate "Checking…" %}</p>
+    <p class="muted small">{% translate "They only appear" %} <strong>{% translate "while MY HEALTH is open in a browser tab" %}</strong> {% translate "(it checks every minute). They are not push notifications: nothing arrives when the browser or tab is closed, or when the device is asleep. Reminders are always listed on this page." %}</p>
+  </div>
+  <button type="button" class="btn btn--ghost btn--sm" data-notify-enable hidden>{% translate "Allow notifications" %}</button>
+</section>
+
+{% if not has_meds %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='bell' %}</span>
+    <h2>{% translate "No reminders yet" %}</h2>
+    <p class="muted">{% translate "Add a medicine and the times you take it. Reminders for those times will appear here." %}</p>
+    <div class="empty-card__actions"><a class="btn btn--primary" href="{% url 'medicines:add' %}">{% translate "Add a medicine" %}</a></div>
+  </section>
+{% elif not has_schedules %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='clock' %}</span>
+    <h2>{% translate "No reminder times set" %}</h2>
+    <p class="muted">{% translate "Your active medicines have no times yet. Open a medicine and add the times you take it." %}</p>
+    <div class="empty-card__actions"><a class="btn btn--primary" href="{% url 'medicines:list' %}">{% translate "Go to medicines" %}</a></div>
+  </section>
+{% else %}
+  <div class="today-stats">
+    <div class="today-stat"><span>{{ counts.taken }}</span><small>{% translate "Taken" %}</small></div>
+    <div class="today-stat"><span>{{ counts.skipped }}</span><small>{% translate "Skipped" %}</small></div>
+    <div class="today-stat"><span>{{ counts.due|add:counts.upcoming }}</span><small>{% translate "Still to come" %}</small></div>
+    <div class="today-stat"><span>{{ counts.not_recorded }}</span><small>{% translate "Not recorded" %}</small></div>
+  </div>
+
+  {% if next_dose %}
+    <div class="next-dose">
+      {% include 'includes/icon.html' with name='bell' %}
+      <p>{% translate "Next:" %} <strong>{{ next_dose.medication.display_name }}</strong> {% blocktranslate with dose_amount=next_dose.dose_amount|floatformat:"-2" unit_label=next_dose.medication.unit_label trimmed %}· {{ dose_amount }} {{ unit_label }} at{% endblocktranslate %} <strong>{{ next_dose.due_at|date:"H:i" }}</strong>{% if next_dose.local_date != today %} {% translate "tomorrow" %}{% endif %}</p>
+    </div>
+  {% endif %}
+
+  {% for key, title, items in groups %}
+    {% if items %}
+      <h2 class="section-title">{{ title }}</h2>
+      {% if key == 'not_recorded' %}<p class="muted small group-note">{% blocktranslate trimmed %}These times have passed without a record. Record what actually happened — MY HEALTH never marks a dose as taken by itself. {{ missed_note }}{% endblocktranslate %}</p>{% endif %}
+      <ul class="doses card">{% for d in items %}{% include 'reminders/_dose_row.html' %}{% endfor %}</ul>
+    {% endif %}
+  {% endfor %}
+  {% if not doses %}<p class="muted">{% translate "No doses scheduled for today." %}</p>{% endif %}
+
+  {% if tomorrow_doses %}
+    <h2 class="section-title">{% translate "Tomorrow" %}</h2>
+    <ul class="doses card doses--preview">
+      {% for d in tomorrow_doses %}<li class="dose dose--upcoming"><span class="dose__time">{{ d.scheduled_for|time:"H:i" }}</span><div class="dose__main"><strong>{{ d.medication.display_name }}</strong><span class="muted small">{{ d.dose_amount|floatformat:"-2" }} {{ d.medication.unit_label }}</span></div></li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endif %}
+
+{% include 'includes/med_disclaimer.html' %}
+{% endblock %}

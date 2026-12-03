@@ -1,0 +1,40 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% blocktranslate trimmed %}Lab analytics — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Laboratory results') intro=_('Only lab reports you confirmed and results you checked against the document.') %}
+<p class="muted small analytics-note">{% include 'includes/icon.html' with name='info' %} <span>{% translate 'Each result is compared only with the range printed by its laboratory. Units are shown as printed and never converted; a test history contains one unit only. Results without a printed range are "not compared" — not normal or abnormal.' %}</span></p>
+{% if not data.reports %}
+  <section class="card empty-card"><span class="empty-card__icon">{% include 'includes/icon.html' with name='flask' %}</span><h2>{% translate "No confirmed lab reports in this period" %}</h2><p class="muted">{% if data.drafts_not_counted %}{% blocktranslate count counter=data.drafts_not_counted trimmed %}{{ counter }} report still waits for your confirmation and are not used.{% plural %}{{ counter }} reports still wait for your confirmation and are not used.{% endblocktranslate %} {% endif %}<a href="{% url 'reports:list' %}">{% translate "Open Lab Reports" %}</a>.</p></section>
+{% else %}
+{% if chart %}
+<section class="card chart-card" data-lab-chart>
+  <figcaption class="chart-card__head"><h3>{{ chart.name }}</h3><span class="muted small">{% blocktranslate with unit=chart.unit|default:_("no unit") trimmed %}{{ unit }} · confirmed results in this period{% endblocktranslate %}</span></figcaption>
+  <div class="chart" data-chart-body></div>
+  <p class="muted small">{% translate "Marks show each laboratory's own range for that result. Values with &lt; or &gt; are listed in the" %} <a href="{% url 'reports:analyte' chart_id %}">{% translate "Lab Reports test history" %}</a>.</p>
+</section>
+{{ chart|json_script:"lab-chart-data" }}
+{% endif %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Tests in this period" %}</h2><span class="muted small">{% translate "Choose a test to see its chart" %}</span></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">{% translate "Test" %}</th><th scope="col">{% translate "Unit (as printed)" %}</th><th scope="col" class="num">{% translate "Results" %}</th><th scope="col" class="num">{% translate "▲ Above lab range" %}</th><th scope="col" class="num">{% translate "▼ Below" %}</th><th scope="col" class="num">{% translate "● Within" %}</th><th scope="col" class="num">{% translate "? Not compared" %}</th></tr></thead>
+    <tbody>{% for a in data.analytes %}<tr><th scope="row"><a href="?{{ query }}&analyte={{ a.id }}">{{ a.name }}</a></th><td>{{ a.unit|default:"—" }}</td><td class="num">{{ a.count }}</td><td class="num">{{ a.above }}</td><td class="num">{{ a.below }}</td><td class="num">{{ a.within }}</td><td class="num">{{ a.unknown }}</td></tr>{% empty %}<tr><td colspan="7" class="muted">{% translate "No results have been added to a test history yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if data.ungrouped_results %}<p class="muted small">{% blocktranslate count counter=data.ungrouped_results trimmed %}{{ counter }} confirmed result not yet added to a test history (Lab Reports → Add to your test history).{% plural %}{{ counter }} confirmed results not yet added to a test history (Lab Reports → Add to your test history).{% endblocktranslate %}</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card__head"><h2>{% translate "Confirmed reports" %}</h2></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">{% translate "Collected" %}</th><th scope="col">{% translate "Report" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col" class="num">{% translate "Checked results" %}</th><th scope="col" class="num">▲</th><th scope="col" class="num">▼</th><th scope="col" class="num">{% translate "Not compared" %}</th></tr></thead>
+    <tbody>{% for r in data.reports %}<tr><td>{{ r.collected_on|date:"j M Y"|default:_("not printed") }}</td><td><a href="{% url 'reports:detail' r.id %}">{{ r.title }}</a></td><td>{% blocktranslate with confirmed_at=r.confirmed_at|date:"j M Y" trimmed %}Confirmed {{ confirmed_at }}{% endblocktranslate %}</td><td class="num">{{ r.checked_results }}</td><td class="num">{{ r.above }}</td><td class="num">{{ r.below }}</td><td class="num">{{ r.not_compared }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if data.drafts_not_counted %}<p class="muted small">{% blocktranslate count counter=data.drafts_not_counted trimmed %}{{ counter }} unconfirmed report not counted.{% plural %}{{ counter }} unconfirmed reports not counted.{% endblocktranslate %}</p>{% endif %}
+</section>
+<section class="card export-card"><h2>{% translate "Export" %}</h2><p class="muted small">{% translate "CSV of confirmed results: date, test, result, unit and the laboratory's range as printed." %}</p>
+  <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'labs' %}?{{ query }}" download>{% translate "Download CSV" %}</a></section>
+{% endif %}
+{% endblock %}
+{% block extra_js %}{{ block.super }}{% if chart %}<script src="{% static 'js/lab-charts.js' %}" defer></script>{% endif %}{% endblock %}

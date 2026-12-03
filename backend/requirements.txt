@@ -1,0 +1,27 @@
+Django>=5.2,<6.0
+djangorestframework>=3.15,<4.0
+Pillow>=11.0
+python-dotenv>=1.0
+
+# Prescription scanner
+pypdfium2>=4.30                                        # read & render PDF pages locally
+pyobjc-framework-Vision>=10.0; sys_platform == "darwin" # local OCR with Apple Vision (macOS only)
+pytesseract>=0.3.10; sys_platform != "darwin"           # local OCR on Linux/Windows (also needs the tesseract program)
+anthropic>=2.0                                         # optional AI recognition (off unless configured)
+
+# Health Reports & Analytics (Stage 13)
+reportlab>=4.2,<5                                      # local PDF generation (no external service)
+
+# Multilingual support (Stage 14)
+polib>=1.2,<2                                          # write/compile gettext catalogs without system gettext tools
+
+# Security hardening (Stage 16)
+cryptography>=50.0.2,<51                             # Fernet (MFA) + AES-GCM (backups); >=50.0.2 fixes all advisories found by pip-audit (Stage 17)
+qrcode>=8,<9                                           # local SVG QR codes for MFA enrollment (no external service)
+
+# Production deployment (Stage 17)
+psycopg[binary]>=3.2,<4                                # PostgreSQL driver (DB_ENGINE=postgresql)
+gunicorn>=23,<24                                       # production WSGI server (never runserver)
+
+# Google Gemini (AI_PROVIDER=gemini) — official SDK
+google-genai>=1.30,<2

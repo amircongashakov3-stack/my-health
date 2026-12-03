@@ -1,0 +1,22 @@
+{% load i18n %}{% if measurements %}
+<ul class="records">
+  {% for m in measurements %}
+    <li class="record">
+      <span class="record__icon metric__icon--{{ m.kind }}">{% include 'includes/kind_icon.html' with kind=m.kind %}</span>
+      <div class="record__main">
+        <strong>{{ m.get_kind_display }}</strong>
+        <span class="record__meta">{{ m.measured_at|date:"j M Y, H:i" }}{% if m.activity_type %} · {{ m.activity_type }}{% endif %}</span>
+        {% if m.comment %}<span class="record__comment">{{ m.comment }}</span>{% endif %}
+      </div>
+      <span class="record__value">{{ m.display_value }} <small>{{ m.unit }}</small></span>
+      <div class="record__actions">
+        <a class="icon-btn" href="{% url 'health:measurement_edit' m.pk %}?next={{ next_url|urlencode }}" title="{% translate 'Edit' %}" aria-label="Edit {{ m.get_kind_display }} from {{ m.measured_at|date:'j M Y' }}">{% include 'includes/icon.html' with name='edit' %}</a>
+        <a class="icon-btn" href="{% url 'health:measurement_history' m.pk %}" title="{% translate 'History' %}" aria-label="{% translate 'Change history' %}">{% include 'includes/icon.html' with name='history' %}</a>
+        <a class="icon-btn icon-btn--danger" href="{% url 'health:measurement_delete' m.pk %}?next={{ next_url|urlencode }}" title="{% translate 'Delete' %}" aria-label="Delete {{ m.get_kind_display }} from {{ m.measured_at|date:'j M Y' }}">{% include 'includes/icon.html' with name='trash' %}</a>
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">{% translate "No records." %}</p>
+{% endif %}

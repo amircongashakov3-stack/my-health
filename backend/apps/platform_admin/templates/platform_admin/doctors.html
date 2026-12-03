@@ -1,0 +1,20 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% if kind == 'doctor' %}{% translate "Doctors" %}{% else %}{% translate "Clinics" %}{% endif %}{% endblock %}
+{% block page %}
+{% if kind == 'doctor' %}{% translate "Doctors" as heading %}{% else %}{% translate "Clinics" as heading %}{% endif %}
+{% translate "DEMO entries are fictional and can never be verified. OpenStreetMap entries are directory data only." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card">
+<form class="filters" method="get">
+<div class="field"><label class="field__label" for="f-q">{% translate "Search" %}</label><input class="input" id="f-q" name="q" value="{{ q }}" maxlength="80"></div>
+<div class="field"><label class="field__label" for="f-src">{% translate "Source" %}</label><select class="input" id="f-src" name="source"><option value="">{% translate "All" %}</option><option value="real"{% if request.GET.source == 'real' %} selected{% endif %}>{% translate "Real data" %}</option><option value="demo"{% if request.GET.source == 'demo' %} selected{% endif %}>DEMO</option></select></div>
+<div class="field"><label class="field__label" for="f-ver">{% translate "Verification" %}</label><select class="input" id="f-ver" name="verified"><option value="">{% translate "All" %}</option><option value="verified"{% if request.GET.verified == 'verified' %} selected{% endif %}>{% translate "Verified" %}</option><option value="unverified"{% if request.GET.verified == 'unverified' %} selected{% endif %}>{% translate "Not verified" %}</option></select></div>
+<div class="field"><label class="field__label" for="f-vis">{% translate "Visibility" %}</label><select class="input" id="f-vis" name="visible"><option value="">{% translate "All" %}</option><option value="1"{% if request.GET.visible == '1' %} selected{% endif %}>{% translate "Visible" %}</option><option value="0"{% if request.GET.visible == '0' %} selected{% endif %}>{% translate "Hidden" %}</option></select></div>
+<button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button></form>
+{% if page.object_list %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Source" %}</th><th scope="col">{% translate "Verification" %}</th><th scope="col">{% translate "Visibility" %}</th></tr></thead><tbody>
+{% for o in page %}<tr><td><a href="{% if kind == 'doctor' %}{% url 'management:doctor' o.pk %}{% else %}{% url 'management:clinic' o.pk %}{% endif %}"><strong>{% if kind == 'doctor' %}{{ o.full_name }}{% else %}{{ o.name }}{% endif %}</strong></a>{% if kind == 'clinic' %}<br><span class="muted small">{{ o.city }}</span>{% endif %}</td>
+<td>{% if o.source.kind == 'demo' %}<span class="pill pill--demo">DEMO</span>{% else %}<span class="pill">{{ o.source.get_kind_display }}</span>{% endif %}</td>
+<td>{% if o.verification_status == 'verified' %}<span class="pill pill--ok">{% translate "Verified" %}</span>{% else %}<span class="pill">{% translate "Not verified" %}</span>{% endif %}</td>
+<td>{% if o.is_active %}{% translate "Visible" %}{% else %}<span class="pill pill--bad">{% translate "Hidden" %}</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'platform_admin/_pagination.html' %}{% else %}{% include 'platform_admin/_empty.html' with title=_("No entries match these filters") %}{% endif %}
+</section>{% endblock %}

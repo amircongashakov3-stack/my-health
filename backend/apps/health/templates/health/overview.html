@@ -1,0 +1,137 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static health_tags %}
+{% block title %}{% blocktranslate trimmed %}My Health — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "My Health" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow">{% translate "Personal health" %}</p>
+    <h1>{% translate "My Health" %}</h1>
+    <p class="muted">{% blocktranslate with timezone=user.timezone trimmed %}Your own measurements, in your time zone ({{ timezone }}).{% endblocktranslate %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'health:profile' %}">{% translate "Health profile" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'health:measurements' %}">{% translate "All records" %}</a>
+    <a class="btn btn--primary btn--sm" href="{% url 'health:measurement_add' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add measurement" %}</a>
+  </div>
+</section>
+
+{% include 'includes/health_disclaimer.html' %}
+
+{% if not total %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='pulse' %}</span>
+    <h2>{% translate "Start tracking your health" %}</h2>
+    <p class="muted">{% translate "You have no measurements yet. Add your first one — for example your weight or blood pressure — and your history and charts will appear here." %}</p>
+    <div class="empty-card__actions">
+      <a class="btn btn--primary" href="{% url 'health:measurement_add' %}?kind=weight">{% translate "Add weight" %}</a>
+      <a class="btn btn--ghost" href="{% url 'health:measurement_add' %}?kind=blood_pressure">{% translate "Add blood pressure" %}</a>
+      <a class="btn btn--ghost" href="{% url 'health:measurement_add' %}?kind=pulse">{% translate "Add pulse" %}</a>
+    </div>
+  </section>
+{% else %}
+
+<h2 class="section-title">{% translate "Latest values" %}</h2>
+<div class="metric-grid">
+  {% for kind, label, m in latest_cards %}
+    <article class="metric{% if not m %} metric--empty{% endif %}">
+      <div class="metric__head">
+        <span class="metric__icon metric__icon--{{ kind }}">{% include 'includes/kind_icon.html' with kind=kind %}</span>
+        <span class="metric__label">{{ label }}</span>
+      </div>
+      {% if m %}
+        <p class="metric__value">{{ m.display_value }} <span class="metric__unit">{{ m.unit }}</span></p>
+        <p class="metric__meta">{{ m.measured_at|date:"j M Y, H:i" }}{% if m.activity_type %} · {{ m.activity_type }}{% endif %}</p>
+      {% else %}
+        <p class="metric__value metric__value--none">—</p>
+        <a class="metric__add" href="{% url 'health:measurement_add' %}?kind={{ kind }}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add first" %}</a>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+
+<div class="period-bar" role="group" aria-label="{% translate 'Time period' %}">
+  <span class="period-bar__label">{% translate "Period" %}</span>
+  <div class="segmented">
+    {% for key, label in periods.items %}
+      <a class="segmented__item{% if key == period %} is-active{% endif %}" href="?period={{ key }}"{% if key == period %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="chart-grid">
+  <figure class="card chart-card" data-chart="weight">
+    <figcaption class="chart-card__head"><h3>{% translate "Weight" %}</h3><span class="muted small">kg</span></figcaption>
+    <div class="chart" data-chart-body></div>
+  </figure>
+  <figure class="card chart-card" data-chart="blood_pressure">
+    <figcaption class="chart-card__head"><h3>{% translate "Blood pressure" %}</h3><span class="muted small">mmHg</span></figcaption>
+    <div class="chart" data-chart-body></div>
+  </figure>
+  <figure class="card chart-card" data-chart="pulse">
+    <figcaption class="chart-card__head"><h3>{% translate "Pulse" %}</h3><span class="muted small">bpm</span></figcaption>
+    <div class="chart" data-chart-body></div>
+  </figure>
+  <figure class="card chart-card" data-chart="sleep">
+    <figcaption class="chart-card__head"><h3>{% translate "Sleep" %}</h3><span class="muted small">{% translate "hours" %}</span></figcaption>
+    <div class="chart" data-chart-body></div>
+  </figure>
+</div>
+
+<section class="card">
+  <div class="card__head">
+    <h2>{% blocktranslate trimmed %}Summary · {{ period_label }}{% endblocktranslate %}</h2>
+    <span class="muted small">{% translate "Descriptive figures only — not a medical assessment" %}</span>
+  </div>
+  {% if stats %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th scope="col">{% translate "Measurement" %}</th><th scope="col" class="num">{% translate "Records" %}</th><th scope="col" class="num">{% translate "Lowest" %}</th><th scope="col" class="num">{% translate "Average" %}</th><th scope="col" class="num">{% translate "Highest" %}</th><th scope="col" class="num">{% translate "Change" %}</th><th scope="col">{% translate "Unit" %}</th></tr>
+        </thead>
+        <tbody>
+          {% for s in stats %}
+            <tr>
+              <th scope="row">{{ s.label }}</th>
+              <td class="num">{{ s.count }}</td>
+              {% if s.kind == 'blood_pressure' %}
+                <td class="num">{{ s.min|floatformat:0 }}/{{ s.min2|floatformat:0 }}</td>
+                <td class="num">{{ s.avg|floatformat:0 }}/{{ s.avg2|floatformat:0 }}</td>
+                <td class="num">{{ s.max|floatformat:0 }}/{{ s.max2|floatformat:0 }}</td>
+                <td class="num">{% if s.change is not None %}{{ s.change|signed:0 }}/{{ s.change2|signed:0 }}{% else %}—{% endif %}</td>
+              {% else %}
+                <td class="num">{{ s.min }}</td>
+                <td class="num">{{ s.avg }}</td>
+                <td class="num">{{ s.max }}</td>
+                <td class="num">{% if s.change is not None %}{{ s.change|signed:s.places }}{% else %}—{% endif %}</td>
+              {% endif %}
+              <td>{{ s.unit }}{% if s.kind == 'activity' %} {% blocktranslate with total=s.total|floatformat:0 trimmed %}· total {{ total }}{% endblocktranslate %}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small table-note">{% translate "“Change” compares the first and the last record in the period." %}</p>
+  {% else %}
+    <p class="muted">{% translate "No measurements in this period." %} <a href="?period=all">{% translate "Show all time" %}</a></p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card__head">
+    <h2>{% translate "Recent records" %}</h2>
+    <a class="link-arrow" href="{% url 'health:measurements' %}">{% translate "All records" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+  </div>
+  {% include 'health/_measurement_rows.html' with measurements=recent next_url=request.get_full_path %}
+</section>
+{% endif %}
+
+{{ chart_payload|json_script:"health-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/health-charts.js' %}" defer></script>
+{% endblock %}

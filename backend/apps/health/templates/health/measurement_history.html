@@ -1,0 +1,39 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Change history — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Change history" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'health:measurements' %}">{% translate "All records" %}</a></p>
+    <h1>{% translate "Change history" %}</h1>
+    <p class="muted">
+      {% if current %}{% blocktranslate with get_kind_display=current.get_kind_display display_value=current.display_value unit=current.unit trimmed %}{{ get_kind_display }} · currently {{ display_value }} {{ unit }}{% endblocktranslate %}
+      {% else %}{% translate "This measurement has been deleted." %}{% endif %}
+    </p>
+  </div>
+  {% if current %}
+    <div class="page-head__actions">
+      <a class="btn btn--ghost btn--sm" href="{% url 'health:measurement_edit' current.pk %}">{% include 'includes/icon.html' with name='edit' %} {% translate "Edit" %}</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <ol class="timeline">
+    {% for rev in revisions %}
+      <li class="timeline__item timeline__item--{{ rev.action }}">
+        <span class="timeline__dot"></span>
+        <div>
+          <strong>{{ rev.get_action_display }}</strong>
+          <span class="muted small"> · {{ rev.created_at|date:"j M Y, H:i" }}</span>
+          <p class="timeline__value">{{ rev.kind_label }}: {{ rev.display_value }}</p>
+          <p class="muted small">{% blocktranslate with measured_at=rev.measured_at|date:"j M Y, H:i"|default:"—" trimmed %}Measured {{ measured_at }}{% endblocktranslate %}{% if rev.snapshot.activity_type %} · {{ rev.snapshot.activity_type }}{% endif %}{% if rev.snapshot.comment %} · “{{ rev.snapshot.comment }}”{% endif %}</p>
+          {% if rev.changed_fields %}<p class="muted small">{% blocktranslate with changed_labels=rev.changed_labels|join:", " trimmed %}Changed: {{ changed_labels }}{% endblocktranslate %}</p>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

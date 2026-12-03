@@ -1,0 +1,15 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ section.label }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{{ section.label }}{% endblock %}
+
+{% block page %}
+<section class="placeholder card">
+  <span class="placeholder__icon">{% include 'includes/icon.html' with name=section.icon %}</span>
+  <span class="pill pill--soft">{% translate "Coming soon" %}</span>
+  <h1>{{ section.label }}</h1>
+  <p class="muted">{{ section.summary }}</p>
+  <p class="muted small">{% translate "This section is not available yet. It will open after it has been built and tested — no data is shown here until then." %}</p>
+  <a class="btn btn--ghost" href="{% url 'core:dashboard' %}">{% translate "Back to overview" %}</a>
+</section>
+{% endblock %}

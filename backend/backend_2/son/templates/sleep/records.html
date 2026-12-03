@@ -1,0 +1,17 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Sleep history" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Sleep & Recovery" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div><p class="eyebrow"><a href="{% url 'sleep:dashboard' %}">{% translate "Sleep & Recovery" %}</a></p><h1>{% translate "Sleep history" %}</h1>
+  <p class="muted">{% blocktranslate count counter=total trimmed %}{{ counter }} record. Each record counts for the day you woke up.{% plural %}{{ counter }} records. Each record counts for the day you woke up.{% endblocktranslate %}</p></div>
+  <div class="page-head__actions"><a class="btn btn--ghost" href="{% url 'sleep:trash' %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Trash" %} ({{ v_korzine }})</a><a class="btn btn--primary" href="{% url 'sleep:record_add' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add sleep record" %}</a></div>
+</section>
+<section class="card">{% include 'sleep/_records_table.html' with records=page_obj.object_list next_url=request.get_full_path %}
+{% if page_obj.has_other_pages %}<nav class="pager" aria-label="{% translate 'Pages' %}">
+  {% if page_obj.has_previous %}<a class="btn btn--ghost btn--sm" href="?page={{ page_obj.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+  <span class="muted small">{% blocktranslate with n=page_obj.number total=page_obj.paginator.num_pages trimmed %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
+  {% if page_obj.has_next %}<a class="btn btn--ghost btn--sm" href="?page={{ page_obj.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+</nav>{% endif %}</section>
+{% endblock %}

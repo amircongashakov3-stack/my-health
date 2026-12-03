@@ -1,0 +1,65 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ product.brand_name }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{{ product.brand_name }}{% endblock %}
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'alternatives:dashboard' %}">{% translate "Medicine Alternatives" %}</a></p>
+    <h1>{{ product.brand_name }} {% include 'alternatives/_badges.html' with p=product %}</h1>
+    <p class="muted">{% blocktranslate with name=product.source.name data_updated_at=product.data_updated_at|date:"j M Y" trimmed %}Source: {{ name }} · reported {{ data_updated_at }}{% endblocktranslate %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if product.is_active %}<a class="btn btn--ghost btn--sm" href="{% url 'alternatives:matches' product.pk %}">{% include 'includes/icon.html' with name='swap' %} {% translate "Matching characteristics" %}</a>{% endif %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'alternatives:offers' product.pk %}">{% include 'includes/icon.html' with name='pin' %} {% translate "Pharmacy prices" %}</a>
+  </div>
+</section>
+{% if not product.is_active %}<div class="alert alert--error">{% blocktranslate with get_status_display=product.get_status_display|lower trimmed %}This product is {{ get_status_display }}. It is not shown in matching results.{% endblocktranslate %}</div>{% endif %}
+{% include 'alternatives/_notices.html' %}
+
+<div class="pharmacy-layout">
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Active ingredients" %}</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">{% translate "Substance" %}</th><th scope="col">{% translate "Active moiety" %}</th><th scope="col">{% translate "Strength (as published)" %}</th><th scope="col">{% translate "Strength refers to" %}</th></tr></thead>
+        <tbody>{% for line in product.ingredients.all %}
+          <tr><th scope="row">{{ line.ingredient.name }}</th><td>{{ line.ingredient.active_moiety.name }}{% if line.ingredient.is_salt %} <span class="muted small">{% translate "(salt / ester)" %}</span>{% endif %}</td>
+          <td>{{ line.strength_text }}</td><td>{{ line.get_basis_display }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Characteristics" %}</h2></div>
+    <dl class="facts facts--states">
+      {% for f in facts %}<div><dt>{{ f.label }}</dt><dd>{{ f.value }} {% include 'alternatives/_state.html' with state=f.state %}</dd></div>{% endfor %}
+      <div><dt>{% translate "Prescription status" %}</dt><dd>{{ rx.label }}{% if rx.country and rx.state == 'verified' %} <span class="muted small">{% blocktranslate with country=rx.country trimmed %}in {{ country }}{% endblocktranslate %}</span>{% endif %}{% if rx.note %}<br><span class="muted small">{{ rx.note }}</span>{% endif %}</dd></div>
+      <div><dt>{% translate "Package" %}</dt><dd>{{ product.package_text|default:_("Not documented") }} <span class="muted small">{% translate "(not part of the strength)" %}</span></dd></div>
+    </dl>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card__head"><h2>{% translate "Source and verification" %}</h2></div>
+  <dl class="facts">
+    <div><dt>{% translate "Source" %}</dt><dd>{{ product.source.name }} ({{ product.source.get_kind_display }})</dd></div>
+    <div><dt>{% translate "Jurisdiction of the source" %}</dt><dd>{{ product.source.jurisdiction.name|default:_("Not stated") }}</dd></div>
+    <div><dt>{% translate "Licence / attribution" %}</dt><dd>{{ product.source.license|default:"—" }}{% if product.source.attribution %} · {{ product.source.attribution }}{% endif %}</dd></div>
+    <div><dt>{% translate "Last reported" %}</dt><dd>{{ product.data_updated_at|date:"j M Y, H:i" }}</dd></div>
+  </dl>
+  {% if evidence %}
+    <div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Characteristic" %}</th><th scope="col">{% translate "As published" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Retrieved" %}</th></tr></thead><tbody>
+      {% for e in evidence %}<tr><td>{{ e.get_attribute_display }}</td><td>{{ e.value_as_published }}</td><td>{{ e.get_status_display }}{% if e.source.is_demo %} (DEMO){% endif %}</td><td>{{ e.retrieved_at|date:"j M Y" }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="muted small">{% translate "No per-characteristic evidence was published by the source" %}{% if product.is_demo %} {% translate "(DEMO data is never verified)" %}{% endif %}.</p>{% endif %}
+</section>
+
+{% if my_links %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Linked to your medicines" %}</h2></div>
+  <ul class="link-list">{% for l in my_links %}<li><span>{% blocktranslate with target_label=l.target_label confirmed_at=l.confirmed_at|date:"j M Y" trimmed %}{{ target_label }} · confirmed {{ confirmed_at }}{% endblocktranslate %}{% if l.needs_reconfirmation %} <span class="state state--conflicting">{% translate "Needs confirmation" %}</span>{% endif %}</span>
+    <form method="post" action="{% url 'alternatives:link_delete' l.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Remove link" %}</button></form></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

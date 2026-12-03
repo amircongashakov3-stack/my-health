@@ -1,0 +1,1 @@
+{% load i18n %}<span class="role-pill{% if role == 'owner' %} role-pill--owner{% endif %}">{% if role == 'owner' %}{% translate "Owner" %}{% elif role == 'editor' %}{% translate "Editor" %}{% elif role == 'caregiver' %}{% translate "Caregiver" %}{% else %}{% translate "Viewer" %}{% endif %}</span>

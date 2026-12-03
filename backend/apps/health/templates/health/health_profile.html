@@ -1,0 +1,53 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Health profile — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Health profile" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'health:overview' %}">{% translate "My Health" %}</a></p>
+    <h1>{% translate "Health profile" %}</h1>
+    <p class="muted">{% translate "Medical background that you choose to keep here. Your name and date of birth are managed in" %} <a href="{% url 'accounts:profile' %}">{% translate "My profile" %}</a>.</p>
+  </div>
+</section>
+
+<form method="post" class="form profile-form" novalidate>
+  {% csrf_token %}
+  <div class="card form-section">
+    <div class="form-section__intro">
+      <h2>{% translate "Basics" %}</h2>
+      <p class="muted small">{% translate "Enter only information you have from a doctor, a laboratory or a medical document." %}</p>
+    </div>
+    <div class="form-section__fields">
+      <div class="form__row">
+        {% include 'includes/field.html' with field=form.sex %}
+        {% include 'includes/field.html' with field=form.blood_type %}
+      </div>
+      <div class="field{% if form.blood_type_confirmed.errors %} field--error{% endif %}">
+        <label class="check">{{ form.blood_type_confirmed }} <span>{{ form.blood_type_confirmed.label }}</span></label>
+        <div class="field__help">{{ form.blood_type_confirmed.help_text }}</div>
+        {% for error in form.blood_type_confirmed.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-section">
+    <div class="form-section__intro">
+      <h2>{% translate "Medical background" %}</h2>
+      <p class="muted small">{% translate "Visible only to you. It will be used for your Emergency Card and doctor visit reports later, only with your choice." %}</p>
+    </div>
+    <div class="form-section__fields">
+      {% include 'includes/field.html' with field=form.allergies %}
+      {% include 'includes/field.html' with field=form.chronic_conditions %}
+      {% include 'includes/field.html' with field=form.notes %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a class="btn btn--ghost" href="{% url 'health:overview' %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--primary">{% translate "Save health profile" %}</button>
+  </div>
+</form>
+{% include 'includes/health_disclaimer.html' %}
+{% endblock %}

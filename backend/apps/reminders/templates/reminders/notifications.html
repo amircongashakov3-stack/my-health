@@ -1,0 +1,41 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Notifications — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Notifications" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reminders:today' %}">{% translate "Reminders" %}</a></p>
+    <h1>{% translate "Notifications" %}</h1>
+    <p class="muted">{% translate "Due doses, low stock and finished courses. Shown inside MY HEALTH; there are no background push notifications yet." %}</p>
+  </div>
+  {% if items %}
+  <form method="post" action="{% url 'reminders:notifications_read' %}" class="page-head__actions">
+    {% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Mark all as read" %}</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  {% if items %}
+    <ul class="notif-list">
+      {% for n in items %}
+        <li class="notif notif--{{ n.kind }}{% if not n.read_at %} notif--unread{% endif %}">
+          <span class="notif__icon">{% if n.kind == 'low_stock' %}{% include 'includes/icon.html' with name='box' %}{% elif n.kind == 'course_completed' %}{% include 'includes/icon.html' with name='check' %}{% else %}{% include 'includes/icon.html' with name='bell' %}{% endif %}</span>
+          <div class="notif__main">
+            <strong>{{ n.title }}</strong>
+            {% if n.body %}<span class="muted small">{{ n.body }}</span>{% endif %}
+            <span class="muted small">{{ n.created_at|date:"D j M, H:i" }}</span>
+          </div>
+          {% if n.url %}
+            <form method="post" action="{% url 'reminders:notification_open' n.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Open" %}</button></form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-inline"><p class="muted">{% translate "No notifications." %}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

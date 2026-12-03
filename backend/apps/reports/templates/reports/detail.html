@@ -1,0 +1,172 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{{ report.display_title }} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Lab report" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reports:list' %}">{% translate "Lab Reports" %}</a></p>
+    <h1>{{ report.display_title }}</h1>
+    <p class="muted"><span class="status status--done">{% translate "Confirmed" %}</span> {% blocktranslate with confirmed_at=report.confirmed_at|date:"j M Y, H:i" get_source_display=report.get_source_display trimmed %}by you on {{ confirmed_at }} · {{ get_source_display }}{% endblocktranslate %}</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'reports:review' report.pk %}">{% include 'includes/icon.html' with name='edit' %} {% translate "Edit" %}</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'reports:delete' report.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete" %}</a>
+  </div>
+</section>
+
+{% include 'includes/lab_disclaimer.html' %}
+
+<div class="today-stats">
+  <div class="today-stat"><span>{{ results|length }}</span><small>{% translate "Results" %}</small></div>
+  <div class="today-stat"><span>{{ out_of_range }}</span><small>{% translate "Outside the lab's range" %}</small></div>
+  <div class="today-stat"><span>{{ unknown_range }}</span><small>{% translate "Range unknown" %}</small></div>
+  <div class="today-stat"><span>{{ report.collected_on|date:"j M Y"|default:"—" }}</span><small>{% translate "Collected" %}</small></div>
+</div>
+
+<section class="card">
+  <div class="card__head">
+    <h2>{% translate "Results" %}</h2>
+    <span class="muted small">{% if report.lab_name %}{{ report.lab_name }}{% else %}{% translate "Laboratory not given" %}{% endif %}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table lab-table">
+      <thead><tr><th scope="col">{% translate "Test" %}</th><th scope="col" class="num">{% translate "Result" %}</th><th scope="col">{% translate "Unit" %}</th><th scope="col">{% translate "Lab's reference range" %}</th><th scope="col">{% translate "Compared with the lab's range" %}</th><th scope="col"><span class="sr-only">{% translate "Trend" %}</span></th></tr></thead>
+      <tbody>
+        {% for r in results %}
+          <tr class="lab-row lab-row--{{ r.flag }}">
+            <th scope="row">{{ r.name }}</th>
+            <td class="num"><strong>{{ r.value_text }}</strong></td>
+            <td>{{ r.unit|default:"—" }}</td>
+            <td>{% if r.range_text %}{{ r.range_text }}{% else %}<span class="muted">{% translate "Not printed — unknown" %}</span>{% endif %}</td>
+            <td>{% include 'includes/lab_flag.html' %}</td>
+            <td>{% if r.analyte_id %}<a class="link-arrow" href="{% url 'reports:analyte' r.analyte_id %}">{% translate "Trend" %} {% include 'includes/icon.html' with name='arrow' %}</a>{% elif r.verified and r.name %}<a class="muted small" href="#history-grouping">{% translate "Not in history yet" %}</a>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if others %}
+    <form method="get" action="{% url 'reports:compare' %}" class="compare-inline">
+      <input type="hidden" name="b" value="{{ report.pk }}">
+      <label class="field__label" for="cmp-a">{% translate "Compare with" %}</label>
+      <select class="input input--select input--sm" name="a" id="cmp-a">{% for o in others %}<option value="{{ o.pk }}">{{ o.display_title }}</option>{% endfor %}</select>
+      <button class="btn btn--ghost btn--sm" type="submit">{% include 'includes/icon.html' with name='swap' %} {% translate "Compare" %}</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="card" id="explanation">
+  <div class="card__head">
+    <h2>{% translate "What these tests measure" %}</h2>
+    <span class="pill pill--soft">{% translate "Reviewed list" %}</span>
+  </div>
+  {% with exp=explained.explanation %}
+  {% if explained.state == 'current' and explained.items %}
+    {% if explained.message %}<p class="notice notice--warn">{% include 'includes/icon.html' with name='info' %}<span>{{ explained.message }}</span></p>{% endif %}
+    <ul class="explain-list">
+      {% for item in explained.items %}
+        {% if item.pending %}
+        <li class="explain-pending">
+          <strong>{{ item.name }}</strong> <span class="muted small">{{ item.value_text }} {{ item.unit }}</span>
+          <p>{% blocktranslate with catalog_name=item.catalog_name trimmed %}The AI suggests this may be the test “{{ catalog_name }}”. Its reviewed description is shown only if you confirm that this is the same test.{% endblocktranslate %}</p>
+          <form method="post" action="{% url 'reports:explanation_match' report.pk item.result_id %}" class="compare-inline">{% csrf_token %}
+            <button class="btn btn--ghost btn--sm" type="submit" name="decision" value="accept">{% translate "Yes, the same test" %}</button>
+            <button class="btn btn--ghost btn--sm" type="submit" name="decision" value="reject">{% translate "No / not sure" %}</button>
+          </form>
+        </li>
+        {% else %}
+        <li>
+          <strong>{{ item.name }}</strong> <span class="muted small">{{ item.value_text }} {{ item.unit }}</span>
+          {% if item.match == 'user' %}<p class="muted small">{% blocktranslate with catalog_name=item.catalog_name trimmed %}You confirmed that this is “{{ catalog_name }}”.{% endblocktranslate %}</p>{% endif %}
+          <p>{{ item.what_it_measures }}</p>
+          <p>{{ item.position_text }} {{ item.doctor_text }}</p>
+        </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+    <p class="muted small">{% blocktranslate with catalog_version=exp.catalog_version trimmed %}Descriptions come from MY HEALTH's reviewed list (version {{ catalog_version }}), matched{% endblocktranslate %} {% if exp.model %}{% blocktranslate with model=exp.model trimmed %}with help from {{ model }}{% endblocktranslate %} {% endif %}{% blocktranslate with created_at=exp.created_at|date:"j M Y, H:i" trimmed %}on {{ created_at }} with your consent. AI-written text is never shown. {{ explanation_note }}{% endblocktranslate %}</p>
+    {% get_current_language as CURRENT_LANGUAGE %}{% if CURRENT_LANGUAGE != 'en' %}<p class="notice notice--info notice--block small" lang="{{ CURRENT_LANGUAGE }}">{% translate "The test descriptions above are reviewed medical texts that exist in English only. They are not machine-translated, so that their medical meaning stays exact. Ask your doctor if anything is unclear." %}</p>{% endif %}
+  {% elif explained.state == 'stale' %}
+    <p class="notice notice--warn">{% include 'includes/icon.html' with name='info' %}<span>{{ explained.message }}</span></p>
+  {% elif exp %}
+    <p class="notice notice--warn">{% include 'includes/icon.html' with name='info' %}<span>{{ explained.message|default:_("No description could be shown.") }}</span></p>
+  {% endif %}
+  {% if ai_status.available %}
+    <form method="post" action="{% url 'reports:explain' report.pk %}" class="consent-form">
+      {% csrf_token %}
+      <label class="check consent"><input type="checkbox" name="ai_consent" class="checkbox"> <span>{% translate "I agree to send the" %} <strong>{% translate "names and units" %}</strong> {% blocktranslate with provider=ai_status.provider trimmed %}of these confirmed tests (not the values, not the document, not my name) to {{ provider }} so it can pick matching descriptions from MY HEALTH's reviewed list.{% endblocktranslate %}</span></label>
+      <button class="btn btn--ghost btn--sm" type="submit">{% if exp %}{% translate "Match again" %}{% else %}{% translate "Show what my tests measure" %}{% endif %}</button>
+    </form>
+  {% else %}
+    <p class="muted">{% translate "AI matching is not connected on this server. The comparison with the laboratory's range above does not need AI." %}</p>
+  {% endif %}
+  {% endwith %}
+</section>
+
+{% if pending %}
+<section class="card" id="history-grouping">
+  <div class="card__head"><h2>{% translate "Add to your test history" %}</h2></div>
+  <p class="muted small">{% translate "These confirmed results are not in any test's history yet. MY HEALTH does not group results on its own: choose whether each is its own test or the same test as one you already track (only tests with exactly the same unit are offered). Your choice is remembered for later reports and can be undone." %}</p>
+  <ul class="group-list">
+    {% for r, options in pending %}
+      <li>
+        <span><strong>{{ r.name }}</strong> <span class="muted small">{{ r.value_text }} {{ r.unit|default:_("(no unit)") }}</span></span>
+        <form method="post" action="{% url 'reports:group' report.pk %}" class="compare-inline">{% csrf_token %}
+          <input type="hidden" name="result" value="{{ r.pk }}">
+          <label class="sr-only" for="g-{{ r.pk }}">{% blocktranslate with name=r.name trimmed %}Add “{{ name }}” as{% endblocktranslate %}</label>
+          <select class="input input--select input--sm" name="choice" id="g-{{ r.pk }}">
+            <option value="new">{% blocktranslate with name=r.name trimmed %}Its own test: “{{ name }}”{% endblocktranslate %}</option>
+            {% for a in options %}<option value="{{ a.pk }}">{% blocktranslate with name=a.name unit=a.unit|default:_("no unit") trimmed %}Same test as “{{ name }}” ({{ unit }}){% endblocktranslate %}</option>{% endfor %}
+          </select>
+          <button class="btn btn--ghost btn--sm" type="submit">{% translate "Add" %}</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if pending|length > 1 %}
+  <form method="post" action="{% url 'reports:group' report.pk %}">{% csrf_token %}
+    <button class="btn btn--ghost btn--sm" type="submit" name="all" value="new">{% translate "Add all listed as their own tests" %}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if versions %}
+<section class="card" id="history">
+  <div class="card__head"><h2>{% translate "History of this report" %}</h2></div>
+  <ol class="version-list">
+    {% for v in versions %}
+      <li>
+        <strong>{{ v.get_kind_display }}</strong> <span class="muted small">{% blocktranslate with number=v.number created_at=v.created_at|date:"j M Y, H:i" trimmed %}· version {{ number }} · {{ created_at }}{% endblocktranslate %}</span>
+        {% if v.changes %}
+          <details><summary>{% blocktranslate count counter=v.changes|length trimmed %}{{ counter }} change{% plural %}{{ counter }} changes{% endblocktranslate %}</summary>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Item" %}</th><th scope="col">{% translate "Field" %}</th><th scope="col">{% translate "Before" %}</th><th scope="col">{% translate "After" %}</th></tr></thead><tbody>
+            {% for c in v.changes %}<tr><td>{{ c.item }}</td><td>{{ c.label|default:c.field }}</td><td>{{ c.old|default_if_none:"—" }}</td><td>{{ c.new|default_if_none:"—" }}</td></tr>{% endfor %}
+            </tbody></table></div>
+          </details>
+        {% elif v.snapshot.results %}
+          <details><summary>{% blocktranslate count counter=v.snapshot.results|length trimmed %}{{ counter }} confirmed result{% plural %}{{ counter }} confirmed results{% endblocktranslate %}</summary>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Test" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Lab's range" %}</th></tr></thead><tbody>
+            {% for r in v.snapshot.results %}<tr><td>{{ r.name }}</td><td>{{ r.value_text }} {{ r.unit }}</td><td>{{ r.range_text|default:_("Not printed") }}</td></tr>{% endfor %}
+            </tbody></table></div>
+          </details>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if report.document %}
+<section class="card">
+  <div class="card__head">
+    <h2>{% translate "Original document" %}</h2>
+    <a class="link-arrow" href="{% url 'reports:document' report.pk %}" target="_blank" rel="noopener">{% translate "Open full size" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+  </div>
+  <div class="doc-viewer__pages doc-viewer__pages--inline">{% for page in pages %}<img src="{% url 'reports:document_page' report.pk page %}" alt="Lab report page {{ page }}" loading="lazy">{% endfor %}</div>
+  <a class="doc-viewer__delete" href="{% url 'reports:document_delete' report.pk %}">{% include 'includes/icon.html' with name='trash' %} {% translate "Delete document only" %}</a>
+</section>
+{% endif %}
+{% endblock %}

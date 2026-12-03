@@ -1,0 +1,56 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% if map_view %}{% translate "Clinic map" %}{% else %}{% translate "Clinics" %}{% endif %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Doctors & Clinics" %}{% endblock %}
+{% block extra_head %}{{ block.super }}{% if map_view %}{% include 'pharmacies/_map_assets.html' %}{% endif %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Doctors & Clinics" %}{% if city %} · {{ city.label }}{% endif %}</p>
+    <h1>{% if map_view %}{% translate "Clinic map" %}{% else %}{% translate "Clinics" %}{% endif %}{% if city %} {% blocktranslate with name=city.label trimmed %}in {{ name }}{% endblocktranslate %}{% endif %}</h1>
+    <p class="muted">{% translate "Hospitals, clinics, diagnostic centres, laboratories and dental clinics. OpenStreetMap entries are directory data only: they do not prove professional verification, availability or prices." %}</p>
+  </div>
+</section>
+{% include 'doctors/_tabs.html' with tab=map_view|yesno:"map,clinics" %}
+
+<form method="get" class="card filter-bar filter-bar--wrap doc-filters" role="search">
+  {% include 'includes/field.html' with field=form.q %}
+  {% include 'includes/field.html' with field=form.kind %}
+  {% include 'includes/field.html' with field=form.specialty %}
+  {% include 'includes/field.html' with field=form.city %}
+  <div class="filter-bar__actions"><button class="btn btn--primary" type="submit">{% translate "Search" %}</button></div>
+</form>
+
+{% if not city %}
+  {% include 'doctors/_no_city.html' %}
+{% elif not clinic_count %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='pin' %}</span>
+    <h2>{% translate "No clinics found" %}</h2>
+    <p class="muted">{% if request.GET %}{% blocktranslate with name=city.label trimmed %}Nothing matches these filters in {{ name }}.{% endblocktranslate %}{% else %}{% blocktranslate with name=city.label trimmed %}No clinic data for {{ name }} yet. MY HEALTH does not invent clinics.{% endblocktranslate %}{% endif %}</p>
+  </section>
+{% else %}
+  {% if has_demo %}{% include 'doctors/_demo_notice.html' %}{% endif %}
+  {% if map_view %}
+    <section class="card">
+      <div class="card__head"><h2>{% blocktranslate count counter=clinic_count trimmed %}{{ counter }} clinic{% plural %}{{ counter }} clinics{% endblocktranslate %}</h2></div>
+      {% include 'doctors/_map.html' %}
+      <p class="muted small legend-line"><span class="src src--demo">DEMO</span> {% translate "fictional ·" %} <span class="src src--real">{% translate "OpenStreetMap" %}</span> {% translate "directory data ·" %} <span class="src src--real">{% translate "Registered in MY HEALTH" %}</span> · <span class="state state--verified">{% translate "✓ Verified" %}</span> {% translate "checked by staff" %}</p>
+    </section>
+  {% endif %}
+  <section class="card">
+    <ul class="place-list">
+      {% for c in page %}
+        <li class="place">
+          <a href="{% url 'doctors:clinic' c.pk %}" class="place__name"><strong>{{ c.name }}</strong></a>
+          <span class="muted small">{{ c.get_kind_display }} · {{ c.address|default:_("Address not provided") }}{% if not c.has_location %} {% translate "· not on the map (no coordinates)" %}{% endif %}</span>
+          <span class="small">{% include 'doctors/_source.html' with obj=c %} · {% include 'doctors/_rating.html' with obj=c %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include 'doctors/_pager.html' %}
+  </section>
+{% endif %}
+<p class="muted small sources-line">{% translate "Map and OpenStreetMap entries © OpenStreetMap contributors (ODbL)." %}</p>
+{% endblock %}

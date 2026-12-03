@@ -1,0 +1,18 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Delete medicine — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Delete medicine" %}{% endblock %}
+
+{% block page %}
+<section class="card confirm-card">
+  <span class="confirm-card__icon">{% include 'includes/icon.html' with name='trash' %}</span>
+  <h1>{% blocktranslate with display_name=medication.display_name trimmed %}Delete {{ display_name }}?{% endblocktranslate %}</h1>
+  <p class="muted">{% translate "Its reminder times, dose history and stock records are deleted too. To keep the history," %} <strong>{% translate "mark it as completed" %}</strong> {% translate "instead." %}</p>
+  <p class="muted small">{% translate "This cannot be undone." %}</p>
+  <form method="post" class="confirm-card__actions">
+    {% csrf_token %}
+    <a class="btn btn--ghost" href="{% url 'medicines:detail' medication.pk %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--danger">{% translate "Delete medicine" %}</button>
+  </form>
+</section>
+{% endblock %}

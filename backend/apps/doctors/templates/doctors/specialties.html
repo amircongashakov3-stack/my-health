@@ -1,0 +1,22 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Specialties — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Doctors & Clinics" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{% translate "Doctors & Clinics" %}{% if city %} · {{ city.label }}{% endif %}</p>
+    <h1>{% translate "Specialties" %}</h1>
+    <p class="muted">{% translate "Choose a specialty to see doctors" %}{% if city %} {% blocktranslate with name=city.label trimmed %}in {{ name }}{% endblocktranslate %}{% endif %}.</p>
+  </div>
+</section>
+{% include 'doctors/_tabs.html' with tab='specialties' %}
+<section class="card">
+  <ul class="specialty-grid">
+    {% for s, count in rows %}
+      <li><a class="specialty" href="{% url 'doctors:list' %}?specialty={{ s.pk }}"><strong>{{ s.label }}</strong>{% if count is not None %}<span class="muted small">{% blocktranslate count counter=count trimmed %}{{ counter }} doctor{% plural %}{{ counter }} doctors{% endblocktranslate %}</span>{% endif %}</a></li>
+    {% empty %}<li class="muted">{% translate "No specialties configured." %}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

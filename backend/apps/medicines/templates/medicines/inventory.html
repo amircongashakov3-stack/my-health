@@ -1,0 +1,56 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Inventory — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Inventory" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'medicines:list' %}">{% translate "Medicines" %}</a></p>
+    <h1>{% translate "Inventory" %}</h1>
+    <p class="muted">{% translate "How much of each medicine you have. A dose you mark as taken is subtracted automatically; the amount never goes below zero." %}</p>
+  </div>
+</section>
+
+{% if low %}
+  <div class="notice notice--warn notice--block">
+    {% include 'includes/icon.html' with name='box' %}
+    <p><strong>{% translate "Running low:" %}</strong> {% for m in low %}{{ m.display_name }} ({{ m.stock_quantity|floatformat:"-2" }} {{ m.unit_label }}){% if not forloop.last %}, {% endif %}{% endfor %}{% translate ". Consider asking your pharmacy or doctor in time." %}</p>
+  </div>
+{% endif %}
+
+{% if rows %}
+  <div class="inventory">
+    {% for m, form in rows %}
+      <article class="card inventory__row{% if m.is_low_stock %} inventory__row--low{% endif %}">
+        <div class="inventory__info">
+          <a href="{% url 'medicines:detail' m.pk %}"><strong>{{ m.display_name }}</strong></a>
+          <span class="muted small">{{ m.get_status_display }}{% if m.low_stock_threshold is not None %} {% blocktranslate with low_stock_threshold=m.low_stock_threshold|floatformat:"-2" trimmed %}· warning at {{ low_stock_threshold }}{% endblocktranslate %}{% endif %}</span>
+          <p class="stock-big">{% include 'includes/stock_badge.html' %}</p>
+        </div>
+        <form method="post" class="inventory__form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="medication" value="{{ m.pk }}">
+          <div class="field">
+            <label class="field__label" for="{{ form.action.id_for_label }}">{% translate "Change" %}</label>
+            {{ form.action }}
+          </div>
+          <div class="field{% if form.quantity.errors %} field--error{% endif %}">
+            <label class="field__label" for="{{ form.quantity.id_for_label }}">{% blocktranslate with unit_label=m.unit_label trimmed %}Amount ({{ unit_label }}){% endblocktranslate %}</label>
+            {{ form.quantity }}
+            {% for error in form.quantity.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+          <button class="btn btn--primary btn--sm" type="submit">{% translate "Save" %}</button>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{% include 'includes/icon.html' with name='box' %}</span>
+    <h2>{% translate "Nothing to track yet" %}</h2>
+    <p class="muted">{% translate "Add a medicine to keep track of how much you have left." %}</p>
+    <div class="empty-card__actions"><a class="btn btn--primary" href="{% url 'medicines:add' %}">{% translate "Add a medicine" %}</a></div>
+  </section>
+{% endif %}
+{% endblock %}

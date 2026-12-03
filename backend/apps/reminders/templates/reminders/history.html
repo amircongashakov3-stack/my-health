@@ -1,0 +1,76 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Dose history — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Dose history" %}{% endblock %}
+
+{% block page %}
+<section class="page-head page-head--actions">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reminders:today' %}">{% translate "Reminders" %}</a></p>
+    <h1>{% translate "Dose history" %}</h1>
+    <p class="muted">{% translate "Every planned dose and what you recorded. Unrecorded doses are listed for up to 30 days back." %}</p>
+  </div>
+</section>
+
+<div class="today-stats">
+  <div class="today-stat"><span>{{ summary.taken }}</span><small>{% translate "Taken" %}</small></div>
+  <div class="today-stat"><span>{{ summary.skipped }}</span><small>{% translate "Skipped" %}</small></div>
+  <div class="today-stat"><span>{{ summary.not_recorded }}</span><small>{% translate "Not recorded" %}</small></div>
+</div>
+
+<form method="get" class="card filter-bar">
+  <div class="field">
+    <label class="field__label" for="f-med">{% translate "Medicine" %}</label>
+    <select class="input input--select" name="medication" id="f-med">
+      <option value="">{% translate "All medicines" %}</option>
+      {% for m in meds %}<option value="{{ m.pk }}"{% if medication == m.pk|stringformat:"s" %} selected{% endif %}>{{ m.display_name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="f-status">{% translate "Status" %}</label>
+    <select class="input input--select" name="status" id="f-status">
+      <option value="">{% translate "All" %}</option>
+      <option value="taken"{% if status == 'taken' %} selected{% endif %}>{% translate "Taken" %}</option>
+      <option value="skipped"{% if status == 'skipped' %} selected{% endif %}>{% translate "Skipped" %}</option>
+      <option value="not_recorded"{% if status == 'not_recorded' %} selected{% endif %}>{% translate "Not recorded" %}</option>
+    </select>
+  </div>
+  <div class="filter-bar__actions">
+    <button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button>
+    {% if medication or status %}<a class="btn btn--ghost btn--sm" href="{% url 'reminders:history' %}">{% translate "Reset" %}</a>{% endif %}
+  </div>
+</form>
+
+<section class="card">
+  {% if page.object_list %}
+    <div class="table-wrap">
+      <table class="data-table history-table">
+        <thead><tr><th scope="col">{% translate "Planned" %}</th><th scope="col">{% translate "Medicine" %}</th><th scope="col">{% translate "Dose" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Recorded" %}</th></tr></thead>
+        <tbody>
+          {% for d in page.object_list %}
+            <tr>
+              <td>{{ d.scheduled_for|date:"D j M, H:i" }}</td>
+              <th scope="row">{{ d.medication.display_name }}</th>
+              <td>{{ d.dose_amount|floatformat:"-2" }} {{ d.medication.unit_label }}</td>
+              <td><span class="dose-state dose-state--{{ d.ui_state }}">{% include 'reminders/_state_label.html' with state=d.ui_state %}</span>{% if d.snooze_count %} <span class="muted small">{% blocktranslate with snooze_count=d.snooze_count trimmed %}· snoozed {{ snooze_count }}×{% endblocktranslate %}</span>{% endif %}</td>
+              <td>{{ d.recorded_at|date:"D j M, H:i"|default:"—" }}{% if d.recorded_by_id and d.recorded_by_id != d.user_id %}<br><span class="muted small">{% blocktranslate with display_name=d.recorded_by.display_name trimmed %}by {{ display_name }}{% endblocktranslate %}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="{% translate 'Pages' %}">
+        {% if page.has_previous %}<a class="btn btn--ghost btn--sm" href="?{% if query %}{{ query }}&{% endif %}page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+        <span class="muted small">{% blocktranslate with number=page.number num_pages=page.paginator.num_pages trimmed %}Page {{ number }} of {{ num_pages }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a class="btn btn--ghost btn--sm" href="?{% if query %}{{ query }}&{% endif %}page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-inline">
+      <p class="muted">{% translate "No doses to show yet. Doses appear here once their planned time has passed." %}</p>
+      <a class="btn btn--ghost btn--sm" href="{% url 'reminders:today' %}">{% translate "Go to today" %}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

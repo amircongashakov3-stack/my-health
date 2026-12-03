@@ -1,0 +1,11 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Provider verification" %}{% endblock %}
+{% block page %}
+{% translate "Provider verification" as heading %}{% translate "Applications for provider access. Approval links an account to a directory entry; it does NOT mark anyone as verified. Real provider activation stays disabled until a future stage authorises it." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card">
+<form class="filters" method="get"><div class="field"><label class="field__label" for="f-st">{% translate "Status" %}</label><select class="input" id="f-st" name="status"><option value="open"{% if status == 'open' %} selected{% endif %}>{% translate "Waiting (pending or under review)" %}</option><option value="all"{% if status == 'all' %} selected{% endif %}>{% translate "All" %}</option>{% for v, l in statuses %}<option value="{{ v }}"{% if status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div><button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button></form>
+{% if page.object_list %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Applicant" %}</th><th scope="col">{% translate "Specialty" %}</th><th scope="col">{% translate "Submitted" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Decided by" %}</th></tr></thead><tbody>
+{% for a in page %}<tr><td><a href="{% url 'management:application' a.pk %}"><strong>{{ a.full_name }}</strong></a></td><td>{{ a.specialty.label|default:"—" }}</td><td>{{ a.created_at|date:"j M Y" }}</td><td><span class="pill{% if a.status == 'approved' %} pill--ok{% elif a.status == 'rejected' or a.status == 'suspended' %} pill--bad{% elif a.status == 'pending' or a.status == 'under_review' %} pill--warn{% endif %}">{{ a.get_status_display }}</span></td><td>{{ a.reviewed_by.email|default:"—" }}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'platform_admin/_pagination.html' %}{% else %}{% include 'platform_admin/_empty.html' with title=_("No applications") %}{% endif %}
+</section>{% endblock %}

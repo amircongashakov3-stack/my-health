@@ -1,0 +1,4 @@
+{% load i18n %}<details class="card report-info"><summary>{% translate "Report incorrect information" %}</summary>
+<form method="post" action="{% url 'support:report_directory' %}" class="stack">{% csrf_token %}<input type="hidden" name="target_type" value="{{ target_type }}"><input type="hidden" name="target_id" value="{{ target_id }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+<div class="field"><label class="field__label" for="rep-{{ target_type }}">{% translate "What is wrong? (address, phone, opening hours…) Do not include medical details." %}</label><textarea class="input" id="rep-{{ target_type }}" name="reason" rows="3" minlength="5" maxlength="500" required></textarea></div>
+<button class="btn btn--ghost btn--sm" type="submit">{% translate "Send report" %}</button></form></details>

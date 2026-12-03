@@ -1,0 +1,6 @@
+{% load i18n %}<div class="map-wrap">
+  <div class="map" id="pharmacy-map" data-map role="region" aria-label="{% translate 'Map of clinics' %}"></div>
+  <p class="map-fallback muted small" data-map-fallback hidden>{% translate "The map could not be loaded. Addresses are listed below." %}</p>
+  {% if map_config.points|length < clinic_count %}<p class="muted small map-note">{% blocktranslate with points=map_config.points|length trimmed %}{{ points }} of {{ clinic_count }} clinics have known coordinates and appear on the map; all are listed.{% endblocktranslate %}</p>{% endif %}
+</div>
+{{ map_config|json_script:"pharmacy-map-data" }}

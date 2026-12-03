@@ -1,0 +1,18 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Security audit" %}{% endblock %}
+{% block page %}
+{% translate "Security audit" as heading %}{% translate "Security and administrative events with safe metadata only (no medical values or request bodies). The log cannot be changed or deleted through the application; it is not cryptographically sealed." as intro %}
+{% include 'platform_admin/_head.html' %}
+<section class="card">
+<form class="filters" method="get">
+<div class="field"><label class="field__label" for="f-a">{% translate "Event" %}</label><select class="input" id="f-a" name="action"><option value="">{% translate "All" %}</option>{% for v, l in actions %}<option value="{{ v }}"{% if request.GET.action == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="f-ac">{% translate "Actor (e-mail)" %}</label><input class="input" id="f-ac" name="actor" value="{{ request.GET.actor }}" maxlength="120"></div>
+<div class="field"><label class="field__label" for="f-fr">{% translate "From" %}</label><input class="input" id="f-fr" type="date" name="from" value="{{ request.GET.from }}"></div>
+<div class="field"><label class="field__label" for="f-to">{% translate "To" %}</label><input class="input" id="f-to" type="date" name="to" value="{{ request.GET.to }}"></div>
+<button class="btn btn--primary btn--sm" type="submit">{% translate "Apply" %}</button>
+{% if 'export_audit' in caps %}<a class="btn btn--ghost btn--sm" href="{% url 'management:audit_export' %}?{{ query }}">{% translate "Export CSV" %}</a>{% endif %}</form>
+{% if rows %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">{% translate "Time" %}</th><th scope="col">{% translate "Event" %}</th><th scope="col">{% translate "Actor" %}</th><th scope="col">{% translate "IP" %}</th><th scope="col">{% translate "Details" %}</th></tr></thead><tbody>
+{% for e, meta in rows %}<tr><td class="small">{{ e.created_at|date:"j M Y, H:i:s" }}</td><td>{{ e.get_action_display }}</td><td class="small">{{ e.user.email|default:"—" }}</td><td class="small">{{ e.ip_address|default:"—" }}</td><td class="small">{% for k, v in meta.items %}<strong>{{ k }}</strong>: {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'platform_admin/_pagination.html' %}{% else %}{% include 'platform_admin/_empty.html' with title=_("No events match these filters") %}{% endif %}
+<p class="muted small">{% translate "Retention: events are kept until removed by a database administrator; there is no automatic expiry yet. Anyone with direct database access can read or change the log." %}</p>
+</section>{% endblock %}

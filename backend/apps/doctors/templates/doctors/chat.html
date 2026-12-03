@@ -1,0 +1,37 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Conversation — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% if side == 'provider' %}{% translate "Provider" %}{% else %}{% translate "Appointments" %}{% endif %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url back %}">{% translate "Messages" %}</a></p>
+    <h1>{% if side == 'provider' %}{{ c.patient.display_name }}{% else %}{{ c.doctor.full_name }}{% endif %}</h1>
+    <p class="muted small">{{ c.get_status_display }}{% if c.closed_at %} {% blocktranslate with closed_at=c.closed_at|date:"j M Y" trimmed %}· closed {{ closed_at }}{% endblocktranslate %}{% endif %}</p>
+  </div>
+</section>
+{% include 'doctors/_emergency.html' %}
+<section class="card chat">
+  <ol class="chat__list" aria-label="{% translate 'Messages' %}">
+    {% for m in messages_list %}
+      <li class="msg{% if m.sender_role == side %} msg--mine{% endif %}">
+        <div class="msg__body">{{ m.body|linebreaksbr }}</div>
+        <span class="msg__meta muted small">{% if m.sender_role == side %}{% translate "You" %}{% elif m.sender_role == 'provider' %}{% translate "Doctor" %}{% else %}{% translate "Patient" %}{% endif %} · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"j M, H:i" }}</time></span>
+      </li>
+    {% empty %}<li class="muted">{% translate "No messages yet." %}</li>{% endfor %}
+  </ol>
+  {% if c.status == 'open' %}
+    <form method="post" class="form chat__form">{% csrf_token %}
+      {% include 'includes/field.html' with field=form.body %}
+      <p class="muted small">{% blocktranslate with max_length=form.body.field.max_length trimmed %}Do not send documents or full medical records. They are not shared automatically. Max {{ max_length }} characters.{% endblocktranslate %}</p>
+      <div class="form-actions">
+        <details class="confirm-inline"><summary class="btn btn--ghost btn--sm">{% translate "Close conversation…" %}</summary>
+          <button class="btn btn--danger btn--sm" type="submit" name="do" value="close" formnovalidate>{% translate "Yes, close it" %}</button>
+        </details>
+        <button class="btn btn--primary" type="submit" name="do" value="send">{% translate "Send" %}</button>
+      </div>
+    </form>
+  {% else %}<p class="muted">{% translate "This conversation is closed. No new messages can be sent." %}</p>{% endif %}
+</section>
+{% endblock %}

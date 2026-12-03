@@ -1,0 +1,2 @@
+{% load i18n %}<div class="field"><label class="field__label" for="{{ id }}-reason">{% translate "Reason (recorded in the audit log)" %}</label><input class="input" id="{{ id }}-reason" name="reason" required minlength="5" maxlength="500"></div>
+{% if password %}<div class="field"><label class="field__label" for="{{ id }}-password">{% translate "Your password (confirms it is you)" %}</label><input class="input" id="{{ id }}-password" name="password" type="password" required autocomplete="current-password"></div>{% endif %}

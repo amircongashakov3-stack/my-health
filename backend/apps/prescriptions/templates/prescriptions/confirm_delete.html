@@ -1,0 +1,23 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Delete prescription — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Delete prescription" %}{% endblock %}
+
+{% block page %}
+<section class="card confirm-card">
+  <span class="confirm-card__icon">{% include 'includes/icon.html' with name='trash' %}</span>
+  <h1>{% translate "Delete this prescription?" %}</h1>
+  <dl class="facts">
+    <div><dt>{% translate "Prescription" %}</dt><dd>{{ prescription.display_title }}</dd></div>
+    <div><dt>{% translate "Status" %}</dt><dd>{{ prescription.get_status_display }}</dd></div>
+    <div><dt>{% translate "Medicines" %}</dt><dd>{{ prescription.items.count }}</dd></div>
+    <div><dt>{% translate "Document" %}</dt><dd>{% if prescription.document %}{% translate "Will be deleted too" %}{% else %}{% translate "None" %}{% endif %}</dd></div>
+  </dl>
+  <p class="muted small">{% translate "This cannot be undone. The uploaded document is removed from the server." %}</p>
+  <form method="post" class="confirm-card__actions">
+    {% csrf_token %}
+    <a class="btn btn--ghost" href="{% if prescription.is_confirmed %}{% url 'prescriptions:detail' prescription.pk %}{% else %}{% url 'prescriptions:review' prescription.pk %}{% endif %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--danger">{% translate "Delete prescription" %}</button>
+  </form>
+</section>
+{% endblock %}

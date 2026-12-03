@@ -1,0 +1,30 @@
+{% extends 'platform_admin/base.html' %}{% load i18n %}
+{% block admin_title %}{% translate "Announcement" %}{% endblock %}
+{% block page %}
+{% url 'management:announcements' as crumb_url %}{% translate "Announcements" as crumb %}
+{% if item %}{% include 'platform_admin/_head.html' with heading=item.title %}{% else %}{% translate "New announcement" as heading %}{% include 'platform_admin/_head.html' %}{% endif %}
+{% if errors %}<div class="alert alert--error">{% for k, v in errors.items %}{{ v }} {% endfor %}</div>{% endif %}
+<div class="two-col">
+<section class="card"><div class="card__head"><h2>{% translate "Content" %}</h2>{% if item %}<span class="pill">{{ item.state }}</span>{% endif %}</div>
+{% if item and item.state != 'draft' %}<p class="muted">{% translate "A published or scheduled announcement cannot be edited." %}</p>{% else %}
+<form method="post" class="stack">{% csrf_token %}
+<div class="field"><label class="field__label" for="a-t">{% translate "Title (English, required)" %}</label><input class="input" id="a-t" name="title" maxlength="140" required value="{{ v.title }}"></div>
+<div class="field"><label class="field__label" for="a-m">{% translate "Message (English, required)" %}</label><textarea class="input" id="a-m" name="message" maxlength="400" rows="3" required>{{ v.message }}</textarea></div>
+<div class="field"><label class="field__label" for="a-tr">{% translate "Title (Russian)" %}</label><input class="input" id="a-tr" name="title_ru" maxlength="140" lang="ru" value="{{ v.title_ru }}"></div>
+<div class="field"><label class="field__label" for="a-mr">{% translate "Message (Russian)" %}</label><textarea class="input" id="a-mr" name="message_ru" maxlength="400" rows="3" lang="ru">{{ v.message_ru }}</textarea></div>
+<div class="field"><label class="field__label" for="a-tt">{% translate "Title (Tajik)" %}</label><input class="input" id="a-tt" name="title_tg" maxlength="140" lang="tg" value="{{ v.title_tg }}"></div>
+<div class="field"><label class="field__label" for="a-mt">{% translate "Message (Tajik)" %}</label><textarea class="input" id="a-mt" name="message_tg" maxlength="400" rows="3" lang="tg">{{ v.message_tg }}</textarea></div>
+<div class="field"><label class="field__label" for="a-au">{% translate "Audience" %}</label><select class="input" id="a-au" name="audience">{% for value, l in audiences %}<option value="{{ value }}"{% if v.audience == value %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="a-c">{% translate "Country (audience “one country”)" %}</label><select class="input" id="a-c" name="audience_country"><option value="">—</option>{% for c in countries %}<option value="{{ c.pk }}"{% if item.audience_country_id == c.pk %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="a-l">{% translate "Language (audience “one language”)" %}</label><select class="input" id="a-l" name="audience_language"><option value="">—</option>{% for code, name in languages %}<option value="{{ code }}"{% if v.audience_language == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+<div class="field"><label class="field__label" for="a-p">{% translate "Publish at (optional, scheduled)" %}</label><input class="input" id="a-p" type="datetime-local" name="publish_at" value="{{ item.publish_at|date:'Y-m-d\TH:i' }}"></div>
+<div class="field"><label class="field__label" for="a-e">{% translate "Expires at (optional)" %}</label><input class="input" id="a-e" type="datetime-local" name="expires_at" value="{{ item.expires_at|date:'Y-m-d\TH:i' }}"></div>
+<button class="btn btn--primary btn--sm" type="submit">{% translate "Save draft" %}</button></form>{% endif %}
+</section>
+{% if item %}<section class="card"><div class="card__head"><h2>{% translate "Preview" %}</h2></div>
+{% for code, name, text in previews %}<div class="action-box" lang="{{ code }}"><h3>{{ name }}</h3><strong>{{ text.0 }}</strong><p class="msg-body">{{ text.1 }}</p></div>{% endfor %}
+<p class="muted small">{% blocktranslate with n=audience_count trimmed %}Audience now: {{ n }} account(s). Missing translations fall back to English.{% endblocktranslate %}</p>
+{% if item.state == 'draft' %}<form method="post" data-confirm="{% translate 'Publish this announcement to the selected audience? This cannot be undone.' %}">{% csrf_token %}<input type="hidden" name="action" value="publish">
+<div class="field"><label class="field__label" for="pub-pw">{% translate "Your password (confirms it is you)" %}</label><input class="input" id="pub-pw" name="password" type="password" required autocomplete="current-password"></div>
+<button class="btn btn--primary btn--sm" type="submit">{% if item.publish_at %}{% translate "Confirm schedule" %}{% else %}{% translate "Publish now" %}{% endif %}</button></form>{% endif %}
+</section>{% endif %}</div>{% endblock %}

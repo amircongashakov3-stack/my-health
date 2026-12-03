@@ -1,0 +1,37 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Search medicines — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Search medicines" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'alternatives:dashboard' %}">{% translate "Medicine Alternatives" %}</a></p>
+    <h1>{% translate "Search medicines" %}</h1>
+    <p class="muted">{% translate "By brand name, INN, synonym or ingredient. Several ingredients: “amlodipine + valsartan”. Results are listed by name only." %}</p>
+  </div>
+</section>
+<form method="get" class="card filter-bar filter-bar--wrap" role="search">
+  <div class="field field--grow"><label class="field__label" for="id_q">{% translate "Name or ingredient" %}</label>{{ form.q }}</div>
+  <div class="field"><label class="field__label" for="id_strength">{% translate "Strength" %}</label>{{ form.strength }}</div>
+  <div class="field"><label class="field__label" for="id_form">{% translate "Dosage form" %}</label>{{ form.form }}</div>
+  <div class="field"><label class="field__label" for="id_route">{% translate "Route" %}</label>{{ form.route }}</div>
+  <div class="field"><label class="field__label" for="id_release">{% translate "Release" %}</label>{{ form.release }}</div>
+  <div class="field"><label class="field__label" for="id_country">{% translate "Registered in" %}</label>{{ form.country }}</div>
+  <div class="field"><label class="field__label" for="id_rx_status">{% translate "Prescription status" %}</label>{{ form.rx_status }}</div>
+  <div class="field"><label class="field__label" for="id_manufacturer">{% translate "Manufacturer" %}</label>{{ form.manufacturer }}</div>
+  <label class="check"><input type="checkbox" class="checkbox" name="include_inactive" {% if form.include_inactive.value %}checked{% endif %}> <span>{% translate "Include inactive / withdrawn" %}</span></label>
+  <div class="filter-bar__actions"><button class="btn btn--primary btn--sm" type="submit">{% translate "Search" %}</button></div>
+</form>
+{% if form.errors %}<div class="alert alert--error">{% for field, errs in form.errors.items %}{{ errs|join:" " }} {% endfor %}</div>{% endif %}
+{% if searched and not form.errors %}
+<section class="card">
+  <div class="card__head"><h2>{% blocktranslate count counter=page.paginator.count trimmed %}{{ counter }} product{% plural %}{{ counter }} products{% endblocktranslate %}</h2>
+    <form method="get" action="{% url 'alternatives:compare' %}" id="compare-form" class="inline-form"><button class="btn btn--ghost btn--sm" type="submit">{% include 'includes/icon.html' with name='swap' %} {% translate "Compare selected (2–4)" %}</button></form></div>
+  {% if page.object_list %}
+    <ul class="alt-list">{% for p in page.object_list %}{% include 'alternatives/_product_row.html' with select=True %}{% endfor %}</ul>
+    {% if page.has_other_pages %}<nav class="pager" aria-label="{% translate 'Pages' %}">{% if page.has_previous %}<a class="btn btn--ghost btn--sm" href="?{{ query }}&page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}<span class="muted small">{% blocktranslate with number=page.number num_pages=page.paginator.num_pages trimmed %}Page {{ number }} of {{ num_pages }}{% endblocktranslate %}</span>{% if page.has_next %}<a class="btn btn--ghost btn--sm" href="?{{ query }}&page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
+  {% else %}<p class="muted">{% translate "No product matches. Try the international name (INN) or fewer filters." %}</p>{% endif %}
+</section>
+{% endif %}
+{% include 'alternatives/_notices.html' %}
+{% endblock %}

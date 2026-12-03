@@ -1,0 +1,14 @@
+{% extends 'app_base.html' %}
+{% load i18n sleep_tags %}
+{% block title %}{% translate "Delete sleep record" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Sleep & Recovery" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div><p class="eyebrow"><a href="{% url 'sleep:dashboard' %}">{% translate "Sleep & Recovery" %}</a></p>
+  <h1>{% if navsegda %}{% translate "Delete permanently?" %}{% else %}{% translate "Move to the trash?" %}{% endif %}</h1></div></section>
+<form method="post" class="card form">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <p>{{ zapis.sleep_start|date:"j M Y, H:i" }} → {{ zapis.woke_at|date:"j M Y, H:i" }} · {{ zapis.duration_minutes|duration }} · {{ zapis.get_sleep_type_display }}</p>
+  <p class="muted small">{% if navsegda %}{% translate "The record will be erased from the database. This cannot be undone." %}{% else %}{% translate "The record will no longer count in statistics. You can restore it from the trash or delete it permanently there." %}{% endif %}</p>
+  <div class="form-actions form-actions--inline"><a class="btn btn--ghost" href="{% if navsegda %}{% url 'sleep:trash' %}{% else %}{% url 'sleep:dashboard' %}{% endif %}">{% translate "Cancel" %}</a><button class="btn btn--danger" type="submit">{% if navsegda %}{% translate "Delete permanently" %}{% else %}{% translate "Move to the trash" %}{% endif %}</button></div>
+</form>
+{% endblock %}

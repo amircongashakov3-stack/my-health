@@ -1,0 +1,12 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Archived profiles — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Archived profiles" %}{% endblock %}
+{% block page %}
+<section class="page-head"><div><p class="eyebrow"><a href="{% url 'family:dashboard' %}">{% translate "Family Health" %}</a></p><h1>{% translate "Archived profiles" %}</h1><p class="muted">{% translate "They cannot be opened until restored. Nothing was deleted." %}</p></div></section>
+<section class="card">
+  {% if members %}<ul class="link-list">{% for m in members %}<li><span><strong>{{ m.full_name }}</strong> <span class="muted small">{% blocktranslate with get_relationship_display=m.get_relationship_display archived_at=m.archived_at|date:"j M Y" trimmed %}{{ get_relationship_display }} · archived {{ archived_at }}{% endblocktranslate %}</span></span>
+    <form method="post" action="{% url 'family:restore' m.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Restore" %}</button></form></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "No archived profiles." %}</p>{% endif %}
+</section>
+{% endblock %}

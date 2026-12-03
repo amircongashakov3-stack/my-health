@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/app.css' %}">{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <aside class="auth__aside" aria-hidden="true">
+    <a class="brand brand--light" href="{% url 'core:landing' %}">
+      <img src="{% static 'images/logo.svg' %}" alt="" width="36" height="36">
+      <span>{{ SITE_NAME }}</span>
+    </a>
+    <div>
+      <h2>{{ SITE_TAGLINE|title }}</h2>
+      <p>{% translate "Prescriptions, medicines, reminders, lab reports and family profiles — in one private place." %}</p>
+      <ul class="auth__points">
+        <li>{% include 'includes/icon.html' with name='lock' %}{% translate "Only you can see your records" %}</li>
+        <li>{% include 'includes/icon.html' with name='check' %}{% translate "You confirm every recognised dose" %}</li>
+        <li>{% include 'includes/icon.html' with name='shield' %}{% translate "Export or delete your data any time" %}</li>
+      </ul>
+    </div>
+    <p class="auth__note">{% translate "MY HEALTH does not provide diagnoses or replace your doctor." %}</p>
+  </aside>
+
+  <section class="auth__main">
+    <a class="brand auth__mobile-brand" href="{% url 'core:landing' %}">
+      <img src="{% static 'images/logo.svg' %}" alt="" width="32" height="32">
+      <span>{{ SITE_NAME }}</span>
+    </a>
+    <div class="auth__lang">{% include 'includes/language_selector.html' with place='auth' compact=True %}</div>
+    <div class="auth__card">
+      {% block auth_content %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

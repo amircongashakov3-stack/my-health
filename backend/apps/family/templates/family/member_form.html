@@ -1,0 +1,31 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% if creating %}{% translate "Add family member" %}{% else %}{% blocktranslate with full_name=member.full_name trimmed %}Edit {{ full_name }}{% endblocktranslate %}{% endif %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% if creating %}{% translate "Add family member" %}{% else %}{% translate "Edit profile" %}{% endif %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'family:dashboard' %}">{% translate "Family Health" %}</a></p>
+    <h1>{% if creating %}{% translate "Add a family member" %}{% else %}{% blocktranslate with full_name=member.full_name trimmed %}Edit {{ full_name }}{% endblocktranslate %}{% endif %}</h1>
+    {% if creating %}<p class="muted">{% translate "Creates a separate medical profile that you manage. If the person is an adult with their own MY HEALTH account," %} <a href="{% url 'family:invitations' %}">{% translate "ask them to share their records" %}</a> {% translate "instead." %}</p>{% endif %}
+    {% if linked %}<p class="muted">{% blocktranslate with full_name=member.full_name trimmed %}{{ full_name }} manages their own account and details. You can only change how they appear in your family list.{% endblocktranslate %}</p>{% endif %}
+  </div>
+</section>
+<form method="post" enctype="multipart/form-data" class="card form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for field in form %}
+    {% if field.name == 'authority_confirmed' %}
+      <label class="check consent{% if field.errors %} field--error{% endif %}">{{ field }} <span>{{ field.label }}</span></label>
+      {% for e in field.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+    {% else %}
+      {% include 'includes/field.html' with field=field %}
+    {% endif %}
+  {% endfor %}
+  {% if creating %}<p class="declaration">{% translate "A family profile in MY HEALTH is not proof of guardianship or consent. Share it with other people only through invitations they accept." %}</p>{% endif %}
+  <div class="form__actions">
+    <a class="btn btn--ghost" href="{% if member %}{% url 'family:member' member.pk %}{% else %}{% url 'family:dashboard' %}{% endif %}">{% translate "Cancel" %}</a>
+    <button class="btn btn--primary" type="submit">{% if creating %}{% translate "Add member" %}{% else %}{% translate "Save" %}{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% load i18n %}{% if items %}<ul class="mini-list">{% for name, value in items %}<li class="hbar"><span>{{ name }}</span><span class="pill">{{ value }}</span><span></span></li>{% endfor %}</ul>{% else %}{% include 'platform_admin/_empty.html' %}{% endif %}

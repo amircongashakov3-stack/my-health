@@ -1,0 +1,62 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load tz %}
+{% block title %}{% blocktranslate trimmed %}Appointment — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Appointments" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'appointments:list' %}">{% translate "Appointments" %}</a></p>
+    <h1>{{ a.doctor.full_name }}</h1>
+    <p>{% include 'doctors/_status.html' %}</p>
+  </div>
+</section>
+{% if a.status == 'requested' %}<div class="notice notice--info notice--block" role="note">{% include 'includes/icon.html' with name='info' %}<p><strong>{% translate "Not confirmed yet." %}</strong> {% translate "This is a request. Do not treat it as an appointment until the provider confirms it." %}{% if a.is_simulated %} {% translate "This is a DEMO doctor: the request is simulated and will never be confirmed by a real provider." %}{% endif %}</p></div>{% endif %}
+
+<div class="detail-grid">
+  <section class="card">
+    <div class="card__head"><h2>{% translate "Details" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "When" %}</dt><dd>{{ a.starts_at|timezone:a.doctor.timezone|date:"l j F Y, H:i" }}–{{ a.ends_at|timezone:a.doctor.timezone|time:"H:i" }} <span class="muted small">({{ a.doctor.timezone }})</span></dd></div>
+      <div><dt>{% translate "Type" %}</dt><dd>{{ a.get_kind_display }}</dd></div>
+      <div><dt>{% translate "Clinic" %}</dt><dd>{% if a.clinic %}<a href="{% url 'doctors:clinic' a.clinic_id %}">{{ a.clinic.name }}</a>{% else %}{% translate "Not specified" %}{% endif %}</dd></div>
+      <div><dt>{% translate "For" %}</dt><dd>{{ a.patient.display_name }}</dd></div>
+      <div><dt>{% translate "Reason" %}</dt><dd>{{ a.reason|default:"—"|linebreaksbr }}</dd></div>
+    </dl>
+    <div class="inline-actions">
+      {% if can_message %}<form method="post" action="{% url 'appointments:message' a.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Message the doctor" %}</button></form>{% endif %}
+      {% if can_cancel %}
+        <details class="confirm-inline"><summary class="btn btn--danger btn--sm">{% translate "Cancel…" %}</summary>
+          <form method="post" action="{% url 'appointments:cancel' a.pk %}" class="inline-form">{% csrf_token %}
+            <label class="field__label" for="c-note">{% translate "Note for the provider (optional)" %}</label>
+            <input class="input input--sm" id="c-note" name="note" maxlength="300">
+            <button class="btn btn--danger btn--sm" type="submit">{% translate "Yes, cancel" %} {% if a.status == 'requested' %}{% translate "the request" %}{% else %}{% translate "the appointment" %}{% endif %}</button>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2>{% translate "History" %}</h2></div>
+    <ol class="timeline">
+      {% for e in events %}
+        <li class="timeline__item"><span class="timeline__dot" aria-hidden="true"></span><div><strong>{{ e.to_label }}</strong><br><span class="muted small">{% blocktranslate with created_at=e.created_at|date:"j M Y, H:i" trimmed %}{{ created_at }} · by{% endblocktranslate %} {% if e.actor_role == 'provider' %}{% translate "the provider" %}{% elif e.actor_role == 'staff' %}{% translate "MY HEALTH staff" %}{% elif e.actor_role == 'system' %}{% translate "the system" %}{% else %}{% if e.actor %}{{ e.actor.display_name }}{% else %}{% translate "the patient" %}{% endif %}{% endif %}</span>{% if e.note %}<br><span class="small">{{ e.note }}</span>{% endif %}</div></li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+
+{% if review %}
+  <section class="card"><div class="card__head"><h2>{% translate "Your review" %}</h2><span class="muted small">{{ review.get_status_display }}</span></div><p>{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</p>{% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}</section>
+{% elif review_form %}
+  <form method="post" action="{% url 'appointments:review' a.pk %}" class="card form review-form">{% csrf_token %}
+    <div class="card__head"><h2>{% translate "Rate this visit" %}</h2></div>
+    <fieldset class="rating-input"><legend class="field__label">{% translate "Rating" %}</legend>{% for radio in review_form.rating %}<label class="choice">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</fieldset>
+    {% include 'includes/field.html' with field=review_form.comment %}
+    <p class="muted small">{% translate "Reviews are shown without your name. One review per completed appointment." %}</p>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% translate "Publish review" %}</button></div>
+  </form>
+{% endif %}
+{% endblock %}

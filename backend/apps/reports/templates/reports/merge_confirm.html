@@ -1,0 +1,27 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Combine tests — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Combine tests" %}{% endblock %}
+{% block page %}
+<section class="card confirm-card confirm-card--wide">
+  <h1>{% translate "Are these the same laboratory test?" %}</h1>
+  <p class="muted">{% translate "Combine only if both names mean exactly the same test. MY HEALTH does not check this for you and never converts units." %}</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col"></th><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Unit" %}</th><th scope="col" class="num">{% translate "Confirmed results" %}</th><th scope="col">{% translate "Latest" %}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">{% translate "This test" %}</th><td>{{ source.name }}</td><td>{{ source.unit|default:_("no unit") }}</td><td class="num">{{ source_points|length }}</td><td>{% with p=source_points|last %}{{ p.value_text }} {{ p.unit }} · {{ p.date }}{% endwith %}</td></tr>
+        <tr><th scope="row">{% translate "Combine with" %}</th><td>{{ target.name }}</td><td>{{ target.unit|default:_("no unit") }}</td><td class="num">{{ target_points|length }}</td><td>{% with p=target_points|last %}{{ p.value_text }} {{ p.unit }} · {{ p.date }}{% endwith %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">{% blocktranslate with name=source.name name_2=target.name trimmed %}Afterwards “{{ name }}” results — and future reports with this name and unit — are shown under “{{ name_2 }}”. You can separate them again on the test's page.{% endblocktranslate %}</p>
+  <form method="post" class="confirm-card__actions">
+    {% csrf_token %}
+    <input type="hidden" name="target" value="{{ target.pk }}">
+    <input type="hidden" name="confirm" value="yes">
+    <a class="btn btn--ghost" href="{% url 'reports:analyte' source.pk %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--primary">{% translate "Yes, they are the same test" %}</button>
+  </form>
+</section>
+{% endblock %}

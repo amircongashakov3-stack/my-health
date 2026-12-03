@@ -1,0 +1,17 @@
+# Never send data, secrets or local environments into the image build context.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.sqlite3
+**/db.sqlite3*
+backend/media/
+backend/private_media/
+backend/staticfiles/
+backups/
+.venv/
+**/__pycache__/
+**/*.pyc
+.git/
+.claude/
+docs/
+deploy/systemd/

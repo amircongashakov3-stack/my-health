@@ -1,0 +1,49 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Compare products — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Compare products" %}{% endblock %}
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'alternatives:dashboard' %}">{% translate "Medicine Alternatives" %}</a>{% if saved %} · <a href="{% url 'alternatives:saved' %}">{% translate "Saved comparisons" %}</a>{% endif %}</p>
+    <h1>{% if saved %}{{ saved.title }}{% else %}{% translate "Side-by-side comparison" %}{% endif %}</h1>
+    <p class="muted">{% translate "The first product is the reference; every other column shows whether a characteristic is the same, different, not documented or cannot be compared." %}</p>
+  </div>
+</section>
+{% include 'alternatives/_notices.html' %}
+{% if error %}
+  <div class="alert alert--error">{{ error }}</div>
+  <p class="muted">{% translate "Choose 2–4 products in" %} <a href="{% url 'alternatives:search' %}">{% translate "Search" %}</a>.</p>
+{% elif table %}
+  {% if changed %}<div class="alert alert--error">{% translate "Since you saved this comparison," %} {% for p in changed %}“{{ p.brand_name }}”{% if not forloop.last %}, {% endif %}{% endfor %} {% translate "changed or became inactive. The table shows the current information." %}</div>{% endif %}
+  <section class="card">
+    <div class="table-wrap">
+      <table class="data-table compare-table">
+        <thead><tr><th scope="col">{% translate "Characteristic" %}</th>
+          {% for p in table.products %}<th scope="col"><a href="{% url 'alternatives:product' p.pk %}">{{ p.brand_name }}</a> {% include 'alternatives/_badges.html' %}{% if forloop.first %}<br><span class="muted small">{% translate "reference" %}</span>{% endif %}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in table.rows %}
+            <tr><th scope="row">{{ row.label }}</th>
+              {% for cell in row.cells %}<td>{{ cell.value }}{% if cell.status %}<br>{% include 'alternatives/_dim.html' with status=cell.status %}{% if cell.note %}<br><span class="muted small">{{ cell.note }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>
+          {% endfor %}
+          <tr><th scope="row">{% translate "Summary" %}</th>{% for g in table.groups %}<td>{% if g %}{{ g.label }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+          <tr><th scope="row">{% translate "Package" %}</th>{% for p in table.products %}<td>{{ p.package_text|default:"—" }}</td>{% endfor %}</tr>
+          <tr><th scope="row">{% translate "Manufacturer" %}</th>{% for p in table.products %}<td>{{ p.manufacturer.name|default:_("Not documented") }}</td>{% endfor %}</tr>
+          <tr><th scope="row">{% translate "Source · reported" %}</th>{% for p in table.products %}<td>{{ p.source.name }} · {{ p.data_updated_at|date:"j M Y" }}</td>{% endfor %}</tr>
+        </tbody>
+      </table>
+    </div>
+    {% if not saved %}
+    <form method="post" action="{% url 'alternatives:compare_save' %}" class="compare-inline">
+      {% csrf_token %}
+      <input type="hidden" name="ids" value="{% for p in table.products %}{{ p.pk }}{% if not forloop.last %},{% endif %}{% endfor %}">
+      <label class="field__label" for="cmp-title">{% translate "Save as" %}</label>
+      <input class="input input--sm" id="cmp-title" name="title" maxlength="120" placeholder="{% translate 'Optional name' %}">
+      <button class="btn btn--ghost btn--sm" type="submit">{% translate "Save comparison" %}</button>
+    </form>
+    {% else %}
+    <form method="post" action="{% url 'alternatives:saved_delete' saved.pk %}" class="compare-inline">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Delete this saved comparison" %}</button></form>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

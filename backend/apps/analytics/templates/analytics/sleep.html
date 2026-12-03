@@ -1,0 +1,42 @@
+{% extends 'app_base.html' %}
+{% load i18n static sleep_tags %}
+{% block title %}{% translate "Sleep analytics" %} — {{ SITE_NAME }}{% endblock %}
+{% block page_title %}{% translate "Health Analytics" %}{% endblock %}
+{% block page %}
+{% include 'analytics/_head.html' with heading=_('Sleep') intro=_('Sleep periods you recorded, and statistics calculated from them.') %}
+{% include 'analytics/_note.html' %}
+{% if not data.records %}
+  <section class="card empty-card"><span class="empty-card__icon">{% include 'includes/icon.html' with name='moon' %}</span><h2>{% translate "No sleep records in this period" %}</h2><p class="muted">{% translate "Choose a longer period or" %} <a href="{% url 'sleep:record_add' %}">{% translate "add a sleep record" %}</a>{% translate ". Nothing is estimated." %}</p></section>
+{% else %}
+<section class="card">
+  <div class="card__head"><h2>{% translate "Calculated statistics" %}</h2><span class="muted small">{% translate "Recorded sleep — not confirmed total sleep" %}</span></div>
+  <div class="table-wrap"><table class="data-table">
+    <tbody>
+      <tr><th scope="row">{% translate "General recommendation" %}</th><td>{% if rec %}{{ rec.range_label }} · {{ rec.label }}{% else %}{% translate "Not available — add a date of birth" %}{% endif %}</td></tr>
+      <tr><th scope="row">{% translate "Personal planning target" %}</th><td>{{ target|duration }}</td></tr>
+      <tr><th scope="row">{% translate "Recorded days" %}</th><td>{{ data.recorded_days }} / {{ data.period_days }} · {% blocktranslate with n=data.missing_days trimmed %}{{ n }} days not recorded{% endblocktranslate %}</td></tr>
+      <tr><th scope="row">{% translate "Average recorded sleep per recorded day" %}</th><td>{{ data.avg_minutes|duration }}</td></tr>
+      <tr><th scope="row">{% translate "Minimum / maximum per recorded day" %}</th><td>{{ data.min_day_minutes|duration }} / {{ data.max_day_minutes|duration }}</td></tr>
+      <tr><th scope="row">{% translate "Total recorded sleep" %}</th><td>{{ data.total_minutes|duration }}</td></tr>
+      <tr><th scope="row">{% translate "Recorded days within / below / above the range" %}</th><td>✓ {{ data.within_days }} · ▼ {{ data.below_days }} · ▲ {{ data.above_days }}{% if data.unclassified_days %} · {% blocktranslate with n=data.unclassified_days trimmed %}{{ n }} not compared (no date of birth){% endblocktranslate %}{% endif %}{% if data.incomplete_days %} · {% blocktranslate with n=data.incomplete_days trimmed %}{{ n }} incomplete (naps only, not compared){% endblocktranslate %}{% endif %}</td></tr>
+      <tr><th scope="row">{% translate "Average subjective quality" %}</th><td>{% if data.quality_avg is not None %}{{ data.quality_avg }} / 5 ({% blocktranslate count counter=data.quality_n trimmed %}{{ counter }} rated record{% plural %}{{ counter }} rated records{% endblocktranslate %}){% else %}—{% endif %}</td></tr>
+      <tr><th scope="row">{% translate "Bedtime (main sleep)" %}</th><td>{% if data.bedtime_mean %}{% translate "typical" %} {{ data.bedtime_mean }}{% if data.bedtime_sd is not None %} · {% blocktranslate with sd=data.bedtime_sd trimmed %}varies by about ±{{ sd }} min{% endblocktranslate %}{% endif %}{% else %}—{% endif %}</td></tr>
+      <tr><th scope="row">{% translate "Wake-up (main sleep)" %}</th><td>{% if data.wake_mean %}{% translate "typical" %} {{ data.wake_mean }}{% if data.wake_sd is not None %} · {% blocktranslate with sd=data.wake_sd trimmed %}varies by about ±{{ sd }} min{% endblocktranslate %}{% endif %}{% else %}—{% endif %}</td></tr>
+      <tr><th scope="row">{% translate "Daytime naps" %}</th><td>{% blocktranslate count counter=data.naps with d=data.nap_days trimmed %}{{ counter }} nap on {{ d }} days{% plural %}{{ counter }} naps on {{ d }} days{% endblocktranslate %}{% if data.nap_avg_minutes %} · {% translate "average" %} {{ data.nap_avg_minutes|duration }}{% endif %}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted small">{% translate "Each record counts for the day you woke up. Ranges are compared with the general recommendation for the age on that day. A day with only some of its sleep recorded may look shorter than it was — it is not classified as a definite deficit." %}</p>
+</section>
+<div class="chart-grid">
+  <figure class="card chart-card" data-sleep-chart="daily"><figcaption class="chart-card__head"><h3>{% translate "Daily recorded sleep" %}</h3><span class="muted small">{% translate "hours; band = recommended range" %}</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-sleep-chart="weekly"><figcaption class="chart-card__head"><h3>{% translate "Weekly average" %}</h3><span class="muted small">{% translate "hours" %}</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-sleep-chart="monthly"><figcaption class="chart-card__head"><h3>{% translate "Monthly average" %}</h3><span class="muted small">{% translate "hours" %}</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-sleep-chart="quality"><figcaption class="chart-card__head"><h3>{% translate "Sleep quality" %}</h3><span class="muted small">1–5</span></figcaption><div class="chart" data-chart-body></div></figure>
+  <figure class="card chart-card" data-sleep-chart="times"><figcaption class="chart-card__head"><h3>{% translate "Bedtime and wake-up consistency" %}</h3><span class="muted small">{% translate "main sleep" %}</span></figcaption><div class="chart" data-chart-body></div></figure>
+</div>
+<section class="card export-card"><h2>{% translate "Export" %}</h2><p class="muted small">{% translate "CSV with dates, times, time zone, recorded minutes, quality and your notes. Files you download cannot be revoked remotely." %}</p>
+  <a class="btn btn--ghost btn--sm" href="{% url 'analytics:export_csv' 'sleep' %}?{{ query }}" download>{% translate "Download CSV" %}</a></section>
+{{ chart_payload|json_script:"sleep-chart-data" }}
+{% endif %}
+{% endblock %}
+{% block extra_js %}{{ block.super }}{% if data.records %}<script src="{% static 'js/sleep-charts.js' %}?v=171c" defer></script>{% endif %}{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Overview — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Overview" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ today|date:"l, j F Y" }}</p>
+    <h1>{% blocktranslate with first_name=user.first_name|default:user.email trimmed %}Hello, {{ first_name }}{% endblocktranslate %}</h1>
+    <p class="muted">{% translate "This is your MY HEALTH overview. It shows only information you have added yourself — it is for tracking, not a medical assessment." %}</p>
+  </div>
+</section>
+
+{% if rx_drafts %}
+  <a class="notice notice--warn notice--block notice--link" href="{% url 'prescriptions:list' %}">
+    {% include 'includes/icon.html' with name='scan' %}
+    <p><strong>{% blocktranslate count counter=rx_drafts trimmed %}{{ counter }} prescription needs your review.{% plural %}{{ counter }} prescriptions need your review.{% endblocktranslate %}</strong> {% translate "Check the recognised medicines and confirm them." %}</p>
+  </a>
+{% endif %}
+
+<div class="dash-grid">
+  {% include 'sleep/_overview_card.html' with s=sleep %}
+  <article class="card card--profile">
+    <div class="card__head">
+      <h2>{% translate "Profile" %}</h2>
+      <a class="link-arrow" href="{% url 'accounts:profile' %}">{% translate "Edit" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    <div class="completion">
+      <div class="ring" style="--p: {{ user.profile_completion }}" role="img" aria-label="Profile {{ user.profile_completion }}% complete">
+        <span>{{ user.profile_completion }}%</span>
+      </div>
+      <div>
+        {% if user.missing_profile_fields %}
+          <strong>{% translate "Complete your profile" %}</strong>
+          <p class="muted small">{% blocktranslate with missing_profile_fields=user.missing_profile_fields|join:", " trimmed %}Still missing: {{ missing_profile_fields }}.{% endblocktranslate %}</p>
+        {% else %}
+          <strong>{% translate "Your profile is complete" %}</strong>
+          <p class="muted small">{% translate "Thank you — all profile fields are filled in." %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card__head"><h2>{% translate "Account" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Name" %}</dt><dd>{{ user.get_full_name|default:"—" }}</dd></div>
+      <div><dt>{% translate "Email" %}</dt><dd>{{ user.email }}</dd></div>
+      <div><dt>{% translate "Member since" %}</dt><dd>{{ user.date_joined|date:"j M Y" }}</dd></div>
+      <div><dt>{% translate "Last sign-in" %}</dt><dd>{{ user.last_login|date:"j M Y, H:i"|default:"—" }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="card">
+    <div class="card__head"><h2>{% translate "Location &amp; region" %}</h2></div>
+    <dl class="facts">
+      <div><dt>{% translate "Country" %}</dt><dd>{{ user.country.label|default:_("Not set") }}</dd></div>
+      <div><dt>{% translate "City" %}</dt><dd>{{ user.city.label|default:_("Not set") }}</dd></div>
+      <div><dt>{% translate "Time zone" %}</dt><dd>{{ user.timezone }}</dd></div>
+      <div><dt>{% translate "Language" %}</dt><dd>{{ user.get_language_display }}</dd></div>
+    </dl>
+    {% if not user.city %}
+      <div class="notice notice--info">
+        {% include 'includes/icon.html' with name='pin' %}
+        <p>{% translate "Pharmacy Finder will show pharmacies only in your city." %} <a href="{% url 'accounts:profile' %}#location">{% translate "Set your city" %}</a></p>
+      </div>
+    {% endif %}
+  </article>
+
+  <article class="card card--wide">
+    <div class="card__head">
+      <h2>{% translate "Today's medicines" %}</h2>
+      <a class="link-arrow" href="{% url 'reminders:today' %}">{% translate "Reminders" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    {% if active_courses %}
+      <div class="today-stats">
+        <div class="today-stat"><span>{{ meds_today.counts.taken }}</span><small>{% translate "Taken" %}</small></div>
+        <div class="today-stat"><span>{{ meds_today.counts.skipped }}</span><small>{% translate "Skipped" %}</small></div>
+        <div class="today-stat"><span>{{ meds_today.counts.due|add:meds_today.counts.upcoming }}</span><small>{% translate "Still to come" %}</small></div>
+        <div class="today-stat"><span>{{ active_courses|length }}</span><small>{% blocktranslate count counter=active_courses|length trimmed %}Active course{% plural %}Active courses{% endblocktranslate %}</small></div>
+      </div>
+      {% if meds_today.next_dose %}
+        <div class="next-dose">
+          {% include 'includes/icon.html' with name='bell' %}
+          <p>{% translate "Next:" %} <strong>{{ meds_today.next_dose.medication.display_name }}</strong> {% blocktranslate with dose_amount=meds_today.next_dose.dose_amount|floatformat:"-2" unit_label=meds_today.next_dose.medication.unit_label trimmed %}· {{ dose_amount }} {{ unit_label }} at{% endblocktranslate %} <strong>{{ meds_today.next_dose.due_at|date:"H:i" }}</strong>{% if meds_today.next_dose.local_date != meds_today.today %} {% translate "tomorrow" %}{% endif %}</p>
+        </div>
+      {% endif %}
+      {% if meds_today.counts.not_recorded %}<p class="muted small">{% blocktranslate count counter=meds_today.counts.not_recorded trimmed %}{{ counter }} dose today not recorded yet.{% plural %}{{ counter }} doses today not recorded yet.{% endblocktranslate %} <a href="{% url 'reminders:today' %}">{% translate "Record what happened" %}</a>.</p>{% endif %}
+      <div class="med-today">
+        {% for m in active_courses %}
+          <div class="med-today__row">
+            <a href="{% url 'medicines:detail' m.pk %}"><strong>{{ m.display_name }}</strong></a>
+            <span class="med-card__times">{% for s in m.schedules.all %}<span class="time-chip">{{ s.time_of_day|time:"H:i" }}</span>{% empty %}<span class="muted small">{% translate "No times" %}</span>{% endfor %}</span>
+            {% include 'includes/stock_badge.html' %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if low_stock %}
+        <div class="notice notice--warn">{% include 'includes/icon.html' with name='box' %}<p>{% translate "Running low:" %} {% for m in low_stock %}{{ m.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}. <a href="{% url 'medicines:inventory' %}">{% translate "Inventory" %}</a></p></div>
+      {% endif %}
+    {% else %}
+      <div class="empty-inline empty-inline--center">
+        <span class="empty-card__icon">{% include 'includes/icon.html' with name='pill' %}</span>
+        <strong>{% translate "No active medicines" %}</strong>
+        <p class="muted">{% translate "Add a medicine and its times to get reminders here." %}</p>
+        <a class="btn btn--primary btn--sm" href="{% url 'medicines:add' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add a medicine" %}</a>
+      </div>
+    {% endif %}
+  </article>
+
+  <article class="card card--wide">
+    <div class="card__head">
+      <h2>{% translate "Lab reports" %}</h2>
+      <a class="link-arrow" href="{% url 'reports:list' %}">{% translate "All reports" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    {% if lab_drafts %}<a class="notice notice--warn notice--link" href="{% url 'reports:list' %}">{% include 'includes/icon.html' with name='flask' %}<p><strong>{% blocktranslate count counter=lab_drafts trimmed %}{{ counter }} lab report needs your review.{% plural %}{{ counter }} lab reports need your review.{% endblocktranslate %}</strong> {% translate "Unchecked results are not used anywhere." %}</p></a>{% endif %}
+    {% if lab_latest %}
+      <p><a href="{% url 'reports:detail' lab_latest.pk %}"><strong>{{ lab_latest.display_title }}</strong></a> {% blocktranslate count counter=lab_latest.results.all|length trimmed %}· {{ counter }} result{% plural %}· {{ counter }} results{% endblocktranslate %}{% if lab_latest.out_of_range_count %} · <span class="flag flag--above flag--sm">{% blocktranslate with out_of_range_count=lab_latest.out_of_range_count trimmed %}{{ out_of_range_count }} outside the lab's range{% endblocktranslate %}</span>{% endif %}</p>
+      <p class="muted small">{% translate "Compared only with each laboratory's own printed range. Not a diagnosis." %}</p>
+    {% elif not lab_drafts %}
+      <div class="empty-inline empty-inline--center">
+        <span class="empty-card__icon">{% include 'includes/icon.html' with name='flask' %}</span>
+        <strong>{% translate "No lab reports yet" %}</strong>
+        <a class="btn btn--primary btn--sm" href="{% url 'reports:scan' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Upload a lab report" %}</a>
+      </div>
+    {% endif %}
+  </article>
+
+  <article class="card card--wide">
+    <div class="card__head">
+      <h2>{% translate "My Health" %}</h2>
+      <a class="link-arrow" href="{% url 'health:overview' %}">{% translate "Charts &amp; history" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    {% if health_total %}
+      <div class="health-latest">
+        {% for kind, label, m in health_tiles %}
+          <div class="metric{% if not m %} metric--empty{% endif %}">
+            <div class="metric__head">
+              <span class="metric__icon metric__icon--{{ kind }}">{% include 'includes/kind_icon.html' with kind=kind %}</span>
+              <span class="metric__label">{% blocktranslate with label=label|lower trimmed %}Latest {{ label }}{% endblocktranslate %}</span>
+            </div>
+            {% if m %}
+              <p class="metric__value">{{ m.display_value }} <span class="metric__unit">{{ m.unit }}</span></p>
+              <p class="metric__meta">{{ m.measured_at|date:"j M Y, H:i" }}</p>
+            {% else %}
+              <p class="metric__value metric__value--none">—</p>
+              <a class="metric__add" href="{% url 'health:measurement_add' %}?kind={{ kind }}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add first" %}</a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <h3 class="subhead">{% translate "Recent records" %}</h3>
+      {% include 'health/_measurement_rows.html' with measurements=health_recent next_url=request.get_full_path %}
+    {% else %}
+      <div class="empty-inline empty-inline--center">
+        <span class="empty-card__icon">{% include 'includes/icon.html' with name='pulse' %}</span>
+        <strong>{% translate "No health measurements yet" %}</strong>
+        <p class="muted">{% translate "Add your first record — weight, blood pressure or pulse — to see it here." %}</p>
+        <a class="btn btn--primary btn--sm" href="{% url 'health:measurement_add' %}">{% include 'includes/icon.html' with name='plus' %} {% translate "Add first measurement" %}</a>
+      </div>
+    {% endif %}
+  </article>
+
+  <article class="card card--wide">
+    <div class="card__head">
+      <h2>{% translate "Your modules" %}</h2>
+      <span class="muted small">{% translate "Released stage by stage after testing" %}</span>
+    </div>
+    <div class="module-list">
+      {% for section in upcoming %}
+        <a class="module-tile" href="{{ section.url }}">
+          <span class="module-tile__icon">{% include 'includes/icon.html' with name=section.icon %}</span>
+          <span class="module-tile__text">
+            <strong>{{ section.label }}</strong>
+            <small>{% translate "Coming soon" %}</small>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card card--wide">
+    <div class="card__head">
+      <h2>{% translate "Recent account activity" %}</h2>
+      <a class="link-arrow" href="{% url 'accounts:settings' %}#activity">{% translate "All activity" %} {% include 'includes/icon.html' with name='arrow' %}</a>
+    </div>
+    {% include 'includes/activity_list.html' with entries=activity %}
+  </article>
+</div>
+{% endblock %}

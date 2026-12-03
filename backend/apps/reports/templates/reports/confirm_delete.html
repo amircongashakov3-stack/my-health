@@ -1,0 +1,27 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% block title %}{% blocktranslate trimmed %}Delete — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% if document_only %}{% translate "Delete document" %}{% else %}{% translate "Delete lab report" %}{% endif %}{% endblock %}
+{% block page %}
+<section class="card confirm-card">
+  <span class="confirm-card__icon">{% include 'includes/icon.html' with name='trash' %}</span>
+  {% if document_only %}
+    <h1>{% translate "Delete the uploaded document?" %}</h1>
+    <p class="muted">{% blocktranslate count counter=report.results.count trimmed %}The photo or PDF and the text read from it are removed from the server. The {{ counter }} result you entered are kept.{% plural %}The photo or PDF and the text read from it are removed from the server. The {{ counter }} results you entered are kept.{% endblocktranslate %}</p>
+  {% else %}
+    <h1>{% translate "Delete this lab report?" %}</h1>
+    <dl class="facts">
+      <div><dt>{% translate "Report" %}</dt><dd>{{ report.display_title }}</dd></div>
+      <div><dt>{% translate "Results" %}</dt><dd>{{ report.results.count }}</dd></div>
+      <div><dt>{% translate "Document" %}</dt><dd>{% if report.document %}{% translate "Will be deleted too" %}{% else %}{% translate "None" %}{% endif %}</dd></div>
+    </dl>
+    <p class="muted small">{% translate "Its results also disappear from your trends." %}</p>
+  {% endif %}
+  <p class="muted small">{% translate "This cannot be undone." %}</p>
+  <form method="post" class="confirm-card__actions">
+    {% csrf_token %}
+    <a class="btn btn--ghost" href="{% if report.is_confirmed %}{% url 'reports:detail' report.pk %}{% else %}{% url 'reports:review' report.pk %}{% endif %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--danger">{% translate "Delete" %}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'app_base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% blocktranslate trimmed %}Upload lab report — {{ SITE_NAME }}{% endblocktranslate %}{% endblock %}
+{% block page_title %}{% translate "Upload lab report" %}{% endblock %}
+
+{% block page %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'reports:list' %}">{% translate "Lab Reports" %}</a></p>
+    <h1>{% translate "Upload a lab report" %}</h1>
+    <p class="muted">{% translate "A clear photo or PDF. You review every recognised row before anything is confirmed." %}</p>
+  </div>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="card form scan-form" novalidate data-scan-form>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  <div class="field{% if form.document.errors %} field--error{% endif %}">
+    <span class="field__label">{% translate "Lab report photo or PDF" %} <span class="req" aria-hidden="true">*</span></span>
+    <label class="dropzone" for="id_document" data-dropzone>
+      {% include 'includes/icon.html' with name='flask' %}
+      <strong data-dropzone-title>{% translate "Choose a file or drop it here" %}</strong>
+      <span class="muted small">{% blocktranslate trimmed %}JPG, PNG, WebP or PDF · up to {{ max_mb }} MB · PDF up to {{ max_pages }} pages{% endblocktranslate %}</span>
+    </label>
+    <input class="visually-hidden-file" type="file" name="document" id="id_document" accept="image/jpeg,image/png,image/webp,application/pdf" required data-file-input>
+    {% for error in form.document.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+    <p class="field__help">{% translate "Tip: photograph the whole table flat and sharp. PDFs from the laboratory are read most reliably." %}</p>
+  </div>
+
+  <fieldset class="field method-group{% if form.method.errors %} field--error{% endif %}">
+    <legend class="field__label">{% translate "How should MY HEALTH read it?" %}</legend>
+    <label class="method">
+      <input type="radio" name="method" value="local" {% if form.method.value == 'local' %}checked{% endif %} data-method>
+      <span>
+        <strong>{% translate "Recognise text on this server" %}</strong>
+        {% if status.local_ocr.images %}<small>{% blocktranslate with message=status.local_ocr.message trimmed %}{{ message }} Tables are rebuilt from the positions of the text.{% endblocktranslate %}</small>
+        {% else %}<small class="method__warn">{{ status.local_ocr.message }}</small>{% endif %}
+      </span>
+    </label>
+    <label class="method{% if not status.ai.available %} method--disabled{% endif %}">
+      <input type="radio" name="method" value="ai" {% if form.method.value == 'ai' %}checked{% endif %}{% if not status.ai.available %} disabled{% endif %} data-method>
+      <span><strong>{% translate "Recognise with AI" %} <span class="pill pill--soft">{% translate "External service" %}</span></strong><small>{{ status.ai.message }}</small></span>
+    </label>
+    <label class="method">
+      <input type="radio" name="method" value="none" {% if form.method.value == 'none' %}checked{% endif %} data-method>
+      <span><strong>{% translate "Just save the document" %}</strong><small>{% translate "You type the results yourself while looking at it." %}</small></span>
+    </label>
+    {% for error in form.method.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+  </fieldset>
+
+  {% if status.ai.available %}
+  <div class="consent{% if form.ai_consent.errors %} field--error{% endif %}" data-consent hidden>
+    <label class="check">
+      <input type="checkbox" name="ai_consent" class="checkbox" {% if form.ai_consent.value %}checked{% endif %}>
+      <span>{% translate "I agree to send" %} <strong>{% translate "this document" %}</strong> {% blocktranslate with provider=status.ai.provider trimmed %}to {{ provider }} so it can read the results. It contains my medical information.{% endblocktranslate %}</span>
+    </label>
+    {% for error in form.ai_consent.errors %}<p class="field__error" role="alert">{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="form-actions form-actions--inline">
+    <a class="btn btn--ghost" href="{% url 'reports:list' %}">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn--primary" data-submit>{% translate "Upload and continue" %}</button>
+  </div>
+</form>
+{% include 'includes/lab_disclaimer.html' %}
+{% endblock %}
+
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/prescriptions.js' %}" defer></script>{% endblock %}
