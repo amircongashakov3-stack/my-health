@@ -2,12 +2,12 @@
 
 English is the source language. An entry counts as translated only if the catalog has a real translation (all plural forms filled); English fallback is counted as **missing**. Entries whose placeholders or markup do not match the source are rejected and counted as fuzzy/missing.
 
-Source entries: **3602** (3558 server, 44 JavaScript).
+Source entries: **3603** (3559 server, 44 JavaScript).
 
 | Language | Translated | Missing | Rejected (fuzzy) | Coverage |
 |---|---|---|---|---|
-| ru | 3602 | 0 | 0 | 100.0 % |
-| tg | 3602 | 0 | 0 | 100.0 % |
+| ru | 3603 | 0 | 0 | 100.0 % |
+| tg | 3603 | 0 | 0 | 100.0 % |
 
 ## ru — by module
 
@@ -18,7 +18,7 @@ Source entries: **3602** (3558 server, 44 JavaScript).
 | alternatives | 278 / 278 | 100.0 % |
 | analytics | 364 / 364 | 100.0 % |
 | backend_2 | 43 / 43 | 100.0 % |
-| core | 334 / 334 | 100.0 % |
+| core | 335 / 335 | 100.0 % |
 | doctors | 378 / 378 | 100.0 % |
 | family | 270 / 270 | 100.0 % |
 | health | 144 / 144 | 100.0 % |
@@ -41,7 +41,7 @@ Source entries: **3602** (3558 server, 44 JavaScript).
 | alternatives | 278 / 278 | 100.0 % |
 | analytics | 364 / 364 | 100.0 % |
 | backend_2 | 43 / 43 | 100.0 % |
-| core | 334 / 334 | 100.0 % |
+| core | 335 / 335 | 100.0 % |
 | doctors | 378 / 378 | 100.0 % |
 | family | 270 / 270 | 100.0 % |
 | health | 144 / 144 | 100.0 % |

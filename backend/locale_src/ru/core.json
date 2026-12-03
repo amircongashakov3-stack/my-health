@@ -196,6 +196,7 @@
 "Sign out": "Выйти",
 "Signed in": "Вход выполнен",
 "Signed out": "Выход выполнен",
+"Demo server without HTTPS — use synthetic data only. Do not enter real medical data or your personal passwords.": "Демо-сервер без HTTPS — используйте только вымышленные данные. Не вводите реальные медицинские данные и личные пароли.",
 "Skip to content": "Перейти к содержимому",
 "Skipped": "Пропущено",
 "Soon": "Скоро",

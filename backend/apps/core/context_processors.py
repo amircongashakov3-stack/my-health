@@ -51,6 +51,7 @@ def site(request):
         'SITE_TAGLINE': gettext('YOUR HEALTH. YOUR CONTROL.') if settings.SITE_TAGLINE == 'YOUR HEALTH. YOUR CONTROL.'
         else settings.SITE_TAGLINE,
         'APP_VERSION': settings.APP_VERSION,
+        'HTTP_DEMO': getattr(settings, 'HTTP_DEMO', False),
     }
     user = getattr(request, 'user', None)
     if user is not None and user.is_authenticated and request.path.startswith('/app/'):

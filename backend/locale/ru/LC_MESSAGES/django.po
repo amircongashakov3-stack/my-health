@@ -4024,6 +4024,10 @@ msgstr "ДЕМО-специалист: ничего реального не бр
 msgid "DEMO providers."
 msgstr "ДЕМО-специалисты."
 
+#: templates/base.html
+msgid "Demo server without HTTPS — use synthetic data only. Do not enter real medical data or your personal passwords."
+msgstr "Демо-сервер без HTTPS — используйте только вымышленные данные. Не вводите реальные медицинские данные и личные пароли."
+
 #: apps/alternatives/compare.py
 msgid "DEMO value: {get_prescription_status_display} — not verified"
 msgstr "ДЕМО-значение: {get_prescription_status_display} — не проверено"

@@ -323,6 +323,16 @@ if not DEBUG:
         USE_X_FORWARDED_HOST = False      # Host comes from the proxy's own server_name, not the client
     # Stage 17: no CORS middleware is installed — the API is same-origin only (no cross-site browser access).
 
+# Teaching-server demo over plain HTTP (no TLS certificate available). DEBUG stays off and every other
+# protection stays on; only the flags that need HTTPS are relaxed, and a banner says "synthetic data only".
+HTTP_DEMO = not DEBUG and env_bool('DJANGO_HTTP_DEMO', False)
+if HTTP_DEMO:
+    if env_bool('DJANGO_PRODUCTION', False):
+        raise ImproperlyConfigured('DJANGO_HTTP_DEMO cannot be combined with DJANGO_PRODUCTION.')
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = LANGUAGE_COOKIE_SECURE = False
+    SECURE_SSL_REDIRECT = False
+    SECURE_HSTS_SECONDS = 0
+
 
 # ---------------------------------------------------------------------------
 # External integrations (optional). Empty = feature reports "not connected".

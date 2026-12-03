@@ -11,6 +11,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
+  {% if HTTP_DEMO %}<div class="demo-banner" role="note" style="background:#b45309;color:#fff;text-align:center;padding:6px 12px;font-size:14px">{% translate "Demo server without HTTPS — use synthetic data only. Do not enter real medical data or your personal passwords." %}</div>{% endif %}
   {% block header %}{% endblock %}
 
   {% if messages %}

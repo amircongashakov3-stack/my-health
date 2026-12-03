@@ -3979,6 +3979,10 @@ msgstr "Мутахассиси ДЕМО: ҳеҷ чизи воқеӣ банд к�
 msgid "DEMO providers."
 msgstr "Мутахассисони ДЕМО."
 
+#: templates/base.html
+msgid "Demo server without HTTPS — use synthetic data only. Do not enter real medical data or your personal passwords."
+msgstr "Сервери намоишӣ бе HTTPS — танҳо маълумоти сохтагиро истифода баред. Маълумоти воқеии тиббӣ ва паролҳои шахсиро ворид накунед."
+
 #: apps/alternatives/compare.py
 msgid "DEMO value: {get_prescription_status_display} — not verified"
 msgstr "Қимати ДЕМО: {get_prescription_status_display} — санҷида нашудааст"

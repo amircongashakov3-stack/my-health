@@ -41,3 +41,13 @@ class FoundationTests(TestCase):
     def test_api_requires_authentication_by_default(self):
         perms = settings.REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES']
         self.assertIn('rest_framework.permissions.IsAuthenticated', perms)
+
+
+class HttpDemoBannerTests(TestCase):
+    """The HTTP demo flag only shows a warning banner; by default it is absent."""
+
+    def test_banner_only_in_http_demo(self):
+        from django.test import override_settings
+        self.assertNotContains(self.client.get('/'), 'demo-banner')
+        with override_settings(HTTP_DEMO=True):
+            self.assertContains(self.client.get('/'), 'demo-banner')
