@@ -1,0 +1,17 @@
+{
+ "A code was sent less than a minute ago. Please wait before asking for a new one.": "Рамз камтар аз як дақиқа пеш фиристода шуд. Пеш аз дархости рамзи нав интизор шавед.",
+ "A new code has been sent.": "Рамзи нав фиристода шуд.",
+ "Code from the email": "Рамз аз мактуб",
+ "Confirm new password": "Пароли навро такрор кунед",
+ "Enter the 6 digits from the email.": "6 рақамро аз мактуб ворид кунед.",
+ "Hello{imya},\n\nyour code to confirm the email address for MY HEALTH is:\n\n    {kod}\n\nThe code is valid for 10 minutes. If you did not create an account, ignore this email.\n\n— MY HEALTH": "Салом{imya}!\n\nРамзи шумо барои тасдиқи почтаи электронӣ дар MY HEALTH:\n\n    {kod}\n\nРамз 10 дақиқа эътибор дорад. Агар шумо ҳисоб насохта бошед, ин мактубро нодида гиред.\n\n— MY HEALTH",
+ "New password": "Пароли нав",
+ "Please fill in the registration form again.": "Шакли бақайдгириро аз нав пур кунед.",
+ "The code has expired. Request a new code.": "Мӯҳлати рамз гузашт. Рамзи нав дархост кунед.",
+ "The email could not be sent. Please try again later.": "Фиристодани мактуб муяссар нашуд. Баъдтар кӯшиш кунед.",
+ "Too many codes requested. Please try again in an hour.": "Рамзҳои аз ҳад зиёд дархост шуданд. Пас аз як соат кӯшиш кунед.",
+ "Too many wrong codes. Request a new code.": "Рамзҳои нодуруст аз ҳад зиёданд. Рамзи нав дархост кунед.",
+ "Wrong code. Attempts left: {n}.": "Рамзи нодуруст. Кӯшишҳои боқимонда: {n}.",
+ "Wrong or expired code. Request a new code.": "Рамзи нодуруст ё мӯҳлаташ гузашта. Рамзи нав дархост кунед.",
+ "Your MY HEALTH confirmation code: {kod}": "Рамзи тасдиқи MY HEALTH-и шумо: {kod}"
+}

@@ -965,6 +965,10 @@ msgstr "Хусусият ҳуҷҷатгузорӣ нашудааст."
 msgid "A clear photo or PDF. You review every recognised row before anything is confirmed."
 msgstr "Акси равшан ё PDF. Шумо ҳар сатри шинохташударо пеш аз тасдиқи чизе месанҷед."
 
+#: backend_2/email_kody.py
+msgid "A code was sent less than a minute ago. Please wait before asking for a new one."
+msgstr "Рамз камтар аз як дақиқа пеш фиристода шуд. Пеш аз дархости рамзи нав интизор шавед."
+
 #: apps/family/services.py
 msgid "A family profile cannot manage other profiles."
 msgstr "Профили оилавӣ профилҳои дигарро идора карда наметавонад."
@@ -996,6 +1000,10 @@ msgstr "Ҷадвали қабули дору ба наздикӣ ба охир �
 #: apps/notifications/producers.py apps/notifications/services.py
 msgid "A medication schedule has finished."
 msgstr "Ҷадвали қабули дору ба охир расид."
+
+#: backend_2/authentication.py
+msgid "A new code has been sent."
+msgstr "Рамзи нав фиристода шуд."
 
 #: apps/reports/parser.py
 msgid "A number in this range can be read in two ways (a thousands separator or a decimal mark). Choose the report's number format, or rewrite the range."
@@ -1806,7 +1814,7 @@ msgstr "ампула"
 msgid "An account with this email already exists."
 msgstr "Ҳисоб бо ин почтаи электронӣ аллакай вуҷуд дорад."
 
-#: backend_2/forms.py
+#: backend_2/authentication.py backend_2/forms.py
 msgid "An account with this email already exists. Try signing in or resetting your password."
 msgstr "Ҳисоб бо ин почтаи электронӣ аллакай вуҷуд дорад. Ворид шавед ё паролро аз нав танзим кунед."
 
@@ -2387,7 +2395,7 @@ msgstr "Бозгашт ба профили ман"
 msgid "Back to overview"
 msgstr "Ба шарҳи умумӣ"
 
-#: apps/accounts/templates/accounts/password_reset_done.html apps/accounts/templates/accounts/password_reset_form.html
+#: apps/accounts/templates/accounts/password_reset_code.html apps/accounts/templates/accounts/password_reset_done.html apps/accounts/templates/accounts/password_reset_form.html
 msgid "Back to sign in"
 msgstr "Бозгашт ба вуруд"
 
@@ -2672,6 +2680,10 @@ msgstr "Миқдорро дар саҳифаи «Захира» тағйир д�
 #: apps/platform_admin/templates/platform_admin/catalog.html
 msgid "Change the catalog status? Patients’ records are not changed."
 msgstr "Ҳолатро дар феҳрист тағйир диҳед? Сабтҳои беморон тағйир намеёбанд."
+
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Change the email address"
+msgstr "Иваз кардани почтаи электронӣ"
 
 #: apps/platform_admin/templates/platform_admin/catalog.html apps/platform_admin/templates/platform_admin/pharmacies.html apps/platform_admin/templates/platform_admin/provider_detail.html
 msgid "Change the visibility of this entry? Nothing is deleted."
@@ -3045,6 +3057,10 @@ msgstr "Баста ·"
 msgid "Code"
 msgstr "Рамз"
 
+#: backend_2/forms.py
+msgid "Code from the email"
+msgstr "Рамз аз мактуб"
+
 #: apps/accounts/templates/accounts/mfa/verify.html
 msgid "Code or recovery code"
 msgstr "Рамз ё рамзи барқарорсозӣ"
@@ -3255,6 +3271,10 @@ msgstr "Тасдиқ кардан"
 msgid "Confirm again"
 msgstr "Боз тасдиқ кардан"
 
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Confirm and create account"
+msgstr "Тасдиқ ва сохтани ҳисоб"
+
 #: apps/reports/templates/reports/compare.html
 msgid "Confirm at least two lab reports to compare them."
 msgstr "Барои муқоиса ақаллан ду таҳлилро тасдиқ кунед."
@@ -3262,6 +3282,10 @@ msgstr "Барои муқоиса ақаллан ду таҳлилро тасд�
 #: apps/accounts/templates/accounts/mfa/verify.html
 msgid "Confirm it is you to continue to this protected area."
 msgstr "Тасдиқ кунед, ки ин шумоед, то ба бахши ҳифзшуда гузаред."
+
+#: backend_2/forms.py
+msgid "Confirm new password"
+msgstr "Пароли навро такрор кунед"
 
 #: backend_2/forms.py
 msgid "Confirm password"
@@ -3298,6 +3322,10 @@ msgstr "Тасдиқ кунед, ки ин вақт ва воя ба таъин�
 #: apps/family/services.py
 msgid "Confirm your authority to manage this person's health information."
 msgstr "Ҳуқуқи худро барои идораи маълумоти тиббии ин шахс тасдиқ кунед."
+
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Confirm your email"
+msgstr "Почтаи электрониро тасдиқ кунед"
 
 #: apps/analytics/templates/analytics/appointments.html apps/doctors/templates/doctors/provider_home.html apps/prescriptions/models.py apps/prescriptions/templates/prescriptions/detail.html apps/prescriptions/templates/prescriptions/list.html apps/reports/models.py apps/reports/templates/reports/detail.html apps/reports/templates/reports/list.html
 msgid "Confirmed"
@@ -4020,6 +4048,10 @@ msgstr "Тафсилот"
 msgid "Details are copied from your confirmed prescription. Check them before saving."
 msgstr "Маълумот аз дорухати тасдиқшуда нусхабардорӣ шудааст. Пеш аз нигоҳ доштан онро санҷед."
 
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Development mode: real email is not configured, so the email was printed in the terminal where the server runs."
+msgstr "Реҷаи таҳия: почтаи воқеӣ танзим нашудааст, бинобар ин мактуб дар терминале, ки сервер кор мекунад, нишон дода шуд."
+
 #: apps/doctors/models.py
 msgid "Diagnostic centre"
 msgstr "Маркази ташхисӣ"
@@ -4588,9 +4620,21 @@ msgstr "Дастӣ ворид кардан"
 msgid "Enter only information you have from a doctor, a laboratory or a medical document."
 msgstr "Танҳо маълумотеро ворид кунед, ки аз духтур, лаборатория ё ҳуҷҷати тиббӣ доред."
 
+#: backend_2/forms.py
+msgid "Enter the 6 digits from the email."
+msgstr "6 рақамро аз мактуб ворид кунед."
+
+#: apps/accounts/templates/accounts/password_reset_code.html
+msgid "Enter the 6-digit code from the email and choose a new password."
+msgstr "Рамзи 6-рақамаро аз мактуб ворид кунед ва пароли нав интихоб кунед."
+
 #: apps/accounts/templates/accounts/mfa/verify.html
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Рамзи 6-рақамаро аз барномаи аутентификатор ворид кунед."
+
+#: apps/accounts/templates/accounts/password_reset_done.html
+msgid "Enter the code"
+msgstr "Ворид кардани рамз"
 
 #: apps/medicines/forms.py
 msgid "Enter the current amount to use a low-stock warning."
@@ -5314,6 +5358,28 @@ msgstr "Қад, вазн, ҷинс ва сатҳи фаъолият давомн
 msgid "Hello, %(first_name)s"
 msgstr "Салом, %(first_name)s"
 
+#: backend_2/email_kody.py
+msgid ""
+"Hello{imya},\n"
+"\n"
+"your code to confirm the email address for MY HEALTH is:\n"
+"\n"
+"    {kod}\n"
+"\n"
+"The code is valid for 10 minutes. If you did not create an account, ignore this email.\n"
+"\n"
+"— MY HEALTH"
+msgstr ""
+"Салом{imya}!\n"
+"\n"
+"Рамзи шумо барои тасдиқи почтаи электронӣ дар MY HEALTH:\n"
+"\n"
+"    {kod}\n"
+"\n"
+"Рамз 10 дақиқа эътибор дорад. Агар шумо ҳисоб насохта бошед, ин мактубро нодида гиред.\n"
+"\n"
+"— MY HEALTH"
+
 #: apps/ai_assistant/views.py
 msgid "Help me prepare questions for my next doctor appointment."
 msgstr "Барои қабули навбатии духтур саволҳо тайёр карданро ба ман кӯмак кун."
@@ -5480,8 +5546,8 @@ msgid "I saved them"
 msgstr "Ман онҳоро нигоҳ доштам"
 
 #: apps/accounts/templates/accounts/password_reset_done.html
-msgid "If an account exists for the address you entered, you will receive an email with a link to set a new password. The link is valid for 1 hour."
-msgstr "Агар барои суроғаи воридкардаи шумо ҳисоб вуҷуд дошта бошад, шумо мактуб бо истинод барои гузоштани пароли нав мегиред. Истинод 1 соат эътибор дорад."
+msgid "If an account exists for the address you entered, you will receive an email with a 6-digit code and a link. The code is valid for 10 minutes, the link for 1 hour."
+msgstr "Агар ҳисоб бо ин суроға мавҷуд бошад, шумо мактубе бо рамзи 6-рақама ва истинод мегиред. Рамз 10 дақиқа, истинод 1 соат эътибор дорад."
 
 #: apps/reports/templates/reports/review.html
 msgid "If any of these is a result, add it with “Add result”."
@@ -7066,6 +7132,10 @@ msgstr "Паёми нав аз бемор"
 #: apps/notifications/producers.py
 msgid "New message from {doctor}{for_whom}"
 msgstr "Паёми нав аз {doctor}{for_whom}"
+
+#: backend_2/forms.py
+msgid "New password"
+msgstr "Пароли нав"
 
 #: apps/accounts/templates/accounts/mfa/manage.html
 msgid "New recovery codes"
@@ -8992,6 +9062,10 @@ msgstr "Лутфан майдонҳои ҷудокардашударо исло�
 msgid "Please enter a date after 1 January 1900."
 msgstr "Лутфан санаи пас аз 1 январи соли 1900-ро ворид кунед."
 
+#: backend_2/authentication.py
+msgid "Please fill in the registration form again."
+msgstr "Шакли бақайдгириро аз нав пур кунед."
+
 #: apps/ai_assistant/templates/ai_assistant/_message.html
 msgid "Please note:"
 msgstr "Диққат диҳед:"
@@ -10179,6 +10253,10 @@ msgstr "Барои маъмурон ҳатмист; барои дигарон и
 msgid "Reset"
 msgstr "Бекор кардани филтр"
 
+#: apps/accounts/templates/accounts/password_reset_code.html
+msgid "Reset password with a code"
+msgstr "Барқарор кардани парол бо рамз"
+
 #: apps/accounts/templates/accounts/password_reset_form.html
 #, python-format
 msgid "Reset password — %(SITE_NAME)s"
@@ -10645,6 +10723,10 @@ msgstr "Кишварро интихоб кунед"
 msgid "Send"
 msgstr "Фиристодан"
 
+#: apps/accounts/templates/accounts/password_reset_code.html apps/accounts/templates/accounts/register_verify.html
+msgid "Send a new code"
+msgstr "Фиристодани рамзи нав"
+
 #: apps/doctors/templates/doctors/provider_apply.html
 msgid "Send application"
 msgstr "Фиристодани ариза"
@@ -10717,6 +10799,10 @@ msgstr "Аз ҷониби шумо муайян шудааст"
 #: apps/doctors/templates/doctors/_no_city.html apps/pharmacies/templates/pharmacies/no_city.html
 msgid "Set my city"
 msgstr "Муайян кардани шаҳр"
+
+#: apps/accounts/templates/accounts/password_reset_code.html
+msgid "Set new password"
+msgstr "Гузоштани пароли нав"
 
 #: apps/medicines/forms.py
 msgid "Set the exact amount"
@@ -11772,6 +11858,10 @@ msgstr "Шаҳр ба кишвар тааллуқ надорад."
 msgid "The closest form used by prescriptions and medications."
 msgstr "Шакли наздиктарин, ки дар дорухатҳо ва доруҳо истифода мешавад."
 
+#: backend_2/email_kody.py
+msgid "The code has expired. Request a new code."
+msgstr "Мӯҳлати рамз гузашт. Рамзи нав дархост кунед."
+
 #: apps/accounts/mfa_views.py
 msgid "The code is not correct or was already used."
 msgstr "Рамз нодуруст аст ё аллакай истифода шудааст."
@@ -11815,6 +11905,10 @@ msgstr "Ҳуҷҷат нест карда шуд. Доруҳои шумо ниг�
 #: apps/reports/views.py
 msgid "The document was deleted. Your results are kept."
 msgstr "Ҳуҷҷат нест карда шуд. Натиҷаҳои шумо нигоҳ дошта шуданд."
+
+#: backend_2/email_kody.py
+msgid "The email could not be sent. Please try again later."
+msgstr "Фиристодани мактуб муяссар нашуд. Баъдтар кӯшиш кунед."
 
 #: apps/medicines/forms.py apps/medicines/serializers.py
 msgid "The end date cannot be before the start date."
@@ -12760,6 +12854,10 @@ msgstr "Имрӯз аризаҳо аз ҳад зиёданд."
 msgid "Too many appointment requests today. Please try again tomorrow."
 msgstr "Имрӯз дархостҳои қабул аз ҳад зиёданд. Лутфан фардо кӯшиш кунед."
 
+#: backend_2/email_kody.py
+msgid "Too many codes requested. Please try again in an hour."
+msgstr "Рамзҳои аз ҳад зиёд дархост шуданд. Пас аз як соат кӯшиш кунед."
+
 #: apps/doctors/services.py apps/platform_admin/services.py
 msgid "Too many reports today."
 msgstr "Имрӯз шикоятҳо аз ҳад зиёданд."
@@ -12767,6 +12865,10 @@ msgstr "Имрӯз шикоятҳо аз ҳад зиёданд."
 #: backend_2/forms.py
 msgid "Too many sign-in attempts. Please wait 15 minutes and try again."
 msgstr "Кӯшишҳои вуруд аз ҳад зиёданд. Лутфан 15 дақиқа интизор шавед ва боз кӯшиш кунед."
+
+#: backend_2/email_kody.py
+msgid "Too many wrong codes. Request a new code."
+msgstr "Рамзҳои нодуруст аз ҳад зиёданд. Рамзи нав дархост кунед."
 
 #: apps/accounts/mfa_views.py
 msgid "Too many wrong codes. Wait 15 minutes and try again."
@@ -13421,6 +13523,11 @@ msgstr "Вақте ки ҳамин қадар боқӣ монад, огоҳ ку
 msgid "Warning at %(low_stock_threshold)s %(unit_label)s"
 msgstr "Огоҳӣ ҳангоми %(low_stock_threshold)s %(unit_label)s"
 
+#: apps/accounts/templates/accounts/register_verify.html
+#, python-format
+msgid "We sent a 6-digit code to <strong>%(email)s</strong>. Enter it to finish creating your account. The code is valid for 10 minutes."
+msgstr "Мо рамзи 6-рақамаро ба <strong>%(email)s</strong> фиристодем. Барои анҷом додани сохтани ҳисоб онро ворид кунед. Рамз 10 дақиқа эътибор дорад."
+
 #: apps/core/templates/core/landing.html
 msgid "Web application"
 msgstr "Барномаи веб"
@@ -13684,6 +13791,14 @@ msgstr "Савол нависед."
 #: apps/alternatives/services.py
 msgid "Write a strength like \"500 mg\" or \"120 mg/5 ml\" (a dot for decimals)."
 msgstr "Вояи моддаро мисли «500 mg» ё «120 mg/5 ml» нависед (нуқта барои даҳӣ)."
+
+#: backend_2/email_kody.py
+msgid "Wrong code. Attempts left: {n}."
+msgstr "Рамзи нодуруст. Кӯшишҳои боқимонда: {n}."
+
+#: backend_2/authentication.py
+msgid "Wrong or expired code. Request a new code."
+msgstr "Рамзи нодуруст ё мӯҳлаташ гузашта. Рамзи нав дархост кунед."
 
 #: apps/core/models.py
 msgid "Wrong two-step verification code"
@@ -14025,6 +14140,10 @@ msgstr "Доруи шумо"
 #: apps/core/templates/core/dashboard.html
 msgid "Your modules"
 msgstr "Модулҳои шумо"
+
+#: backend_2/email_kody.py
+msgid "Your MY HEALTH confirmation code: {kod}"
+msgstr "Рамзи тасдиқи MY HEALTH-и шумо: {kod}"
 
 #: apps/accounts/templates/accounts/profile.html
 msgid "Your name appears on your account and reports you create."

@@ -131,6 +131,10 @@ class SelectorTests(TestCase):
         self.client.post('/accounts/register/', {
             'email': 'new@example.test', 'first_name': 'Нав', 'last_name': 'Корбар',
             'password1': PASSWORD, 'password2': PASSWORD})
+        import re
+        from django.core import mail
+        code = re.search(r'\b(\d{6})\b', mail.outbox[-1].body).group(1)
+        self.client.post('/accounts/register/verify/', {'kod': code})
         self.assertEqual(User.objects.get(email='new@example.test').language, 'tg')
 
     def test_javascript_catalog(self):

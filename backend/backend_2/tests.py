@@ -188,3 +188,89 @@ class CbvIPravaTests(TestCase):
         self.assertEqual(vyborka.osnovnoy_son().count(), 1)
         self.assertTrue(vyborka.peresekayutsya(self.zapis.sleep_start, self.zapis.woke_at).exists())
         self.assertEqual(vyborka.za_period(self.zapis.local_date, self.zapis.local_date).count(), 1)
+
+
+class EmailKodyTests(TestCase):
+    """Регистрация и сброс пароля с кодом из письма (письма уходят в locmem, наружу ничего не отправляется)."""
+
+    def dannye(self, **izmeneniya):
+        dannye = {'first_name': 'Kod', 'last_name': 'Test', 'email': 'kod@example.test',
+                  'password1': PAROL, 'password2': PAROL}
+        dannye.update(izmeneniya)
+        return dannye
+
+    def kod_iz_pisma(self, nomer=-1):
+        import re
+        from django.core import mail
+        return re.search(r'\b(\d{6})\b', mail.outbox[nomer].body).group(1)
+
+    def test_registration_needs_the_code_and_code_is_hashed(self):
+        from backend_2.models import KodPodtverzhdeniya
+        self.client.post(reverse('accounts:register'), self.dannye())
+        kod = self.kod_iz_pisma()
+        self.assertFalse(Polzovatel.objects.filter(email='kod@example.test').exists())
+        self.assertNotIn(kod, KodPodtverzhdeniya.objects.get().kod_hash)
+        self.assertNotIn(PAROL, str(dict(self.client.session)))
+        otvet = self.client.post(reverse('accounts:register_verify'), {'kod': '000000' if kod != '000000' else '111111'})
+        self.assertContains(otvet, 'Attempts left: 4')
+        self.client.post(reverse('accounts:register_verify'), {'kod': kod})
+        polzovatel = Polzovatel.objects.get(email='kod@example.test')
+        self.assertTrue(polzovatel.check_password(PAROL))
+        self.assertEqual(int(self.client.session['_auth_user_id']), polzovatel.pk)
+
+    def test_five_wrong_codes_burn_the_code_and_resend_is_limited(self):
+        from django.core import mail
+        self.client.post(reverse('accounts:register'), self.dannye())
+        kod = self.kod_iz_pisma()
+        nevernyy = '000000' if kod != '000000' else '111111'
+        for _ in range(5):
+            self.client.post(reverse('accounts:register_verify'), {'kod': nevernyy})
+        otvet = self.client.post(reverse('accounts:register_verify'), {'kod': kod})
+        self.assertContains(otvet, 'Request a new code')
+        self.assertFalse(Polzovatel.objects.filter(email='kod@example.test').exists())
+        self.client.post(reverse('accounts:register_verify'), {'otpravit_snova': '1'}, follow=True)
+        self.assertEqual(len(mail.outbox), 1)                     # less than a minute: no new email
+
+    def test_expired_code_and_verify_without_session(self):
+        from backend_2.models import KodPodtverzhdeniya
+        self.assertRedirects(self.client.get(reverse('accounts:register_verify')), reverse('accounts:register'))
+        self.client.post(reverse('accounts:register'), self.dannye())
+        kod = self.kod_iz_pisma()
+        KodPodtverzhdeniya.objects.update(istekaet=timezone.now() - datetime.timedelta(seconds=1))
+        otvet = self.client.post(reverse('accounts:register_verify'), {'kod': kod})
+        self.assertContains(otvet, 'expired')
+
+    def test_password_reset_with_code(self):
+        from django.core import mail
+        polzovatel = sozdat_polzovatelya('reset@example.test')
+        self.client.post(reverse('accounts:password_reset'), {'email': 'reset@example.test'})
+        self.assertEqual(len(mail.outbox), 1)
+        kod = self.kod_iz_pisma()
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)       # the link still works too
+        self.assertContains(self.client.get(reverse('accounts:password_reset_code')), 'reset@example.test')
+        novyy = 'Quiet-Meadow-River-77'
+        otvet = self.client.post(reverse('accounts:password_reset_code'), {
+            'email': 'reset@example.test', 'kod': kod, 'new_password1': novyy, 'new_password2': novyy})
+        self.assertRedirects(otvet, reverse('accounts:password_reset_complete'))
+        polzovatel.refresh_from_db()
+        self.assertTrue(polzovatel.check_password(novyy))
+        self.assertNotIn(kod, str(list(AuditLog.objects.values_list('metadata', flat=True))))
+        otvet = self.client.post(reverse('accounts:password_reset_code'), {
+            'email': 'reset@example.test', 'kod': kod, 'new_password1': 'Other-Pass-2026!', 'new_password2': 'Other-Pass-2026!'})
+        self.assertEqual(otvet.status_code, 200)                     # a code works only once
+
+    def test_reset_code_unknown_email_and_weak_password(self):
+        from django.core import mail
+        self.client.post(reverse('accounts:password_reset'), {'email': 'nobody@example.test'})
+        self.assertEqual(len(mail.outbox), 0)
+        otvet = self.client.post(reverse('accounts:password_reset_code'), {
+            'email': 'nobody@example.test', 'kod': '123456', 'new_password1': 'Some-Pass-2026!',
+            'new_password2': 'Some-Pass-2026!'})
+        self.assertContains(otvet, 'Wrong or expired code')
+        sozdat_polzovatelya('weak@example.test')
+        self.client.post(reverse('accounts:password_reset'), {'email': 'weak@example.test'})
+        otvet = self.client.post(reverse('accounts:password_reset_code'), {
+            'email': 'weak@example.test', 'kod': self.kod_iz_pisma(), 'new_password1': '12345678',
+            'new_password2': '12345678'})
+        self.assertEqual(otvet.status_code, 200)
+        self.assertTrue(Polzovatel.objects.get(email='weak@example.test').check_password(PAROL))

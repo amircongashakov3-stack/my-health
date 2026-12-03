@@ -188,3 +188,38 @@ class FormaProfilya(StilFormyMixin, forms.ModelForm):
             for pole, soobsheniya in oshibka.message_dict.items():
                 self.add_error(pole, soobsheniya)
         return dannye
+
+
+class FormaKoda(StilFormyMixin, forms.Form):
+    kod = forms.CharField(
+        label=gettext_lazy('Code from the email'), min_length=6, max_length=6,
+        widget=forms.TextInput(attrs={'inputmode': 'numeric', 'autocomplete': 'one-time-code', 'autofocus': True,
+                                      'pattern': '[0-9]{6}'}),
+    )
+
+    def clean_kod(self):
+        kod = self.cleaned_data['kod'].strip()
+        if not kod.isdigit():
+            raise ValidationError(gettext('Enter the 6 digits from the email.'))
+        return kod
+
+
+class FormaSbrosaPoKodu(StilFormyMixin, forms.Form):
+    email = forms.EmailField(label=gettext_lazy('Email'), widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
+    kod = forms.CharField(label=gettext_lazy('Code from the email'), min_length=6, max_length=6,
+                          widget=forms.TextInput(attrs={'inputmode': 'numeric', 'autocomplete': 'one-time-code',
+                                                        'pattern': '[0-9]{6}'}))
+    new_password1 = forms.CharField(label=gettext_lazy('New password'), strip=False,
+                                    widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
+    new_password2 = forms.CharField(label=gettext_lazy('Confirm new password'), strip=False,
+                                    widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
+
+    def clean_email(self):
+        return self.cleaned_data['email'].strip().lower()
+
+    def clean(self):
+        dannye = super().clean()
+        parol1, parol2 = dannye.get('new_password1'), dannye.get('new_password2')
+        if parol1 and parol2 and parol1 != parol2:
+            self.add_error('new_password2', gettext('The two passwords do not match.'))
+        return dannye

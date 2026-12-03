@@ -53,7 +53,7 @@ if not SECRET_KEY:
             'DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is off.'
         )
 
-ALLOWED_HOSTS =  ("*")
+ALLOWED_HOSTS = ['*'] if DEBUG else env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 # Stage 17: addresses of OUR reverse proxy (e.g. the Docker network). Only from these is X-Real-IP believed.
 TRUSTED_PROXY_CIDRS = env_list('TRUSTED_PROXY_CIDRS')
@@ -197,11 +197,13 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # Email: printed to the console in development; SMTP otherwise.
+# Real email as soon as EMAIL_HOST is set in .env (also in development); otherwise printed to the console.
 EMAIL_BACKEND = os.environ.get(
     'DJANGO_EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend' if DEBUG
-    else 'django.core.mail.backends.smtp.EmailBackend',
+    'django.core.mail.backends.smtp.EmailBackend' if (os.environ.get('EMAIL_HOST') or not DEBUG)
+    else 'django.core.mail.backends.console.EmailBackend',
 )
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '15'))
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')

@@ -8,6 +8,8 @@ app_name = 'accounts'
 
 urlpatterns = [
     path('accounts/register/', authentication.Registraciya.as_view(), name='register'),
+    path('accounts/register/verify/', authentication.PodtverzhdenieRegistracii.as_view(), name='register_verify'),
+    path('accounts/password-reset/code/', authentication.SbrosParolyaPoKodu.as_view(), name='password_reset_code'),
     path('accounts/login/', authentication.VhodPolzovatelya.as_view(), name='login'),
     path('accounts/logout/', authentication.VyhodPolzovatelya.as_view(), name='logout'),
     path('accounts/password-reset/', authentication.ZaprosSbrosaParolya.as_view(),

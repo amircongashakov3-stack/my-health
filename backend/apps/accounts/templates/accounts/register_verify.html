@@ -1,0 +1,21 @@
+{% extends 'auth_base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Confirm your email" %} — {{ SITE_NAME }}{% endblock %}
+
+{% block auth_content %}
+<div class="auth__icon">{% include 'includes/icon.html' with name='mail' %}</div>
+<h1 class="auth__title">{% translate "Confirm your email" %}</h1>
+<p class="muted">{% blocktranslate trimmed %}We sent a 6-digit code to <strong>{{ email }}</strong>. Enter it to finish creating your account. The code is valid for 10 minutes.{% endblocktranslate %}</p>
+{% if konsol %}<p class="notice notice--warn small">{% translate "Development mode: real email is not configured, so the email was printed in the terminal where the server runs." %}</p>{% endif %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include 'includes/field.html' with field=form.kod %}
+  <button type="submit" class="btn btn--primary btn--block">{% translate "Confirm and create account" %}</button>
+</form>
+<form method="post" class="form">
+  {% csrf_token %}
+  <button type="submit" name="otpravit_snova" value="1" class="btn btn--ghost btn--block">{% translate "Send a new code" %}</button>
+</form>
+<p class="auth__switch"><a href="{% url 'accounts:register' %}">{% translate "Change the email address" %}</a></p>
+{% endblock %}

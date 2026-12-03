@@ -2,22 +2,22 @@
 
 English is the source language. An entry counts as translated only if the catalog has a real translation (all plural forms filled); English fallback is counted as **missing**. Entries whose placeholders or markup do not match the source are rejected and counted as fuzzy/missing.
 
-Source entries: **3577** (3533 server, 44 JavaScript).
+Source entries: **3602** (3558 server, 44 JavaScript).
 
 | Language | Translated | Missing | Rejected (fuzzy) | Coverage |
 |---|---|---|---|---|
-| ru | 3577 | 0 | 0 | 100.0 % |
-| tg | 3577 | 0 | 0 | 100.0 % |
+| ru | 3602 | 0 | 0 | 100.0 % |
+| tg | 3602 | 0 | 0 | 100.0 % |
 
 ## ru — by module
 
 | Module | Translated / total | Coverage |
 |---|---|---|
-| accounts | 124 / 124 | 100.0 % |
+| accounts | 134 / 134 | 100.0 % |
 | ai_assistant | 256 / 256 | 100.0 % |
 | alternatives | 278 / 278 | 100.0 % |
 | analytics | 364 / 364 | 100.0 % |
-| backend_2 | 28 / 28 | 100.0 % |
+| backend_2 | 43 / 43 | 100.0 % |
 | core | 334 / 334 | 100.0 % |
 | doctors | 378 / 378 | 100.0 % |
 | family | 270 / 270 | 100.0 % |
@@ -36,11 +36,11 @@ Source entries: **3577** (3533 server, 44 JavaScript).
 
 | Module | Translated / total | Coverage |
 |---|---|---|
-| accounts | 124 / 124 | 100.0 % |
+| accounts | 134 / 134 | 100.0 % |
 | ai_assistant | 256 / 256 | 100.0 % |
 | alternatives | 278 / 278 | 100.0 % |
 | analytics | 364 / 364 | 100.0 % |
-| backend_2 | 28 / 28 | 100.0 % |
+| backend_2 | 43 / 43 | 100.0 % |
 | core | 334 / 334 | 100.0 % |
 | doctors | 378 / 378 | 100.0 % |
 | family | 270 / 270 | 100.0 % |

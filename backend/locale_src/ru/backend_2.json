@@ -1,0 +1,17 @@
+{
+ "A code was sent less than a minute ago. Please wait before asking for a new one.": "Код был отправлен меньше минуты назад. Подождите, прежде чем запросить новый.",
+ "A new code has been sent.": "Новый код отправлен.",
+ "Code from the email": "Код из письма",
+ "Confirm new password": "Повторите новый пароль",
+ "Enter the 6 digits from the email.": "Введите 6 цифр из письма.",
+ "Hello{imya},\n\nyour code to confirm the email address for MY HEALTH is:\n\n    {kod}\n\nThe code is valid for 10 minutes. If you did not create an account, ignore this email.\n\n— MY HEALTH": "Здравствуйте{imya}!\n\nВаш код для подтверждения e-mail в MY HEALTH:\n\n    {kod}\n\nКод действует 10 минут. Если вы не создавали аккаунт, просто проигнорируйте это письмо.\n\n— MY HEALTH",
+ "New password": "Новый пароль",
+ "Please fill in the registration form again.": "Заполните форму регистрации ещё раз.",
+ "The code has expired. Request a new code.": "Срок действия кода истёк. Запросите новый код.",
+ "The email could not be sent. Please try again later.": "Не удалось отправить письмо. Попробуйте позже.",
+ "Too many codes requested. Please try again in an hour.": "Запрошено слишком много кодов. Попробуйте через час.",
+ "Too many wrong codes. Request a new code.": "Слишком много неверных кодов. Запросите новый код.",
+ "Wrong code. Attempts left: {n}.": "Неверный код. Осталось попыток: {n}.",
+ "Wrong or expired code. Request a new code.": "Неверный или просроченный код. Запросите новый код.",
+ "Your MY HEALTH confirmation code: {kod}": "Ваш код подтверждения MY HEALTH: {kod}"
+}

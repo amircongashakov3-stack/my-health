@@ -1008,6 +1008,10 @@ msgstr "Характеристика не задокументирована."
 msgid "A clear photo or PDF. You review every recognised row before anything is confirmed."
 msgstr "Чёткое фото или PDF. Вы проверяете каждую распознанную строку, прежде чем что-либо будет подтверждено."
 
+#: backend_2/email_kody.py
+msgid "A code was sent less than a minute ago. Please wait before asking for a new one."
+msgstr "Код был отправлен меньше минуты назад. Подождите, прежде чем запросить новый."
+
 #: apps/family/services.py
 msgid "A family profile cannot manage other profiles."
 msgstr "Семейный профиль не может управлять другими профилями."
@@ -1039,6 +1043,10 @@ msgstr "Расписание приёма лекарства скоро зако
 #: apps/notifications/producers.py apps/notifications/services.py
 msgid "A medication schedule has finished."
 msgstr "Расписание приёма лекарства завершилось."
+
+#: backend_2/authentication.py
+msgid "A new code has been sent."
+msgstr "Новый код отправлен."
 
 #: apps/reports/parser.py
 msgid "A number in this range can be read in two ways (a thousands separator or a decimal mark). Choose the report's number format, or rewrite the range."
@@ -1850,7 +1858,7 @@ msgstr "ампул(ы)"
 msgid "An account with this email already exists."
 msgstr "Аккаунт с этим адресом эл. почты уже существует."
 
-#: backend_2/forms.py
+#: backend_2/authentication.py backend_2/forms.py
 msgid "An account with this email already exists. Try signing in or resetting your password."
 msgstr "Аккаунт с этим адресом эл. почты уже существует. Попробуйте войти или сбросить пароль."
 
@@ -2432,7 +2440,7 @@ msgstr "Вернуться в мой профиль"
 msgid "Back to overview"
 msgstr "К обзору"
 
-#: apps/accounts/templates/accounts/password_reset_done.html apps/accounts/templates/accounts/password_reset_form.html
+#: apps/accounts/templates/accounts/password_reset_code.html apps/accounts/templates/accounts/password_reset_done.html apps/accounts/templates/accounts/password_reset_form.html
 msgid "Back to sign in"
 msgstr "Вернуться ко входу"
 
@@ -2717,6 +2725,10 @@ msgstr "Меняйте количество на странице «Запас»
 #: apps/platform_admin/templates/platform_admin/catalog.html
 msgid "Change the catalog status? Patients’ records are not changed."
 msgstr "Изменить статус в каталоге? Записи пациентов не меняются."
+
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Change the email address"
+msgstr "Изменить адрес e-mail"
 
 #: apps/platform_admin/templates/platform_admin/catalog.html apps/platform_admin/templates/platform_admin/pharmacies.html apps/platform_admin/templates/platform_admin/provider_detail.html
 msgid "Change the visibility of this entry? Nothing is deleted."
@@ -3090,6 +3102,10 @@ msgstr "Закрыто ·"
 msgid "Code"
 msgstr "Код"
 
+#: backend_2/forms.py
+msgid "Code from the email"
+msgstr "Код из письма"
+
 #: apps/accounts/templates/accounts/mfa/verify.html
 msgid "Code or recovery code"
 msgstr "Код или код восстановления"
@@ -3300,6 +3316,10 @@ msgstr "Подтвердить"
 msgid "Confirm again"
 msgstr "Подтвердить снова"
 
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Confirm and create account"
+msgstr "Подтвердить и создать аккаунт"
+
 #: apps/reports/templates/reports/compare.html
 msgid "Confirm at least two lab reports to compare them."
 msgstr "Подтвердите хотя бы два анализа, чтобы сравнить их."
@@ -3307,6 +3327,10 @@ msgstr "Подтвердите хотя бы два анализа, чтобы �
 #: apps/accounts/templates/accounts/mfa/verify.html
 msgid "Confirm it is you to continue to this protected area."
 msgstr "Подтвердите, что это вы, чтобы перейти в защищённый раздел."
+
+#: backend_2/forms.py
+msgid "Confirm new password"
+msgstr "Повторите новый пароль"
 
 #: backend_2/forms.py
 msgid "Confirm password"
@@ -3343,6 +3367,10 @@ msgstr "Подтвердите, что это время и доза совпа�
 #: apps/family/services.py
 msgid "Confirm your authority to manage this person's health information."
 msgstr "Подтвердите своё право управлять медицинской информацией этого человека."
+
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Confirm your email"
+msgstr "Подтвердите e-mail"
 
 #: apps/analytics/templates/analytics/appointments.html apps/doctors/templates/doctors/provider_home.html apps/prescriptions/models.py apps/prescriptions/templates/prescriptions/detail.html apps/prescriptions/templates/prescriptions/list.html apps/reports/models.py apps/reports/templates/reports/detail.html apps/reports/templates/reports/list.html
 msgid "Confirmed"
@@ -4065,6 +4093,10 @@ msgstr "Подробности"
 msgid "Details are copied from your confirmed prescription. Check them before saving."
 msgstr "Данные скопированы из подтверждённого рецепта. Проверьте их перед сохранением."
 
+#: apps/accounts/templates/accounts/register_verify.html
+msgid "Development mode: real email is not configured, so the email was printed in the terminal where the server runs."
+msgstr "Режим разработки: настоящая почта не настроена, поэтому письмо выведено в терминал, где запущен сервер."
+
 #: apps/doctors/models.py
 msgid "Diagnostic centre"
 msgstr "Диагностический центр"
@@ -4633,9 +4665,21 @@ msgstr "Ввести вручную"
 msgid "Enter only information you have from a doctor, a laboratory or a medical document."
 msgstr "Вводите только сведения, полученные от врача, лаборатории или из медицинского документа."
 
+#: backend_2/forms.py
+msgid "Enter the 6 digits from the email."
+msgstr "Введите 6 цифр из письма."
+
+#: apps/accounts/templates/accounts/password_reset_code.html
+msgid "Enter the 6-digit code from the email and choose a new password."
+msgstr "Введите 6-значный код из письма и придумайте новый пароль."
+
 #: apps/accounts/templates/accounts/mfa/verify.html
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Введите 6-значный код из приложения-аутентификатора."
+
+#: apps/accounts/templates/accounts/password_reset_done.html
+msgid "Enter the code"
+msgstr "Ввести код"
 
 #: apps/medicines/forms.py
 msgid "Enter the current amount to use a low-stock warning."
@@ -5359,6 +5403,28 @@ msgstr "Рост, вес, пол и уровень активности не м�
 msgid "Hello, %(first_name)s"
 msgstr "Здравствуйте, %(first_name)s"
 
+#: backend_2/email_kody.py
+msgid ""
+"Hello{imya},\n"
+"\n"
+"your code to confirm the email address for MY HEALTH is:\n"
+"\n"
+"    {kod}\n"
+"\n"
+"The code is valid for 10 minutes. If you did not create an account, ignore this email.\n"
+"\n"
+"— MY HEALTH"
+msgstr ""
+"Здравствуйте{imya}!\n"
+"\n"
+"Ваш код для подтверждения e-mail в MY HEALTH:\n"
+"\n"
+"    {kod}\n"
+"\n"
+"Код действует 10 минут. Если вы не создавали аккаунт, просто проигнорируйте это письмо.\n"
+"\n"
+"— MY HEALTH"
+
 #: apps/ai_assistant/views.py
 msgid "Help me prepare questions for my next doctor appointment."
 msgstr "Помоги подготовить вопросы к следующему приёму у врача."
@@ -5525,8 +5591,8 @@ msgid "I saved them"
 msgstr "Я сохранил(а) их"
 
 #: apps/accounts/templates/accounts/password_reset_done.html
-msgid "If an account exists for the address you entered, you will receive an email with a link to set a new password. The link is valid for 1 hour."
-msgstr "Если для указанного адреса существует аккаунт, вы получите письмо со ссылкой для установки нового пароля. Ссылка действует 1 час."
+msgid "If an account exists for the address you entered, you will receive an email with a 6-digit code and a link. The code is valid for 10 minutes, the link for 1 hour."
+msgstr "Если аккаунт с таким адресом существует, вы получите письмо с 6-значным кодом и ссылкой. Код действует 10 минут, ссылка — 1 час."
 
 #: apps/reports/templates/reports/review.html
 msgid "If any of these is a result, add it with “Add result”."
@@ -7111,6 +7177,10 @@ msgstr "Новое сообщение от пациента"
 #: apps/notifications/producers.py
 msgid "New message from {doctor}{for_whom}"
 msgstr "Новое сообщение от {doctor}{for_whom}"
+
+#: backend_2/forms.py
+msgid "New password"
+msgstr "Новый пароль"
 
 #: apps/accounts/templates/accounts/mfa/manage.html
 msgid "New recovery codes"
@@ -9038,6 +9108,10 @@ msgstr "Исправьте выделенные поля."
 msgid "Please enter a date after 1 January 1900."
 msgstr "Введите дату после 1 января 1900 года."
 
+#: backend_2/authentication.py
+msgid "Please fill in the registration form again."
+msgstr "Заполните форму регистрации ещё раз."
+
 #: apps/ai_assistant/templates/ai_assistant/_message.html
 msgid "Please note:"
 msgstr "Обратите внимание:"
@@ -10226,6 +10300,10 @@ msgstr "Обязательно для администраторов; для о�
 msgid "Reset"
 msgstr "Сбросить"
 
+#: apps/accounts/templates/accounts/password_reset_code.html
+msgid "Reset password with a code"
+msgstr "Сброс пароля по коду"
+
 #: apps/accounts/templates/accounts/password_reset_form.html
 #, python-format
 msgid "Reset password — %(SITE_NAME)s"
@@ -10692,6 +10770,10 @@ msgstr "Выберите страну"
 msgid "Send"
 msgstr "Отправить"
 
+#: apps/accounts/templates/accounts/password_reset_code.html apps/accounts/templates/accounts/register_verify.html
+msgid "Send a new code"
+msgstr "Отправить новый код"
+
 #: apps/doctors/templates/doctors/provider_apply.html
 msgid "Send application"
 msgstr "Отправить заявку"
@@ -10764,6 +10846,10 @@ msgstr "Задано вами"
 #: apps/doctors/templates/doctors/_no_city.html apps/pharmacies/templates/pharmacies/no_city.html
 msgid "Set my city"
 msgstr "Указать город"
+
+#: apps/accounts/templates/accounts/password_reset_code.html
+msgid "Set new password"
+msgstr "Установить новый пароль"
 
 #: apps/medicines/forms.py
 msgid "Set the exact amount"
@@ -11819,6 +11905,10 @@ msgstr "Город не относится к стране."
 msgid "The closest form used by prescriptions and medications."
 msgstr "Ближайшая форма, используемая в рецептах и лекарствах."
 
+#: backend_2/email_kody.py
+msgid "The code has expired. Request a new code."
+msgstr "Срок действия кода истёк. Запросите новый код."
+
 #: apps/accounts/mfa_views.py
 msgid "The code is not correct or was already used."
 msgstr "Код неверен или уже использован."
@@ -11862,6 +11952,10 @@ msgstr "Документ удалён. Ваши лекарства сохран�
 #: apps/reports/views.py
 msgid "The document was deleted. Your results are kept."
 msgstr "Документ удалён. Ваши результаты сохранены."
+
+#: backend_2/email_kody.py
+msgid "The email could not be sent. Please try again later."
+msgstr "Не удалось отправить письмо. Попробуйте позже."
 
 #: apps/medicines/forms.py apps/medicines/serializers.py
 msgid "The end date cannot be before the start date."
@@ -12810,6 +12904,10 @@ msgstr "Сегодня слишком много заявок."
 msgid "Too many appointment requests today. Please try again tomorrow."
 msgstr "Сегодня слишком много запросов на запись. Попробуйте завтра."
 
+#: backend_2/email_kody.py
+msgid "Too many codes requested. Please try again in an hour."
+msgstr "Запрошено слишком много кодов. Попробуйте через час."
+
 #: apps/doctors/services.py apps/platform_admin/services.py
 msgid "Too many reports today."
 msgstr "Сегодня слишком много жалоб."
@@ -12817,6 +12915,10 @@ msgstr "Сегодня слишком много жалоб."
 #: backend_2/forms.py
 msgid "Too many sign-in attempts. Please wait 15 minutes and try again."
 msgstr "Слишком много попыток входа. Подождите 15 минут и повторите."
+
+#: backend_2/email_kody.py
+msgid "Too many wrong codes. Request a new code."
+msgstr "Слишком много неверных кодов. Запросите новый код."
 
 #: apps/accounts/mfa_views.py
 msgid "Too many wrong codes. Wait 15 minutes and try again."
@@ -13471,6 +13573,11 @@ msgstr "Предупредить, когда останется столько (
 msgid "Warning at %(low_stock_threshold)s %(unit_label)s"
 msgstr "Предупреждение при %(low_stock_threshold)s %(unit_label)s"
 
+#: apps/accounts/templates/accounts/register_verify.html
+#, python-format
+msgid "We sent a 6-digit code to <strong>%(email)s</strong>. Enter it to finish creating your account. The code is valid for 10 minutes."
+msgstr "Мы отправили 6-значный код на <strong>%(email)s</strong>. Введите его, чтобы завершить создание аккаунта. Код действует 10 минут."
+
 #: apps/core/templates/core/landing.html
 msgid "Web application"
 msgstr "Веб-приложение"
@@ -13734,6 +13841,14 @@ msgstr "Напишите вопрос."
 #: apps/alternatives/services.py
 msgid "Write a strength like \"500 mg\" or \"120 mg/5 ml\" (a dot for decimals)."
 msgstr "Пишите дозировку как «500 mg» или «120 mg/5 ml» (точка для десятичных)."
+
+#: backend_2/email_kody.py
+msgid "Wrong code. Attempts left: {n}."
+msgstr "Неверный код. Осталось попыток: {n}."
+
+#: backend_2/authentication.py
+msgid "Wrong or expired code. Request a new code."
+msgstr "Неверный или просроченный код. Запросите новый код."
 
 #: apps/core/models.py
 msgid "Wrong two-step verification code"
@@ -14076,6 +14191,10 @@ msgstr "Ваше лекарство"
 #: apps/core/templates/core/dashboard.html
 msgid "Your modules"
 msgstr "Ваши модули"
+
+#: backend_2/email_kody.py
+msgid "Your MY HEALTH confirmation code: {kod}"
+msgstr "Ваш код подтверждения MY HEALTH: {kod}"
 
 #: apps/accounts/templates/accounts/profile.html
 msgid "Your name appears on your account and reports you create."

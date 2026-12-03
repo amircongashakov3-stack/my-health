@@ -67,6 +67,10 @@ class RegistrationWebTests(TestCase):
 
     def test_register_creates_user_logs_in_and_audits(self):
         response = self.client.post(self.url, self.data())
+        self.assertRedirects(response, reverse('accounts:register_verify'))
+        self.assertFalse(User.objects.exists())                       # nothing is created before the email code
+        code = re.search(r'\b(\d{6})\b', mail.outbox[0].body).group(1)
+        response = self.client.post(reverse('accounts:register_verify'), {'kod': code})
         self.assertRedirects(response, reverse('core:dashboard'))
         user = User.objects.get(email='anna@example.test')
         self.assertEqual(user.first_name, 'Anna')
