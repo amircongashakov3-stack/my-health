@@ -282,7 +282,7 @@ class PrescriptionAppointmentTests(Base):
         demo_providers.load_city(city)
         from apps.doctors import scheduling
         d = Doctor.objects.filter(source__code='demo-providers', accepts_appointments=True).first()
-        doctors.request_appointment(self.user, self.user, d, scheduling.day_slots(d, slot_at(d, days=2).date())[0].starts_at)
+        doctors.request_appointment(self.user, self.user, d, scheduling.day_slots(d, slot_at(d, days=2, weekday_only=True).date())[0].starts_at)
         p = periods.parse(custom(timezone.now().date().isoformat(),
                                  timezone.now().date().isoformat()), self.user)
         p.end = p.end + datetime.timedelta(days=5)

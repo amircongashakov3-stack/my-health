@@ -54,6 +54,9 @@ if not SECRET_KEY:
         )
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+if DEBUG:
+    # Development: open from any address (phone on the same Wi-Fi, LAN IP, tunnel). Production lists hosts.
+    ALLOWED_HOSTS = ['*']
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 # Stage 17: addresses of OUR reverse proxy (e.g. the Docker network). Only from these is X-Real-IP believed.
 TRUSTED_PROXY_CIDRS = env_list('TRUSTED_PROXY_CIDRS')
